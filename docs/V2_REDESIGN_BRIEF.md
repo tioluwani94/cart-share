@@ -6,6 +6,13 @@ Status: **Agreed planning direction; design and validation before application de
 This brief does not mean the proposed V2 features are implemented or that new
 App Store metadata has been saved or published.
 
+**Marketing status update — 27 September 2026:** the UK V1 pack has since been
+applied, and the owner authorised completing the U.S. localisation after the
+[U.S. research](research/2026-09-27-astro-us-research.md) and
+[marketing audit](research/2026-09-27-marketing-audit.md). See the
+[saved listing record](APP_STORE_LISTING.md) for verified fields and assets.
+This remains design-before-development work; no public app release is implied.
+
 ## 1. Purpose and product promise
 
 Design V2 around one outcome: a household prepares its next shopping list with
@@ -30,6 +37,7 @@ the current two-member household limit remains the baseline.
 | [Product](../PRODUCT.md) and [domain vocabulary](../CONTEXT.md) | Audience, grocery-memory purpose, and domain meanings |
 | [V2 product backlog](V2_PRODUCT_BACKLOG.md) | Canonical feature IDs, proposed sequencing, detailed acceptance criteria, and implementation overlap |
 | [Astro research](research/2026-09-25-astro-research.md) | UK keyword, competitor, positioning, and pricing evidence collected on 25 September |
+| [U.S. Astro research](research/2026-09-27-astro-us-research.md) | U.S. discovery vocabulary, shared positioning and later launch dependencies |
 | [Research measurements](research/2026-09-25-astro-keywords.csv) and [snapshot](research/2026-09-25-astro-snapshot.json) | Reproducible keyword and search evidence |
 | [Post-MVP strategy](POST_MVP_PRODUCT_AND_MONETISATION.md) | Broader opportunities, household validation, and monetisation hypotheses |
 | [Notification strategy](NOTIFICATION_STRATEGY.md) and [measurement plan](ANALYTICS_MEASUREMENT_PLAN.md) | Consent, reminder rules, and measurement boundaries |
@@ -96,6 +104,28 @@ applying. This documentation commit does not publish metadata, replace approved
 assets, or submit a build.
 
 ## 5. Existing capability versus redesign work
+
+### U.S. localisation and later rollout
+
+Keep one brand and product promise. Use **OurPantry: Shopping List** in en-GB
+and **OurPantry: Grocery List** in en-US, with **Shared groceries, remembered**
+in both. U.S. popularity favoured grocery list (53) over shopping list (47);
+these are relative research scores, not search volume or conversion proof.
+The approved V1 copy and screenshot captions describe current GBP functionality.
+
+The later U.S. launch needs these acceptance criteria in the design handoff:
+
+- Select and persist household market/currency/locale consistently; verify USD
+  throughout budgets, stored money, receipt-total parsing/confirmation and display.
+- Verify U.S. date presentation, local reminder times and spending-month boundaries
+  across supported time zones and daylight-saving transitions.
+- Keep the two-member, iPhone and account requirements accurate. Use U.S. vocabulary
+  without inventing inventory, receipt line-item or automatic-basket capabilities.
+- Capture genuine USD/date UI only after it is implemented and verified. Decide
+  U.S. store availability separately from preparing English (U.S.) metadata.
+
+These are launch gates for the later U.S. rollout, not instructions to start
+implementation now or expand the UK-first V2 feature scope without design review.
 
 The baseline is the September backlog audit plus the current Plan/Pantry source
 inspection. Implemented does not mean proven effective in household testing.

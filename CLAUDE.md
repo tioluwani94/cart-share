@@ -8,16 +8,23 @@ Agreed direction — **27 September 2026**:
   development. Start with [the consolidated V2 redesign brief](docs/V2_REDESIGN_BRIEF.md);
   [the V2 backlog](docs/V2_PRODUCT_BACKLOG.md) remains the feature-level scope and
   acceptance reference. Use [the Astro research](docs/research/2026-09-25-astro-research.md)
-  for the dated UK discovery evidence.
+  for the dated UK discovery evidence and [U.S. research](docs/research/2026-09-27-astro-us-research.md)
+  for U.S. vocabulary and later launch dependencies.
 - Position OurPantry as a **shared shopping list that helps households remember
   regular purchases before the next shop**. Initial market: UK households,
   iPhone first. Preserve the brand while testing findability; an unrelated app
   uses OurPantry, so identify our app by App Store ID **6809059306**.
-- Prepare English (U.K.) metadata with the working name **OurPantry: Shopping List**
+- English (U.K.) draft metadata was saved and read back on 27 September 2026
+  for version **1.0**, with name **OurPantry: Shopping List**
   (24 characters) and subtitle **Shared groceries, remembered** (28 characters).
-  The proposed keyword field is `family,budget,restock,household,reminders,receipt,spending,checklist,couples,weekly,food`
-  (88 ASCII bytes/characters). These are experiment drafts, not proven conversion
-  winners or evidence that Connect has been updated.
+  The saved keyword field is `family,budget,restock,household,reminders,receipt,spending,checklist,couples,weekly,food`
+  (88 ASCII bytes/characters). These remain hypotheses, not proven conversion
+  winners. Canonical metadata is in `metadata/`; read Connect before future edits.
+- English (U.S.) uses **OurPantry: Grocery List** (23 characters) and the same
+  subtitle. Its keyword field is `family,household,reminders,receipt,spending,budget,checklist,couples,weekly,food`
+  (80 characters). Keep one brand and regular-purchase story, with UK shopping-list
+  and U.S. grocery-list language. Both locales use `https://ourpantry.app/privacy`.
+  The U.S. description explicitly retains GBP, account, two-member and iPhone limits.
 - Lead screenshot messaging in this order: **remember regulars → review what
   you need → shop together → see spending**. Prepare V1 marketing from existing
   V1 functionality and captures; keep V2 prototype assets and future claims separate.
@@ -25,15 +32,27 @@ Agreed direction — **27 September 2026**:
   and GBP spending clear. V1 receipt scanning confirms a **total**; do not claim
   automatic receipt line-item learning, exact stock/expiry tracking, automatic
   retailer baskets, or guaranteed savings.
-- [The saved listing](docs/APP_STORE_LISTING.md) records the earlier English
-  (U.S.) draft. Preserve that historical state until an actual Connect update
-  is verified. Check localisation, field editability, and release state when
-  applying changes, then record what was saved and when. Planning documentation
-  is not a metadata upload, asset replacement, or review/release submission.
+- [The saved listing](docs/APP_STORE_LISTING.md) records the current UK and U.S.
+  updates and preserves the older U.S. copy as dated history. Both locales follow
+  Pantry → Quick check → Shop → Spending; retain the approved 17-second preview.
+  Use `goldie/goldie.config.ts` for UK and `goldie/goldie.us.config.ts` for U.S.
+  caption renders. Version 1.0 remains `PREPARE_FOR_SUBMISSION`; nothing was submitted
+  for review or released. Check localisation and release state before future edits.
+- [The approved V1 marketing pack](docs/V1_MARKETING_PACK.md) governs current
+  copy. Website implementation belongs in the separate **ourpantry-web** project
+  (`../ourpantry-web`), not this app. Keep the tester email route until public
+  availability is verified. The website copy was deployed to `https://ourpantry.app` from website commit
+  `47697ba` on 27 September 2026 after 389 tests passed. The hero helper note
+  was removed at owner request. No launch messages were sent.
 - Pantry versus Regulars, faster setup, and reminder wording are V2 prototype
   questions. No navigation rename, price change, paywall, or new feature is
   approved merely by the research. Keep pricing and packaging as hypotheses.
-- Astro research uses store **gb**, platform **iphone**, and temporary app ID
+- U.S. rollout is later. Before launch, validate USD storage, budgets, receipt
+  totals and display; U.S. dates, local reminder/month boundaries and daylight
+  saving; then capture authentic U.S. UI. Do not simulate USD in screenshots.
+  Country availability and build selection are separate release tasks; neither
+  is configured by a metadata localisation update.
+- Astro research uses stores **gb** and **us**, platform **iphone**, and temporary app ID
   **100**. Placeholder rankings are not real OurPantry rankings. Popularity and
   difficulty are relative dated indicators, not search counts or forecasts.
 

@@ -1,0 +1,73 @@
+{
+  "verifiedAt": "2026-09-27T22:18:02.647455+00:00",
+  "appId": "6809059306",
+  "version": "1.0",
+  "metadataReadbackMatches": true,
+  "ukMetadataUnchanged": true,
+  "screenshots": {
+    "en-GB": [
+      {
+        "id": "35cb87c5-4412-45fd-b121-cba3492b9a8b",
+        "fileName": "01-pantry.png",
+        "checksum": "63c01b937a8f33df5d0e0be9e4ea13c3",
+        "state": "COMPLETE"
+      },
+      {
+        "id": "93b12791-5d20-4711-8548-b7e67a9d85ca",
+        "fileName": "02-quick-check.png",
+        "checksum": "3a1324d05d015f8a8268dfa0c709e3d0",
+        "state": "COMPLETE"
+      },
+      {
+        "id": "87ae00c3-cf29-4cfa-8e3c-b3b279b615a0",
+        "fileName": "03-shared-shop.png",
+        "checksum": "bd1c4668e6b6881fc4ea881440b063aa",
+        "state": "COMPLETE"
+      },
+      {
+        "id": "cb795e5d-68cf-4d03-82af-c75cbf1710aa",
+        "fileName": "04-spending.png",
+        "checksum": "1c3d6d3c029ebde552004b35ecde48d2",
+        "state": "COMPLETE"
+      }
+    ],
+    "en-US": [
+      {
+        "id": "194bfa09-11d1-4d26-a5f3-e792dc2c30bb",
+        "fileName": "01-pantry.png",
+        "checksum": "63c01b937a8f33df5d0e0be9e4ea13c3",
+        "state": "COMPLETE"
+      },
+      {
+        "id": "b5f009d1-6318-4982-84ea-cf4cca8fcdb1",
+        "fileName": "02-quick-check.png",
+        "checksum": "3a1324d05d015f8a8268dfa0c709e3d0",
+        "state": "COMPLETE"
+      },
+      {
+        "id": "7e43ab7e-0bf9-4b98-a44a-fbc969f0d0a9",
+        "fileName": "03-shared-shop.png",
+        "checksum": "b1d4e42cdd45fc93c4ce01875c38ee3e",
+        "state": "COMPLETE"
+      },
+      {
+        "id": "ebc3ba44-2e53-4fd5-9fd6-dd1ae9b8eef6",
+        "fileName": "04-spending.png",
+        "checksum": "1c3d6d3c029ebde552004b35ecde48d2",
+        "state": "COMPLETE"
+      }
+    ]
+  },
+  "usPreview": {
+    "id": "cec90f27-980d-45b0-9b69-9bf13ae37917",
+    "checksum": "bb12ec0b7f01703d229207e3dc2856a4",
+    "state": "COMPLETE",
+    "unchanged": true
+  },
+  "checks": [
+    "metadata validation: 0 errors, 0 warnings",
+    "Goldie frame/manifest/verify passed",
+    "All four U.S. screenshot renders visually inspected",
+    "pnpm exec tsc --noEmit passed"
+  ]
+}

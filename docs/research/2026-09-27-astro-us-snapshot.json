@@ -1,0 +1,1530 @@
+{
+  "researchDate": "2026-09-27",
+  "market": "United States",
+  "store": "us",
+  "platform": "iphone",
+  "actualAppStoreId": "6809059306",
+  "astroPlaceholderId": "100",
+  "notes": [
+    "Reused OurPantry — UK Research placeholder with a separate us storefront filter.",
+    "Placeholder currentRanking 1000 is not a measured rank for the real app.",
+    "UK comparison uses the separate 2026-09-25 snapshot.",
+    "Search calls requested 10 results each; totalResults is not the number inspected."
+  ],
+  "tracked": {
+    "app": "OurPantry — UK Research",
+    "appId": "100",
+    "keywords": [
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 63,
+        "keyword": "shopping list",
+        "lastUpdate": "2026-09-27T17:58:59Z",
+        "popularity": 47,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 62,
+        "keyword": "grocery list",
+        "lastUpdate": "2026-09-27T17:58:59Z",
+        "popularity": 53,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 247,
+        "currentRanking": 1000,
+        "difficulty": 40,
+        "keyword": "shared shopping list",
+        "lastUpdate": "2026-09-27T17:59:00Z",
+        "popularity": 6,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 247,
+        "currentRanking": 1000,
+        "difficulty": 49,
+        "keyword": "shared grocery list",
+        "lastUpdate": "2026-09-27T17:59:00Z",
+        "popularity": 16,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 250,
+        "currentRanking": 1000,
+        "difficulty": 46,
+        "keyword": "family shopping list",
+        "lastUpdate": "2026-09-27T17:59:00Z",
+        "popularity": 12,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 245,
+        "currentRanking": 1000,
+        "difficulty": 59,
+        "keyword": "family grocery list",
+        "lastUpdate": "2026-09-27T17:59:01Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 52,
+        "keyword": "food shopping list",
+        "lastUpdate": "2026-09-27T17:59:01Z",
+        "popularity": 7,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 245,
+        "currentRanking": 1000,
+        "difficulty": 21,
+        "keyword": "shopping list for couples",
+        "lastUpdate": "2026-09-27T17:59:01Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 239,
+        "currentRanking": 1000,
+        "difficulty": 21,
+        "keyword": "grocery list for couples",
+        "lastUpdate": "2026-09-27T17:59:02Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 244,
+        "currentRanking": 1000,
+        "difficulty": 21,
+        "keyword": "weekly shopping list",
+        "lastUpdate": "2026-09-27T17:59:02Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 89,
+        "keyword": "groceries",
+        "lastUpdate": "2026-09-27T17:59:02Z",
+        "popularity": 8,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 250,
+        "currentRanking": 1000,
+        "difficulty": 41,
+        "keyword": "pantry",
+        "lastUpdate": "2026-09-27T17:59:03Z",
+        "popularity": 54,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 249,
+        "currentRanking": 1000,
+        "difficulty": 45,
+        "keyword": "pantry inventory",
+        "lastUpdate": "2026-09-27T17:59:03Z",
+        "popularity": 25,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 250,
+        "currentRanking": 1000,
+        "difficulty": 37,
+        "keyword": "pantry tracker",
+        "lastUpdate": "2026-09-27T17:59:03Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 250,
+        "currentRanking": 1000,
+        "difficulty": 48,
+        "keyword": "restock",
+        "lastUpdate": "2026-09-27T17:59:03Z",
+        "popularity": 9,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 247,
+        "currentRanking": 1000,
+        "difficulty": 43,
+        "keyword": "grocery reminders",
+        "lastUpdate": "2026-09-27T17:59:04Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 249,
+        "currentRanking": 1000,
+        "difficulty": 19,
+        "keyword": "food inventory",
+        "lastUpdate": "2026-09-27T17:59:04Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 39,
+        "keyword": "grocery budget",
+        "lastUpdate": "2026-09-27T17:59:05Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 250,
+        "currentRanking": 1000,
+        "difficulty": 70,
+        "keyword": "food budget",
+        "lastUpdate": "2026-09-27T17:59:06Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 250,
+        "currentRanking": 1000,
+        "difficulty": 23,
+        "keyword": "grocery spending",
+        "lastUpdate": "2026-09-27T17:59:07Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 79,
+        "keyword": "receipt scanner",
+        "lastUpdate": "2026-09-27T17:59:07Z",
+        "popularity": 56,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 21,
+        "keyword": "household",
+        "lastUpdate": "2026-09-27T17:59:08Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 249,
+        "currentRanking": 1000,
+        "difficulty": 63,
+        "keyword": "supermarket",
+        "lastUpdate": "2026-09-27T17:59:08Z",
+        "popularity": 49,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 42,
+        "keyword": "shopping checklist",
+        "lastUpdate": "2026-09-27T17:59:08Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 249,
+        "currentRanking": 1000,
+        "difficulty": 45,
+        "keyword": "ourpantry",
+        "lastUpdate": "2026-09-27T17:59:09Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 250,
+        "currentRanking": 1000,
+        "difficulty": 5,
+        "keyword": "our pantry",
+        "lastUpdate": "2026-09-27T17:59:09Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 86,
+        "keyword": "grocery",
+        "lastUpdate": "2026-09-27T17:59:09Z",
+        "popularity": 38,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 67,
+        "keyword": "checklist",
+        "lastUpdate": "2026-09-27T17:59:10Z",
+        "popularity": 9,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 244,
+        "currentRanking": 1000,
+        "difficulty": 17,
+        "keyword": "shopping planner",
+        "lastUpdate": "2026-09-27T17:59:10Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 245,
+        "currentRanking": 1000,
+        "difficulty": 44,
+        "keyword": "shopping reminder",
+        "lastUpdate": "2026-09-27T17:59:11Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 36,
+        "keyword": "grocery tracker",
+        "lastUpdate": "2026-09-27T17:59:11Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 63,
+        "keyword": "food planner",
+        "lastUpdate": "2026-09-27T17:59:11Z",
+        "popularity": 6,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 241,
+        "currentRanking": 1000,
+        "difficulty": 41,
+        "keyword": "family organizer",
+        "lastUpdate": "2026-09-27T17:59:12Z",
+        "popularity": 6,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 247,
+        "currentRanking": 1000,
+        "difficulty": 40,
+        "keyword": "shared list",
+        "lastUpdate": "2026-09-27T17:59:12Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 241,
+        "currentRanking": 1000,
+        "difficulty": 54,
+        "keyword": "weekly shop",
+        "lastUpdate": "2026-09-27T17:59:13Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 249,
+        "currentRanking": 1000,
+        "difficulty": 17,
+        "keyword": "shopping budget",
+        "lastUpdate": "2026-09-27T17:59:13Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 247,
+        "currentRanking": 1000,
+        "difficulty": 61,
+        "keyword": "grocery shopping list",
+        "lastUpdate": "2026-09-27T17:59:13Z",
+        "popularity": 15,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 247,
+        "currentRanking": 1000,
+        "difficulty": 91,
+        "keyword": "grocery shopping",
+        "lastUpdate": "2026-09-27T17:59:14Z",
+        "popularity": 18,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 53,
+        "keyword": "grocery planner",
+        "lastUpdate": "2026-09-27T17:59:14Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 51,
+        "keyword": "grocery checklist",
+        "lastUpdate": "2026-09-27T17:59:15Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 245,
+        "currentRanking": 1000,
+        "difficulty": 13,
+        "keyword": "shared groceries",
+        "lastUpdate": "2026-09-27T17:59:15Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 239,
+        "currentRanking": 1000,
+        "difficulty": 48,
+        "keyword": "recurring grocery list",
+        "lastUpdate": "2026-09-27T17:59:15Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 249,
+        "currentRanking": 1000,
+        "difficulty": 15,
+        "keyword": "grocery reminder",
+        "lastUpdate": "2026-09-27T17:59:16Z",
+        "popularity": 5,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      },
+      {
+        "appsCount": 248,
+        "currentRanking": 1000,
+        "difficulty": 93,
+        "keyword": "food shopping",
+        "lastUpdate": "2026-09-27T17:59:16Z",
+        "popularity": 21,
+        "previousRanking": 1000,
+        "rankingChange": 0,
+        "store": "us"
+      }
+    ],
+    "otherPlatforms": [],
+    "platform": "iphone",
+    "store": "us",
+    "total": 44
+  },
+  "searches": [
+    {
+      "keyword": "grocery list",
+      "response": {
+        "apps": [
+          {
+            "appStoreId": "522167641",
+            "averageRating": 4.9,
+            "bundleId": "com.purplecover.anylist",
+            "developer": "Purple Cover, Inc.",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ec/69/39/ec693904-0c70-f3d7-e7b4-cb6da19a5f62/AppIcon-0-0-1x_U007emarketing-0-0-0-8-0-0-0-0-85-220.png/80x0w.webp",
+            "name": "AnyList: Grocery Shopping List",
+            "ranking": 1,
+            "ratingCount": 80631,
+            "subtitle": "Recipe Keeper & Meal Planner"
+          },
+          {
+            "appStoreId": "325851015",
+            "averageRating": 4.8,
+            "bundleId": "com.headcode.ourgroceries",
+            "developer": "OurGroceries, Inc.",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2b/75/48/2b7548f9-54f0-1041-4a49-5bc5007d8539/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/80x0w.webp",
+            "name": "Our Groceries Shopping List",
+            "ranking": 2,
+            "ratingCount": 84776,
+            "subtitle": "Share lists easily with family"
+          },
+          {
+            "appStoreId": "507605066",
+            "averageRating": 4.7,
+            "bundleId": "com.checkpoints.listblissdev",
+            "developer": "inMarket Media, LLC",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ad/18/36/ad1836db-e4be-9269-fc23-7c903fff234f/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/80x0w.webp",
+            "name": "List Ease: Shared Grocery List",
+            "ranking": 3,
+            "ratingCount": 53864,
+            "subtitle": "Fun & Easy Food Shopping App"
+          },
+          {
+            "appStoreId": "1099665034",
+            "averageRating": 4.8,
+            "bundleId": "com.sawadaru.shoppinglist",
+            "developer": "Komorebi Inc.",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/23/46/70/234670ae-d776-a7a0-ba8b-569ccde21d74/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/80x0w.webp",
+            "name": "Shopping List - Grocery & Todo",
+            "ranking": 4,
+            "ratingCount": 28794,
+            "subtitle": "Quick notes & handy checklists"
+          },
+          {
+            "appStoreId": "602418681",
+            "averageRating": 4.7,
+            "bundleId": "com.jonathanteboul.Shoppylist",
+            "developer": "Jonathan Teboul",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a8/60/22/a8602266-24a9-270f-4788-a7bcaee3159d/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/80x0w.webp",
+            "name": "Shoppylist - Grocery List",
+            "ranking": 5,
+            "ratingCount": 1065,
+            "subtitle": "Share lists with family & Sync"
+          },
+          {
+            "appStoreId": "1220679578",
+            "averageRating": 4.8,
+            "bundleId": "co.apstudio.kitchenwall",
+            "developer": "AP Studio, LLC",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/88/a7/71/88a771ea-ad60-cd8a-cdd5-b78bc7d5460e/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.jpeg/80x0w.webp",
+            "name": "List Maker ◎",
+            "ranking": 6,
+            "ratingCount": 7886,
+            "subtitle": "Grocery, Shopping, To Do"
+          },
+          {
+            "appStoreId": "331302745",
+            "averageRating": 4.7,
+            "bundleId": "com.listonic",
+            "developer": "Listonic",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d8/a7/b8/d8a7b817-e7b3-c789-13b5-e0e96f87c822/AppIcon-0-0-1x_U007ephone-0-1-0-sRGB-85-220.png/80x0w.webp",
+            "name": "Grocery List - Listonic",
+            "ranking": 7,
+            "ratingCount": 10198,
+            "subtitle": "Shared Shopping for the Family"
+          },
+          {
+            "appStoreId": "6479450140",
+            "averageRating": 4.7,
+            "bundleId": "com.grocerybuddy.app",
+            "developer": "The Shopping Lab",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/48/08/f4/4808f450-ccfa-0df5-3747-3e119f5c3462/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/80x0w.webp",
+            "name": "Grocery Buddy: Fast Checklist",
+            "ranking": 8,
+            "ratingCount": 1364,
+            "subtitle": "Quick grocery list w/ pictures"
+          },
+          {
+            "appStoreId": "564974992",
+            "averageRating": 4.5,
+            "bundleId": "com.capigami.Out-Of-Milk",
+            "developer": "inMarket Media, LLC",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/98/68/9e98688f-2680-7c6c-6d9e-27d8684f14b1/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/80x0w.webp",
+            "name": "Grocery List: Out of Milk",
+            "ranking": 9,
+            "ratingCount": 10272,
+            "subtitle": "Shareable Shopping List Maker"
+          },
+          {
+            "appStoreId": "6756500302",
+            "averageRating": 5,
+            "bundleId": "wadi.simple-shopping-list",
+            "developer": "Mariano Wadi Jacobo",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/31/0d/a7/310da7d3-e3ce-9083-79cd-46e34ca53879/grocery-list-icon-0-0-1x_U007epad-0-1-85-220.png/80x0w.webp",
+            "name": "Grocery List - Shared & Easy",
+            "ranking": 10,
+            "ratingCount": 3,
+            "subtitle": "Private, synced, and simple"
+          }
+        ],
+        "keyword": "grocery list",
+        "platform": "iphone",
+        "store": "us",
+        "totalResults": 50
+      }
+    },
+    {
+      "keyword": "shopping list",
+      "response": {
+        "apps": [
+          {
+            "appStoreId": "522167641",
+            "averageRating": 4.9,
+            "bundleId": "com.purplecover.anylist",
+            "developer": "Purple Cover, Inc.",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ec/69/39/ec693904-0c70-f3d7-e7b4-cb6da19a5f62/AppIcon-0-0-1x_U007emarketing-0-0-0-8-0-0-0-0-85-220.png/80x0w.webp",
+            "name": "AnyList: Grocery Shopping List",
+            "ranking": 1,
+            "ratingCount": 80631,
+            "subtitle": "Recipe Keeper & Meal Planner"
+          },
+          {
+            "appStoreId": "1099665034",
+            "averageRating": 4.8,
+            "bundleId": "com.sawadaru.shoppinglist",
+            "developer": "Komorebi Inc.",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/23/46/70/234670ae-d776-a7a0-ba8b-569ccde21d74/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/80x0w.webp",
+            "name": "Shopping List - Grocery & Todo",
+            "ranking": 2,
+            "ratingCount": 28794,
+            "subtitle": "Quick notes & handy checklists"
+          },
+          {
+            "appStoreId": "325851015",
+            "averageRating": 4.8,
+            "bundleId": "com.headcode.ourgroceries",
+            "developer": "OurGroceries, Inc.",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2b/75/48/2b7548f9-54f0-1041-4a49-5bc5007d8539/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/80x0w.webp",
+            "name": "Our Groceries Shopping List",
+            "ranking": 3,
+            "ratingCount": 84776,
+            "subtitle": "Share lists easily with family"
+          },
+          {
+            "appStoreId": "993066159",
+            "averageRating": 4.8,
+            "bundleId": "com.davetech.todo",
+            "developer": "InnerGrow",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8f/48/76/8f4876e4-a36c-7cad-6377-fbe6451c9ed4/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/80x0w.webp",
+            "name": "To Do List MinimaList & Widget",
+            "ranking": 4,
+            "ratingCount": 47786,
+            "subtitle": "Planner, Reminder & Tasks"
+          },
+          {
+            "appStoreId": "507605066",
+            "averageRating": 4.7,
+            "bundleId": "com.checkpoints.listblissdev",
+            "developer": "inMarket Media, LLC",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ad/18/36/ad1836db-e4be-9269-fc23-7c903fff234f/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/80x0w.webp",
+            "name": "List Ease: Shared Grocery List",
+            "ranking": 5,
+            "ratingCount": 53864,
+            "subtitle": "Fun & Easy Food Shopping App"
+          },
+          {
+            "appStoreId": "1635863904",
+            "averageRating": 4.6,
+            "bundleId": "com.opulogic.grocerylist",
+            "developer": "Opulogic Inc.",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c1/5f/ad/c15fad97-1a3c-ae9d-b325-10946544fe28/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/80x0w.webp",
+            "name": "Shopping List - Simple & Easy",
+            "ranking": 6,
+            "ratingCount": 1508,
+            "subtitle": "Quickly Create Grocery Lists"
+          },
+          {
+            "appStoreId": "1220679578",
+            "averageRating": 4.8,
+            "bundleId": "co.apstudio.kitchenwall",
+            "developer": "AP Studio, LLC",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/88/a7/71/88a771ea-ad60-cd8a-cdd5-b78bc7d5460e/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.jpeg/80x0w.webp",
+            "name": "List Maker ◎",
+            "ranking": 7,
+            "ratingCount": 7886,
+            "subtitle": "Grocery, Shopping, To Do"
+          },
+          {
+            "appStoreId": "6749455870",
+            "averageRating": 5,
+            "bundleId": "com.emirrou.ShoppingList",
+            "developer": "Emir Tola",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/89/ba/56/89ba5607-99b1-cd07-e55f-31b8340a6be5/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/80x0w.webp",
+            "name": "Shopping List - Storelist",
+            "ranking": 8,
+            "ratingCount": 2,
+            "subtitle": "Organize groceries and meals"
+          },
+          {
+            "appStoreId": "564974992",
+            "averageRating": 4.5,
+            "bundleId": "com.capigami.Out-Of-Milk",
+            "developer": "inMarket Media, LLC",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/98/68/9e98688f-2680-7c6c-6d9e-27d8684f14b1/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/80x0w.webp",
+            "name": "Grocery List: Out of Milk",
+            "ranking": 9,
+            "ratingCount": 10272,
+            "subtitle": "Shareable Shopping List Maker"
+          },
+          {
+            "appStoreId": "331302745",
+            "averageRating": 4.7,
+            "bundleId": "com.listonic",
+            "developer": "Listonic",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d8/a7/b8/d8a7b817-e7b3-c789-13b5-e0e96f87c822/AppIcon-0-0-1x_U007ephone-0-1-0-sRGB-85-220.png/80x0w.webp",
+            "name": "Grocery List - Listonic",
+            "ranking": 10,
+            "ratingCount": 10198,
+            "subtitle": "Shared Shopping for the Family"
+          }
+        ],
+        "keyword": "shopping list",
+        "platform": "iphone",
+        "store": "us",
+        "totalResults": 50
+      }
+    },
+    {
+      "keyword": "shared grocery list",
+      "response": {
+        "apps": [
+          {
+            "appStoreId": "325851015",
+            "averageRating": 4.8,
+            "bundleId": "com.headcode.ourgroceries",
+            "developer": "OurGroceries, Inc.",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2b/75/48/2b7548f9-54f0-1041-4a49-5bc5007d8539/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/80x0w.webp",
+            "name": "Our Groceries Shopping List",
+            "ranking": 1,
+            "ratingCount": 84776,
+            "subtitle": "Share lists easily with family"
+          },
+          {
+            "appStoreId": "522167641",
+            "averageRating": 4.9,
+            "bundleId": "com.purplecover.anylist",
+            "developer": "Purple Cover, Inc.",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ec/69/39/ec693904-0c70-f3d7-e7b4-cb6da19a5f62/AppIcon-0-0-1x_U007emarketing-0-0-0-8-0-0-0-0-85-220.png/80x0w.webp",
+            "name": "AnyList: Grocery Shopping List",
+            "ranking": 2,
+            "ratingCount": 80631,
+            "subtitle": "Recipe Keeper & Meal Planner"
+          },
+          {
+            "appStoreId": "507605066",
+            "averageRating": 4.7,
+            "bundleId": "com.checkpoints.listblissdev",
+            "developer": "inMarket Media, LLC",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ad/18/36/ad1836db-e4be-9269-fc23-7c903fff234f/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/80x0w.webp",
+            "name": "List Ease: Shared Grocery List",
+            "ranking": 3,
+            "ratingCount": 53864,
+            "subtitle": "Fun & Easy Food Shopping App"
+          },
+          {
+            "appStoreId": "564974992",
+            "averageRating": 4.5,
+            "bundleId": "com.capigami.Out-Of-Milk",
+            "developer": "inMarket Media, LLC",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/98/68/9e98688f-2680-7c6c-6d9e-27d8684f14b1/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/80x0w.webp",
+            "name": "Grocery List: Out of Milk",
+            "ranking": 4,
+            "ratingCount": 10272,
+            "subtitle": "Shareable Shopping List Maker"
+          },
+          {
+            "appStoreId": "331302745",
+            "averageRating": 4.7,
+            "bundleId": "com.listonic",
+            "developer": "Listonic",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d8/a7/b8/d8a7b817-e7b3-c789-13b5-e0e96f87c822/AppIcon-0-0-1x_U007ephone-0-1-0-sRGB-85-220.png/80x0w.webp",
+            "name": "Grocery List - Listonic",
+            "ranking": 5,
+            "ratingCount": 10198,
+            "subtitle": "Shared Shopping for the Family"
+          },
+          {
+            "appStoreId": "1575556044",
+            "averageRating": 0,
+            "bundleId": "it.aitas.sharedgrocerylist",
+            "developer": "Michele Saccomanno",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple125/v4/1b/d0/d1/1bd0d1f3-fa5b-66db-ba30-8f5b2da79bea/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/80x0w.webp",
+            "name": "Shared Grocery List",
+            "ranking": 6,
+            "ratingCount": 0,
+            "subtitle": "Share your list with everyone!"
+          },
+          {
+            "appStoreId": "580669177",
+            "averageRating": 4.8,
+            "bundleId": "ch.publisheria.bring",
+            "developer": "Bring! Labs AG",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b6/50/12/b650126e-b76c-3d5f-2eeb-ca81a4ad01a1/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/80x0w.webp",
+            "name": "Bring! Grocery Shopping List",
+            "ranking": 7,
+            "ratingCount": 9843,
+            "subtitle": "Shared organizer with sync"
+          },
+          {
+            "appStoreId": "6756500302",
+            "averageRating": 5,
+            "bundleId": "wadi.simple-shopping-list",
+            "developer": "Mariano Wadi Jacobo",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/31/0d/a7/310da7d3-e3ce-9083-79cd-46e34ca53879/grocery-list-icon-0-0-1x_U007epad-0-1-85-220.png/80x0w.webp",
+            "name": "Grocery List - Shared & Easy",
+            "ranking": 8,
+            "ratingCount": 3,
+            "subtitle": "Private, synced, and simple"
+          },
+          {
+            "appStoreId": "6504158461",
+            "averageRating": 0,
+            "bundleId": "app.kupovina",
+            "developer": "Eisberg Labs d.o.o",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/6c/96/9c/6c969c3e-acb2-8138-f9f3-a0cf4d527406/AppIcon-0-0-1x_U007epad-0-1-85-220.png/80x0w.webp",
+            "name": "Shared Grocery List: ListDuo",
+            "ranking": 9,
+            "ratingCount": 0,
+            "subtitle": "Pantry, Quick Add & Aisle Sort"
+          },
+          {
+            "appStoreId": "6747925662",
+            "averageRating": 4.6,
+            "bundleId": "com.nicksapps.SharedGroceryList",
+            "developer": "Nicholas Franklin Schiffman",
+            "genre": "Food & Drink",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/68/d6/6e/68d66e19-03ba-dcff-9e51-59a1d35ef8fc/AppIcon-0-0-1x_U007epad-0-1-85-220.png/80x0w.webp",
+            "name": "Shared Grocery List: Shopping",
+            "ranking": 10,
+            "ratingCount": 5,
+            "subtitle": "Any List, Our Grocery's Easy"
+          }
+        ],
+        "keyword": "shared grocery list",
+        "platform": "iphone",
+        "store": "us",
+        "totalResults": 50
+      }
+    },
+    {
+      "keyword": "pantry",
+      "response": {
+        "apps": [
+          {
+            "appStoreId": "1468168982",
+            "averageRating": 1.3,
+            "bundleId": "com.panerabread.pantry",
+            "developer": "Panera Enterprises",
+            "genre": "Business",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d6/1c/ae/d61cae5f-686a-5c1c-27fe-072feae96026/AppIcon-0-0-1x_U007epad-0-1-85-220.png/80x0w.webp",
+            "name": "The Pantry: Associate App",
+            "ranking": 1,
+            "ratingCount": 84,
+            "subtitle": "Home for our Panera Family"
+          },
+          {
+            "appStoreId": "966702368",
+            "averageRating": 4.5,
+            "bundleId": "com.pantrycheck.Pantry-Check",
+            "developer": "Sunroom Labs, LLC",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/2c/13/bd2c1309-2829-e3e6-d0c0-b458948a3516/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/80x0w.webp",
+            "name": "Pantry Check - Grocery List",
+            "ranking": 2,
+            "ratingCount": 1565,
+            "subtitle": "Track & manage home inventory"
+          },
+          {
+            "appStoreId": "1477747816",
+            "averageRating": 4.8,
+            "bundleId": "com.supercook.app",
+            "developer": "AMR Systems LLC",
+            "genre": "Food & Drink",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple122/v4/98/50/68/985068db-9be5-cba4-fe3a-7c35f7e1c447/AppIcon-0-0-1x_U007emarketing-0-0-0-9-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/80x0w.webp",
+            "name": "SuperCook Recipe By Ingredient",
+            "ranking": 3,
+            "ratingCount": 21763,
+            "subtitle": "Recipes that use what you have"
+          },
+          {
+            "appStoreId": "1352600944",
+            "averageRating": 4.7,
+            "bundleId": "org.reactjs.native.example.Cooklist",
+            "developer": "Cooklist, Inc",
+            "genre": "Food & Drink",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6f/83/e9/6f83e9f1-9d05-ea3f-7dcd-95b0c2abef43/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/80x0w.webp",
+            "name": "Cooklist: Pantry Meals Recipes",
+            "ranking": 4,
+            "ratingCount": 11318,
+            "subtitle": "Grocery List & Dinner Planner"
+          },
+          {
+            "appStoreId": "1552756054",
+            "averageRating": 4.6,
+            "bundleId": "com.plentifulapp.plentiful",
+            "developer": "Help Kitchen",
+            "genre": "Food & Drink",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/95/5e/bb/955ebbb9-dd2f-391d-3934-4f8104e05112/AppIcon-0-0-1x_U007epad-0-1-85-220.png/80x0w.webp",
+            "name": "Plentiful",
+            "ranking": 5,
+            "ratingCount": 655,
+            "subtitle": "Plentiful for Families"
+          },
+          {
+            "appStoreId": "6748056076",
+            "averageRating": 4.6,
+            "bundleId": "com.tantostudio.Panzy",
+            "developer": "Andre Suhartanto",
+            "genre": "Lifestyle",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/38/99/15/389915d8-a083-8bfa-ac38-84688fc1a8b4/icon-0-0-1x_U007epad-0-1-sRGB-85-220.png/80x0w.webp",
+            "name": "Pantry Inventory - Panzy",
+            "ranking": 6,
+            "ratingCount": 102,
+            "subtitle": "Pantry Tracker & Shopping list"
+          },
+          {
+            "appStoreId": "6746128854",
+            "averageRating": 5,
+            "bundleId": "shreya.Pantry",
+            "developer": "Shreya Rathi",
+            "genre": "Food & Drink",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/02/f9/37/02f937a1-1b13-9448-4979-14b4ac1cf19b/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/80x0w.webp",
+            "name": "ZeroWaste Pantry",
+            "ranking": 7,
+            "ratingCount": 2,
+            "subtitle": "Track food & reduce waste"
+          },
+          {
+            "appStoreId": "6708235435",
+            "averageRating": 5,
+            "bundleId": "com.glouse.consumer",
+            "developer": "Glouse Technologies Ltd",
+            "genre": "Food & Drink",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/73/77/05/737705ae-56c1-7551-5071-0b5f936eff28/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/80x0w.webp",
+            "name": "Pantry - cook your video",
+            "ranking": 8,
+            "ratingCount": 1,
+            "subtitle": "Everyday food items"
+          },
+          {
+            "appStoreId": "1500190823",
+            "averageRating": 4.6,
+            "bundleId": "com.charlesadrienfournier.FridgeScan",
+            "developer": "Charles-Adrien Fournier",
+            "genre": "Food & Drink",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ba/4a/54/ba4a545f-3268-8a3c-3aac-5d075cee4b2d/FridgeBuddy-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/80x0w.webp",
+            "name": "Pantry & Fridge: FridgeBuddy",
+            "ranking": 9,
+            "ratingCount": 206,
+            "subtitle": "Track food stock & expiration"
+          },
+          {
+            "appStoreId": "6764116448",
+            "averageRating": 3,
+            "bundleId": "com.sinkingbaguette.pantry",
+            "developer": "Wyatt Miller",
+            "genre": "Food & Drink",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1a/15/77/1a157705-ac5b-a78f-a404-0f2e8a7965f4/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/80x0w.webp",
+            "name": "Pantry: Grocery Price Tracker",
+            "ranking": 10,
+            "ratingCount": 3,
+            "subtitle": "Cheapest Store for Your Cart"
+          }
+        ],
+        "keyword": "pantry",
+        "platform": "iphone",
+        "store": "us",
+        "totalResults": 50
+      }
+    },
+    {
+      "keyword": "restock",
+      "response": {
+        "apps": [
+          {
+            "appStoreId": "6744979439",
+            "averageRating": 4.9,
+            "bundleId": "com.restockd.app",
+            "developer": "Phrame Studio LLC",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/06/df/3e/06df3e6e-72c6-7331-a039-a1625a595e72/AppIcon-0-0-1x_U007epad-0-1-85-220.png/80x0w.webp",
+            "name": "Restockd",
+            "ranking": 1,
+            "ratingCount": 2180,
+            "subtitle": "Real Time Restock Alerts"
+          },
+          {
+            "appStoreId": "1257690900",
+            "averageRating": 4.7,
+            "bundleId": "com.pricklyfish.instock",
+            "developer": "Litebox Ltd",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d7/4e/9b/d74e9b96-9cb4-8e0e-6a5c-17a6abb17b33/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/80x0w.webp",
+            "name": "HotStock - in-stock alerts",
+            "ranking": 2,
+            "ratingCount": 14743,
+            "subtitle": "Find & track stock of products"
+          },
+          {
+            "appStoreId": "6744125469",
+            "averageRating": 4.7,
+            "bundleId": "com.stockbyte.TYPAAPP",
+            "developer": "TYPA INC",
+            "genre": "Reference",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b8/d6/8e/b8d68ef2-1528-532e-6521-8f702ac7df08/AppIcon-0-0-1x_U007epad-0-1-85-220.png/80x0w.webp",
+            "name": "TYPA - Restock Alerts Tracker",
+            "ranking": 3,
+            "ratingCount": 2230,
+            "subtitle": "Restock Alerts for Hot Items"
+          },
+          {
+            "appStoreId": "6754809251",
+            "averageRating": 3.7,
+            "bundleId": "com.restockr.app",
+            "developer": "OG Giveaways Corporation",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/82/09/95/82099522-3357-f77d-858a-3e67f49399e4/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/80x0w.webp",
+            "name": "Restockr X",
+            "ranking": 4,
+            "ratingCount": 76,
+            "subtitle": "Instant Restock Notifications"
+          },
+          {
+            "appStoreId": "1618707004",
+            "averageRating": 4.8,
+            "bundleId": "com.fridge.fill.games",
+            "developer": "LIAO WENYAO",
+            "genre": "Casual",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2a/47/e7/2a47e739-d706-6945-9ad4-f4492c229c05/AppIcon-0-0-1x_U007epad-0-1-85-220.png/80x0w.webp",
+            "name": "Fill Up Fridge!- Organize Game",
+            "ranking": 5,
+            "ratingCount": 7574,
+            "subtitle": "Restock the goods asmr 3d"
+          },
+          {
+            "appStoreId": "1605936806",
+            "averageRating": 4.6,
+            "bundleId": "com.GybeGames.FillTheFridgeTest",
+            "developer": "Rollic Games",
+            "genre": "Simulation",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/77/35/1d/77351d97-8d6e-d4e3-ef15-880f546d7b7f/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/80x0w.webp",
+            "name": "Fill The Fridge!",
+            "ranking": 6,
+            "ratingCount": 464459,
+            "subtitle": "3D Fridge Organizing Game"
+          },
+          {
+            "appStoreId": "1670815805",
+            "averageRating": 4.7,
+            "bundleId": "com.packing.master.home",
+            "developer": "Shinrays Games",
+            "genre": "Casual",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/13/0a/c3/130ac375-615d-172e-dd7e-b4aeb70c9fbe/AppIcon-0-0-1x_U007epad-0-85-220.png/80x0w.webp",
+            "name": "Home Packing- Organizer games",
+            "ranking": 7,
+            "ratingCount": 3200,
+            "subtitle": "The lunchbox organization 3d"
+          },
+          {
+            "appStoreId": "6772830132",
+            "averageRating": 4.3,
+            "bundleId": "com.pokenotify.app",
+            "developer": "PokeNotify",
+            "genre": "Reference",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a1/93/c0/a193c086-d817-9fa2-052f-778fe208220f/AppIcon-0-0-1x_U007ephone-0-1-sRGB-85-220.png/80x0w.webp",
+            "name": "PokeNotify: TCG Restock Alerts",
+            "ranking": 8,
+            "ratingCount": 123,
+            "subtitle": "Online Drops & Local Inventory"
+          },
+          {
+            "appStoreId": "6778630259",
+            "averageRating": 5,
+            "bundleId": "com.efngroup.restockalerts",
+            "developer": "EFN Group LLC",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0e/70/1d/0e701d16-ba04-a34e-69fd-b374f0776d02/AppIcon-0-0-1x_U007epad-0-1-85-220.png/80x0w.webp",
+            "name": "Pingr - TCG & Restock Alerts",
+            "ranking": 9,
+            "ratingCount": 3,
+            "subtitle": "Live card drops & stock pings"
+          },
+          {
+            "appStoreId": "1612442802",
+            "averageRating": 3.9,
+            "bundleId": "com.aestheticgames.refillandreorganize",
+            "developer": "Fatmee Waqar",
+            "genre": "Roleplaying",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/67/7d/d1/677dd114-4913-83b8-078f-ec1de1f73242/AppIcon-1x_U007emarketing-0-8-0-85-220-0.png/80x0w.webp",
+            "name": "Restock & Refill Master!",
+            "ranking": 10,
+            "ratingCount": 89,
+            "subtitle": "Organizing & Restocking Game"
+          }
+        ],
+        "keyword": "restock",
+        "platform": "iphone",
+        "store": "us",
+        "totalResults": 50
+      }
+    },
+    {
+      "keyword": "receipt scanner",
+      "response": {
+        "apps": [
+          {
+            "appStoreId": "1538521095",
+            "averageRating": 4.9,
+            "bundleId": "com.simplywise.mobile",
+            "developer": "SimplyWise, Inc.",
+            "genre": "Finance",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6a/7b/ad/6a7bad42-ac01-65eb-5545-63ba5745cc59/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/80x0w.webp",
+            "name": "SimplyWise: Receipts, Expenses",
+            "ranking": 1,
+            "ratingCount": 37688,
+            "subtitle": "Business Tax Report & Tracker"
+          },
+          {
+            "appStoreId": "1182474649",
+            "averageRating": 4.9,
+            "bundleId": "com.FetchRewards.HopBeta",
+            "developer": "Fetch Rewards, LLC",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/54/70/77/547077fd-edbf-1dc0-61ef-6f8a161a24d9/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/80x0w.webp",
+            "name": "Fetch: Receipts for Gift Cards",
+            "ranking": 2,
+            "ratingCount": 7700148,
+            "subtitle": "Scan receipts, earn gift cards"
+          },
+          {
+            "appStoreId": "1550270774",
+            "averageRating": 4.6,
+            "bundleId": "com.saldoapps.ReceiptScanner",
+            "developer": "Saldo Apps Inc.",
+            "genre": "Finance",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/97/75/7c/97757c61-1152-67b9-0fc3-47b8bf5e952f/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/80x0w.webp",
+            "name": "Receipt Scanner・Track Expenses",
+            "ranking": 3,
+            "ratingCount": 3856,
+            "subtitle": "OCR Scanning・PDF Reports"
+          },
+          {
+            "appStoreId": "377672876",
+            "averageRating": 4.9,
+            "bundleId": "com.geniussoftware.GeniusScan",
+            "developer": "The Grizzly Labs",
+            "genre": "Business",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cb/4a/4f/cb4a4f40-0b8a-b487-1a98-b7e3974d38a0/AppIcon-0-0-1x_U007epad-0-1-85-220.png/80x0w.webp",
+            "name": "Scanner App: Genius Scan",
+            "ranking": 4,
+            "ratingCount": 1364914,
+            "subtitle": "PDF documents & OCR"
+          },
+          {
+            "appStoreId": "1450157256",
+            "averageRating": 4.7,
+            "bundleId": "com.unocart.unomoney",
+            "developer": "THE U GROUP & CO LIMITED",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/06/07/f0/0607f0b0-7100-3b38-2aab-50ffd009f3be/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/80x0w.webp",
+            "name": "ReceiptJar",
+            "ranking": 5,
+            "ratingCount": 64704,
+            "subtitle": "Make Cash From Receipts"
+          },
+          {
+            "appStoreId": "559887125",
+            "averageRating": 4.8,
+            "bundleId": "com.ibotta.Ibotta",
+            "developer": "Ibotta, Inc.",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/42/d1/b5/42d1b525-b1e0-c3ce-5799-7bf50bc78be6/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/80x0w.webp",
+            "name": "Ibotta: Save & Earn Cash Back",
+            "ranking": 6,
+            "ratingCount": 1968961,
+            "subtitle": "Make Money Shopping Every Day"
+          },
+          {
+            "appStoreId": "525373618",
+            "averageRating": 4.8,
+            "bundleId": "com.infoscoutinc.receipthog",
+            "developer": "InfoScout",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/03/d6/5a/03d65a6b-07dd-c2bc-3b07-147214bfa595/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/80x0w.webp",
+            "name": "Receipt Hog: Shopping Rewards",
+            "ranking": 7,
+            "ratingCount": 269982,
+            "subtitle": "Scanner & Surveys to Earn Cash"
+          },
+          {
+            "appStoreId": "942370264",
+            "averageRating": 4.6,
+            "bundleId": "com.coinout.coinout",
+            "developer": "CoinOut",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/98/0f/7e/980f7ee5-52d4-ca4e-f2b7-9caa07b23b95/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/80x0w.webp",
+            "name": "CoinOut: Receipts for Rewards",
+            "ranking": 8,
+            "ratingCount": 89364,
+            "subtitle": "Scan for Gift Cards, Cash Back"
+          },
+          {
+            "appStoreId": "1528787066",
+            "averageRating": 4.9,
+            "bundleId": "com.easyexpense",
+            "developer": "Easy Expense Tracker LLC",
+            "genre": "Business",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c6/70/37/c67037d2-4606-9ae2-055f-7a6356aaf58d/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/80x0w.webp",
+            "name": "Receipt Scanner: Easy Expense",
+            "ranking": 9,
+            "ratingCount": 2479,
+            "subtitle": "Scan Receipts & Track Mileage"
+          },
+          {
+            "appStoreId": "6446371504",
+            "averageRating": 4.8,
+            "bundleId": "io.attaindata.boomerang",
+            "developer": "Klover Holdings, Inc.",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f5/c7/a9/f5c7a9de-0eb6-047f-f151-f3194245f653/AppIconProd-0-0-1x_U007ephone-0-11-0-85-220.png/80x0w.webp",
+            "name": "Frisbee: Rewards for Receipts",
+            "ranking": 10,
+            "ratingCount": 61672,
+            "subtitle": "Earn money for shopping"
+          }
+        ],
+        "keyword": "receipt scanner",
+        "platform": "iphone",
+        "store": "us",
+        "totalResults": 50
+      }
+    },
+    {
+      "keyword": "ourpantry",
+      "response": {
+        "apps": [
+          {
+            "appStoreId": "1562563345",
+            "averageRating": 4.4,
+            "bundleId": "com.TheSoftwareHutch.MyPantry",
+            "developer": "Rick Hutchinson",
+            "genre": "Utilities",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/41/e5/9f/41e59f52-6bf0-38d5-cd7a-d3fa58dc596c/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/80x0w.webp",
+            "name": "OurPantry",
+            "ranking": 1,
+            "ratingCount": 15
+          },
+          {
+            "appStoreId": "1507786821",
+            "averageRating": 4.6,
+            "bundleId": "de.imrabti.foodshiner",
+            "developer": "Idriss Mrabti",
+            "genre": "Food & Drink",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/6c/90/7c/6c907cc3-f088-b80f-276f-d4bcc6b03757/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/80x0w.webp",
+            "name": "FoodShiner: Pantry Companion",
+            "ranking": 2,
+            "ratingCount": 153,
+            "subtitle": "Track Food, Reduce Waste"
+          },
+          {
+            "appStoreId": "507605066",
+            "averageRating": 4.7,
+            "bundleId": "com.checkpoints.listblissdev",
+            "developer": "inMarket Media, LLC",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ad/18/36/ad1836db-e4be-9269-fc23-7c903fff234f/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/80x0w.webp",
+            "name": "List Ease: Shared Grocery List",
+            "ranking": 3,
+            "ratingCount": 53864,
+            "subtitle": "Fun & Easy Food Shopping App"
+          },
+          {
+            "appStoreId": "1223471316",
+            "averageRating": 4.8,
+            "bundleId": "com.jadedlabs.arrive",
+            "developer": "Shopify Inc.",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e6/a1/50/e6a150d4-6ced-c5fe-a101-b1044a979c53/AppIconProduction-0-0-1x_U007ephone-0-11-0-85-220.png/80x0w.webp",
+            "name": "Shop: Track, Pay, Discover",
+            "ranking": 4,
+            "ratingCount": 7164253,
+            "subtitle": "Shopping app & package tracker"
+          },
+          {
+            "appStoreId": "564974992",
+            "averageRating": 4.5,
+            "bundleId": "com.capigami.Out-Of-Milk",
+            "developer": "inMarket Media, LLC",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/98/68/9e98688f-2680-7c6c-6d9e-27d8684f14b1/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/80x0w.webp",
+            "name": "Grocery List: Out of Milk",
+            "ranking": 5,
+            "ratingCount": 10272,
+            "subtitle": "Shareable Shopping List Maker"
+          },
+          {
+            "appStoreId": "318168623",
+            "averageRating": 4.6,
+            "bundleId": "com.flixoft.grocerygadgetlite",
+            "developer": "Simple Automations, Inc.",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple115/v4/b7/eb/f8/b7ebf8ee-27ff-f3d8-f4d0-73eee43e4cde/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/80x0w.webp",
+            "name": "Grocery Gadget Lite",
+            "ranking": 6,
+            "ratingCount": 1205
+          },
+          {
+            "appStoreId": "1567647197",
+            "averageRating": 3.5,
+            "bundleId": "com.appking.MyPantryTracker",
+            "developer": "AppKing Software, Inc.",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ca/09/8b/ca098bb2-aa9e-e03e-23a6-2002c1e6facb/AppIcon-1x_U007emarketing-0-7-0-0-85-220-0.png/80x0w.webp",
+            "name": "My Pantry Tracker",
+            "ranking": 7,
+            "ratingCount": 30,
+            "subtitle": "Scan items to organize pantry!"
+          },
+          {
+            "appStoreId": "1084982489",
+            "averageRating": 4.5,
+            "bundleId": "fr.icuisto.icuisto",
+            "developer": "iCuisto Pte. Ltd.",
+            "genre": "Productivity",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/15/92/c8/1592c81f-43d3-924e-d10b-0cb3826d60cc/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/80x0w.webp",
+            "name": "KitchenPal Shared Grocery List",
+            "ranking": 8,
+            "ratingCount": 639,
+            "subtitle": "Pantry Inventory. Meal Planner"
+          },
+          {
+            "appStoreId": "966702368",
+            "averageRating": 4.5,
+            "bundleId": "com.pantrycheck.Pantry-Check",
+            "developer": "Sunroom Labs, LLC",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/2c/13/bd2c1309-2829-e3e6-d0c0-b458948a3516/AppIcon-0-0-1x_U007emarketing-0-7-0-0-85-220.png/80x0w.webp",
+            "name": "Pantry Check - Grocery List",
+            "ranking": 9,
+            "ratingCount": 1565,
+            "subtitle": "Track & manage home inventory"
+          },
+          {
+            "appStoreId": "6743031305",
+            "averageRating": 5,
+            "bundleId": "davidgrimes.freshtrack",
+            "developer": "David Grimes",
+            "genre": "Shopping",
+            "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/2b/13/65/2b13658e-9b0e-44c2-eeee-adc65be277f1/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/80x0w.webp",
+            "name": "Fresh Track - Smart Pantry",
+            "ranking": 10,
+            "ratingCount": 1
+          }
+        ],
+        "keyword": "ourpantry",
+        "platform": "iphone",
+        "store": "us",
+        "totalResults": 50
+      }
+    }
+  ],
+  "competitorExtraction": {
+    "app": "OurPantry — UK Research",
+    "keyword": "grocery list",
+    "keywords": [
+      {
+        "popularity": 75,
+        "text": "shop"
+      },
+      {
+        "popularity": 74,
+        "text": "notes"
+      },
+      {
+        "popularity": 67,
+        "text": "planner"
+      },
+      {
+        "popularity": 67,
+        "text": "food"
+      },
+      {
+        "popularity": 66,
+        "text": "app"
+      },
+      {
+        "popularity": 64,
+        "text": "shopping"
+      },
+      {
+        "popularity": 61,
+        "text": "recipe keeper"
+      },
+      {
+        "popularity": 58,
+        "text": "keeper"
+      },
+      {
+        "popularity": 55,
+        "text": "smart"
+      },
+      {
+        "popularity": 54,
+        "text": "buddy"
+      },
+      {
+        "popularity": 54,
+        "text": "family"
+      },
+      {
+        "popularity": 53,
+        "text": "grocery list"
+      },
+      {
+        "popularity": 48,
+        "text": "todo"
+      },
+      {
+        "popularity": 48,
+        "text": "list"
+      },
+      {
+        "popularity": 38,
+        "text": "grocery"
+      },
+      {
+        "popularity": 23,
+        "text": "listonic"
+      },
+      {
+        "popularity": 21,
+        "text": "food shopping"
+      },
+      {
+        "popularity": 20,
+        "text": "lists"
+      },
+      {
+        "popularity": 18,
+        "text": "grocery shopping"
+      },
+      {
+        "popularity": 13,
+        "text": "family share"
+      },
+      {
+        "popularity": 9,
+        "text": "checklist"
+      },
+      {
+        "popularity": 9,
+        "text": "list maker"
+      },
+      {
+        "popularity": 8,
+        "text": "groceries"
+      },
+      {
+        "popularity": 7,
+        "text": "ease"
+      }
+    ],
+    "lastUpdate": "2026-09-27T17:58:59Z",
+    "platform": "iphone",
+    "store": "us",
+    "totalCombinations": 167
+  }
+}
