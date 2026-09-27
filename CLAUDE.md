@@ -1,5 +1,42 @@
 # OurPantry - Claude Code Instructions
 
+## V2 Planning and App Store Decisions
+
+Agreed direction — **27 September 2026**:
+
+- Complete a proper V2 redesign and validate the core journeys before application
+  development. Start with [the consolidated V2 redesign brief](docs/V2_REDESIGN_BRIEF.md);
+  [the V2 backlog](docs/V2_PRODUCT_BACKLOG.md) remains the feature-level scope and
+  acceptance reference. Use [the Astro research](docs/research/2026-09-25-astro-research.md)
+  for the dated UK discovery evidence.
+- Position OurPantry as a **shared shopping list that helps households remember
+  regular purchases before the next shop**. Initial market: UK households,
+  iPhone first. Preserve the brand while testing findability; an unrelated app
+  uses OurPantry, so identify our app by App Store ID **6809059306**.
+- Prepare English (U.K.) metadata with the working name **OurPantry: Shopping List**
+  (24 characters) and subtitle **Shared groceries, remembered** (28 characters).
+  The proposed keyword field is `family,budget,restock,household,reminders,receipt,spending,checklist,couples,weekly,food`
+  (88 ASCII bytes/characters). These are experiment drafts, not proven conversion
+  winners or evidence that Connect has been updated.
+- Lead screenshot messaging in this order: **remember regulars → review what
+  you need → shop together → see spending**. Prepare V1 marketing from existing
+  V1 functionality and captures; keep V2 prototype assets and future claims separate.
+- Keep account requirements, current two-member access, iPhone availability,
+  and GBP spending clear. V1 receipt scanning confirms a **total**; do not claim
+  automatic receipt line-item learning, exact stock/expiry tracking, automatic
+  retailer baskets, or guaranteed savings.
+- [The saved listing](docs/APP_STORE_LISTING.md) records the earlier English
+  (U.S.) draft. Preserve that historical state until an actual Connect update
+  is verified. Check localisation, field editability, and release state when
+  applying changes, then record what was saved and when. Planning documentation
+  is not a metadata upload, asset replacement, or review/release submission.
+- Pantry versus Regulars, faster setup, and reminder wording are V2 prototype
+  questions. No navigation rename, price change, paywall, or new feature is
+  approved merely by the research. Keep pricing and packaging as hypotheses.
+- Astro research uses store **gb**, platform **iphone**, and temporary app ID
+  **100**. Placeholder rankings are not real OurPantry rankings. Popularity and
+  difficulty are relative dated indicators, not search counts or forecasts.
+
 ## Build Commands
 
 - `pnpm start` - Start Expo development server

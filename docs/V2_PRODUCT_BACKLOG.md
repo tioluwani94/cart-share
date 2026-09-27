@@ -2,7 +2,13 @@
 
 Status: **Proposed V2 scope and sequencing; documentation only, not implemented**
 
-Last updated: **21 September 2026**
+Redesign entry point: [Consolidated V2 redesign brief](V2_REDESIGN_BRIEF.md)
+(27 September 2026). It combines this backlog with the UK Astro research and
+the agreed design-before-development direction; feature IDs and acceptance
+criteria remain here.
+
+Last updated: **27 September 2026** — linked the redesign brief and updated the
+planning handoff; the 21 September feature scope and acceptance criteria are unchanged.
 
 V1 is in beta. This is the canonical feature-level V2 backlog, combining the
 existing [post-MVP strategy](POST_MVP_PRODUCT_AND_MONETISATION.md) with the
@@ -253,7 +259,9 @@ effort than entering the same shop manually. Set numerical product targets after
 measuring the manual baseline; duplicate purchase evidence and unconfirmed-order
 learning are correctness failures, not acceptable improvements in upload metrics.
 
-Next planning artifact: a focused implementation brief for V2-01–03 covering
+Before implementation planning, follow the redesign and prototype validation in
+the [V2 redesign brief](V2_REDESIGN_BRIEF.md). The subsequent technical handoff
+is a focused implementation brief for V2-01–03 covering
 preview states, purchase identity, corrections, list reconciliation, history
 compatibility, offline/failure behaviour and validation. Schema, dependencies and
 other implementation decisions follow the repository's existing checkpoints;
