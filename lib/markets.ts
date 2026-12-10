@@ -215,8 +215,22 @@ export function resolveHouseholdMarket(
   };
 }
 
-function isMissing(value: string | undefined): boolean {
-  return value === undefined || value.trim().length === 0;
+export const HOUSEHOLD_MARKET_FIELDS = [
+  "marketCountryCode",
+  "currencyCode",
+  "locale",
+  "planningTimeZone",
+] as const satisfies readonly (keyof HouseholdMarket)[];
+
+/** The market fields a household row lacks; a blank string counts as missing. */
+export function missingMarketFields(
+  household: StoredHouseholdMarket | null | undefined,
+): (keyof HouseholdMarket)[] {
+  const stored = household ?? {};
+  return HOUSEHOLD_MARKET_FIELDS.filter((field) => {
+    const value = stored[field];
+    return value === undefined || value.trim().length === 0;
+  });
 }
 
 /**
@@ -228,21 +242,18 @@ export function marketFieldsToFill(
   household: StoredHouseholdMarket | null | undefined,
   deviceTimeZone: string | null | undefined,
 ): Partial<HouseholdMarket> {
-  const stored = household ?? {};
-  const resolved = resolveHouseholdMarket(stored);
-  const fields: Partial<HouseholdMarket> = {};
-
-  if (isMissing(stored.marketCountryCode)) {
-    fields.marketCountryCode = resolved.marketCountryCode;
-  }
-  if (isMissing(stored.currencyCode)) {
-    fields.currencyCode = resolved.currencyCode;
-  }
-  if (isMissing(stored.locale)) fields.locale = resolved.locale;
-  if (isMissing(stored.planningTimeZone)) {
-    fields.planningTimeZone = isValidTimeZone(deviceTimeZone)
+  const resolved = resolveHouseholdMarket(household);
+  const fillValues: HouseholdMarket = {
+    marketCountryCode: resolved.marketCountryCode,
+    currencyCode: resolved.currencyCode,
+    locale: resolved.locale,
+    planningTimeZone: isValidTimeZone(deviceTimeZone)
       ? deviceTimeZone
-      : MARKETS[resolved.marketCountryCode].defaultTimeZone;
+      : MARKETS[resolved.marketCountryCode].defaultTimeZone,
+  };
+  const fields: Partial<HouseholdMarket> = {};
+  for (const field of missingMarketFields(household)) {
+    Object.assign(fields, { [field]: fillValues[field] });
   }
   return fields;
 }

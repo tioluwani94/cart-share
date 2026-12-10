@@ -7,6 +7,7 @@ import {
   isValidTimeZone,
   marketFieldsToFill,
   marketFromRegion,
+  missingMarketFields,
   newHouseholdMarketArgs,
   resolveHouseholdMarket,
 } from "./markets";
@@ -325,5 +326,33 @@ describe("newHouseholdMarketArgs", () => {
         usEnabled,
       ).marketCountryCode,
     ).toBe("GB");
+  });
+});
+
+describe("missingMarketFields", () => {
+  it("lists the market fields a household lacks, treating blanks as missing", () => {
+    expect(missingMarketFields({})).toEqual([
+      "marketCountryCode",
+      "currencyCode",
+      "locale",
+      "planningTimeZone",
+    ]);
+    expect(missingMarketFields(null)).toHaveLength(4);
+    expect(
+      missingMarketFields({
+        marketCountryCode: "GB",
+        currencyCode: "GBP",
+        locale: "en-GB",
+        planningTimeZone: " ",
+      }),
+    ).toEqual(["planningTimeZone"]);
+    expect(
+      missingMarketFields({
+        marketCountryCode: "US",
+        currencyCode: "USD",
+        locale: "en-US",
+        planningTimeZone: "America/Phoenix",
+      }),
+    ).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 import { ConvexError } from "convex/values";
 import {
   MARKET_UPDATE_REQUIRED_MESSAGE,
+  countMissingMarketFields,
   create,
   getCurrentHousehold,
   join,
@@ -41,6 +42,17 @@ const joinHousehold = handlerOf<
   { inviteCode: string; supportsMarkets?: boolean },
   { householdId: string; householdName: string }
 >(join);
+
+const countMissing = handlerOf<
+  { cursor?: string | null; batchSize?: number },
+  {
+    scanned: number;
+    missingAny: number;
+    missing: Record<string, number>;
+    isDone: boolean;
+    continueCursor: string;
+  }
+>(countMissingMarketFields);
 
 const ownerMembership: Row = {
   _id: "member_owner",
@@ -362,5 +374,78 @@ describe("households.join", () => {
     await expect(joinHousehold(ctx, { inviteCode: "ABC234" })).rejects.toThrow(
       "This household is already full!",
     );
+  });
+});
+
+describe("households.countMissingMarketFields", () => {
+  function pagedHouseholds(page: Row[], isDone = false) {
+    const paginate = jest.fn(async () => ({
+      page,
+      isDone,
+      continueCursor: "cursor_2",
+    }));
+    // No insert, patch or delete: a write attempt would throw.
+    const ctx = {
+      db: {
+        query: (table: string) => {
+          expect(table).toBe("households");
+          return { paginate };
+        },
+      },
+    };
+    return { ctx, paginate };
+  }
+
+  it("counts households missing each market field and writes nothing", async () => {
+    const { ctx } = pagedHouseholds([
+      { _id: "legacy" },
+      {
+        _id: "unactivated",
+        marketCountryCode: "GB",
+        currencyCode: "GBP",
+        locale: "en-GB",
+      },
+      {
+        _id: "activated",
+        marketCountryCode: "GB",
+        currencyCode: "GBP",
+        locale: "en-GB",
+        planningTimeZone: "Europe/London",
+      },
+      {
+        _id: "blank_zone",
+        marketCountryCode: "US",
+        currencyCode: "USD",
+        locale: "en-US",
+        planningTimeZone: " ",
+      },
+    ]);
+
+    await expect(countMissing(ctx, {})).resolves.toEqual({
+      scanned: 4,
+      missingAny: 3,
+      missing: {
+        marketCountryCode: 1,
+        currencyCode: 1,
+        locale: 1,
+        planningTimeZone: 3,
+      },
+      isDone: false,
+      continueCursor: "cursor_2",
+    });
+  });
+
+  it("pages from the caller's cursor with a bounded batch size", async () => {
+    const { ctx, paginate } = pagedHouseholds([], true);
+
+    await countMissing(ctx, {});
+    await countMissing(ctx, { cursor: "cursor_1", batchSize: 5000 });
+    await countMissing(ctx, { batchSize: 0 });
+
+    expect(paginate.mock.calls).toEqual([
+      [{ cursor: null, numItems: 100 }],
+      [{ cursor: "cursor_1", numItems: 500 }],
+      [{ cursor: null, numItems: 1 }],
+    ]);
   });
 });

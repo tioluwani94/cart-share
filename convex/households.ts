@@ -1,11 +1,13 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { internalQuery, mutation, query } from "./_generated/server";
 import {
   DEFAULT_MARKET_CODE,
+  HOUSEHOLD_MARKET_FIELDS,
   MARKETS,
   isMarketCode,
   isMarketEnabled,
   isValidTimeZone,
+  missingMarketFields,
   resolveHouseholdMarket,
 } from "../lib/markets";
 
@@ -206,6 +208,45 @@ export const setMonthlyBudget = mutation({
       updatedAt: Date.now(),
     });
     return { success: true };
+  },
+});
+
+/**
+ * Read-only count of households that still rely on the GB legacy default for
+ * at least one market field. Pages with a cursor; it writes nothing. Run it
+ * against a deployment only with the owner's approval.
+ */
+export const countMissingMarketFields = internalQuery({
+  args: {
+    cursor: v.optional(v.union(v.string(), v.null())),
+    batchSize: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const numItems = Math.min(
+      500,
+      Math.max(1, Math.round(args.batchSize ?? 100)),
+    );
+    const page = await ctx.db
+      .query("households")
+      .paginate({ cursor: args.cursor ?? null, numItems });
+
+    const missing = Object.fromEntries(
+      HOUSEHOLD_MARKET_FIELDS.map((field) => [field, 0]),
+    ) as Record<(typeof HOUSEHOLD_MARKET_FIELDS)[number], number>;
+    let missingAny = 0;
+    for (const household of page.page) {
+      const fields = missingMarketFields(household);
+      if (fields.length > 0) missingAny += 1;
+      for (const field of fields) missing[field] += 1;
+    }
+
+    return {
+      scanned: page.page.length,
+      missingAny,
+      missing,
+      isDone: page.isDone,
+      continueCursor: page.continueCursor,
+    };
   },
 });
 
