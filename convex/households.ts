@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import {
   DEFAULT_MARKET_CODE,
@@ -227,12 +227,24 @@ export const getByInviteCode = query({
 });
 
 /**
+ * Shown by builds that can't display a non-GB household. A ConvexError keeps
+ * its data in production, where a plain Error's message is redacted.
+ */
+export const MARKET_UPDATE_REQUIRED_MESSAGE =
+  "Update OurPantry to join this household.";
+
+/**
  * Join an existing household using an invite code.
  * Enforces max 2 members per household.
+ *
+ * Builds that can show every market's money and dates send
+ * `supportsMarkets: true`. Older builds may join only GB households, because
+ * they always show pounds.
  */
 export const join = mutation({
   args: {
     inviteCode: v.string(),
+    supportsMarkets: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     // Validate authentication
@@ -281,6 +293,13 @@ export const join = mutation({
 
     if (members.length >= 2) {
       throw new Error("This household is already full!");
+    }
+
+    if (
+      resolveHouseholdMarket(household).marketCountryCode !== "GB" &&
+      args.supportsMarkets !== true
+    ) {
+      throw new ConvexError(MARKET_UPDATE_REQUIRED_MESSAGE);
     }
 
     // Add user as a member

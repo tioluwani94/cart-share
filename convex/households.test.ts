@@ -1,4 +1,10 @@
-import { create, getCurrentHousehold } from "./households";
+import { ConvexError } from "convex/values";
+import {
+  MARKET_UPDATE_REQUIRED_MESSAGE,
+  create,
+  getCurrentHousehold,
+  join,
+} from "./households";
 
 // Only GB is enabled in the registry; tests enable other markets explicitly.
 const mockEnabledMarkets = new Set<string>(["GB"]);
@@ -30,6 +36,11 @@ const readCurrentHousehold = handlerOf<
   Record<string, never>,
   Record<string, unknown> | null
 >(getCurrentHousehold);
+
+const joinHousehold = handlerOf<
+  { inviteCode: string; supportsMarkets?: boolean },
+  { householdId: string; householdName: string }
+>(join);
 
 const ownerMembership: Row = {
   _id: "member_owner",
@@ -262,5 +273,94 @@ describe("households.getCurrentHousehold", () => {
       planningTimeZone: "America/Phoenix",
       isLegacyDefault: false,
     });
+  });
+});
+
+describe("households.join", () => {
+  const partner: Row = { _id: "user_partner", clerkId: "clerk_partner" };
+  const usHousehold: Row = {
+    _id: "household_1",
+    name: "The Garcias",
+    inviteCode: "ABC234",
+    ownerId: "user_owner",
+    marketCountryCode: "US",
+    currencyCode: "USD",
+    locale: "en-US",
+    planningTimeZone: "America/Phoenix",
+  };
+
+  function joinFixture(household: Row, members: Row[] = [ownerMembership]) {
+    return fixture(
+      {
+        users: [{ _id: "user_owner", clerkId: "clerk_owner" }, partner],
+        households: [household],
+        householdMembers: members,
+      },
+      "clerk_partner",
+    );
+  }
+
+  it("asks a build without market support to update before joining a U.S. household", async () => {
+    const { ctx, db } = joinFixture(usHousehold);
+
+    const error = await joinHousehold(ctx, { inviteCode: "abc234" }).catch(
+      (caught: unknown) => caught,
+    );
+
+    expect(error).toBeInstanceOf(ConvexError);
+    expect((error as ConvexError<string>).data).toBe(
+      MARKET_UPDATE_REQUIRED_MESSAGE,
+    );
+    expect(db.insert).not.toHaveBeenCalled();
+  });
+
+  it("lets a build with market support join a U.S. household", async () => {
+    const { ctx, tables } = joinFixture(usHousehold);
+
+    await expect(
+      joinHousehold(ctx, { inviteCode: "ABC234", supportsMarkets: true }),
+    ).resolves.toEqual({
+      householdId: "household_1",
+      householdName: "The Garcias",
+    });
+    expect(tables.householdMembers).toContainEqual(
+      expect.objectContaining({ userId: "user_partner", role: "member" }),
+    );
+  });
+
+  it("lets any build join a GB or legacy household", async () => {
+    const gbHousehold: Row = {
+      ...usHousehold,
+      name: "The Smiths",
+      marketCountryCode: "GB",
+      currencyCode: "GBP",
+      locale: "en-GB",
+      planningTimeZone: "Europe/London",
+    };
+    const legacyHousehold: Row = {
+      _id: "household_1",
+      name: "The Smiths",
+      inviteCode: "ABC234",
+      ownerId: "user_owner",
+    };
+
+    for (const household of [gbHousehold, legacyHousehold]) {
+      for (const supportsMarkets of [undefined, true]) {
+        const { ctx, tables } = joinFixture(household);
+        await joinHousehold(ctx, { inviteCode: "ABC234", supportsMarkets });
+        expect(tables.householdMembers).toHaveLength(2);
+      }
+    }
+  });
+
+  it("still reports a full household before asking for an update", async () => {
+    const { ctx } = joinFixture(usHousehold, [
+      ownerMembership,
+      { ...ownerMembership, _id: "member_2", userId: "user_other" },
+    ]);
+
+    await expect(joinHousehold(ctx, { inviteCode: "ABC234" })).rejects.toThrow(
+      "This household is already full!",
+    );
   });
 });
