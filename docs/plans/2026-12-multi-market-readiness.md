@@ -9,6 +9,9 @@ application code, Convex schema, App Store Connect record, `metadata/` file,
 listing doc or website was changed. The V2 redesign remains the priority
 (CLAUDE.md, 27 September 2026); nothing here starts without approval.
 
+**Update, 10 December 2026:** the owner answered §2. Phases 1–5 are approved;
+phase 6 is deferred. See "Owner's answers" in §2.
+
 **Goal:** make OurPantry correct for households outside the UK (the United States
 first, then Australia, New Zealand and Ireland, then Canada) without changing
 anything a UK household sees.
@@ -106,6 +109,28 @@ verification (§10).
 | D7 | 12/24-hour clock and first weekday | Follow the iPhone's settings, falling back to the market | These are personal settings that iOS users set system-wide |
 | D8 | U.S. and Canadian shelf prices exclude sales tax | Label planned totals "before tax" in those markets | Otherwise every trip would look over plan |
 | D9 | Canada scope | English (en-CA) first; get legal advice on Quebec French before launch | Matches the [10 December U.S. research report](../research/2026-12-10-us-demand-viability-keywords.md) |
+
+**Owner's answers, 10 December 2026:**
+
+| # | Answer |
+| --- | --- |
+| D1 | Approved: phases 1–5 as groundwork, one pull request each; phase 6 inside V2 |
+| D2 | Keep the `*Pence` names, documented as minor units of the household currency |
+| D3 | **Never after creation** (not the recommendation). There is no `setMarket` mutation, and §8.6 step 4 does not apply |
+| D4 | At household creation, from the iPhone's region; the partner inherits it; no selector while GB is the only enabled market |
+| D5 | No backfill; a read-only count only, run with approval |
+| D6 | Approved: queued price edits carry the currency they were typed in (phase 5) |
+| D7 | Follow the iPhone, falling back to the market. A UK iPhone set to 12-hour time then shows "6:00 pm", and one set to start the week on Sunday shows a Sunday-first calendar. This is accepted as a third UK-visible change |
+| D8 | Label planned totals "before tax" in the U.S. and Canada |
+| D9 | English (en-CA) first; legal advice on Quebec French before launch |
+
+Also answered on 10 December 2026:
+
+- **Phase 6 is deferred.** The V2 Figma screens don't yet cover the market
+  confirmation, the new Settings rows or U.S. content. GB remains the only
+  enabled market.
+- Each phase starts after the previous phase's pull request has merged (no
+  stacked pull requests).
 
 ## 3. Constraints and approval gates
 
