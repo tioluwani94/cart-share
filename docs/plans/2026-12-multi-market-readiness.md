@@ -136,6 +136,9 @@ Also answered on 10 December 2026:
   every retry. `create` leaves it out, and activation then saves the market's
   default. `updatePreferences` ignores it: a new row takes the household's zone
   and a saved row keeps its own.
+- **Error text on old builds** (phase 1 review). Builds from phase 1 on show a
+  `ConvexError`'s own message, read from its data. Build 15 can only show the
+  Convex client's wrapper text, which production can redact (§8.6 step 5).
 
 ## 3. Constraints and approval gates
 
