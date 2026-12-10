@@ -1,7 +1,7 @@
 import { CalendarDays, Pencil } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 import { themeColors } from "@/lib/theme";
-import { formatMoney } from "@/lib/formatters";
+import { formatMoney, timeOfDayFormatOptions } from "@/lib/formatters";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import type { ShoppingMode } from "@/lib/shoppingList";
 
@@ -91,8 +91,7 @@ export function NextShopCard({
             ? format({
                 month: "short",
                 day: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
+                ...timeOfDayFormatOptions(market.uses24HourClock),
               })
             : "Choose a date and time"}
           {amount ? ` · ${amount}` : ""}
