@@ -76,7 +76,7 @@ export default function ReceiptConfirmScreen() {
   const [errorMessage, setErrorMessage] = useState("");
   const [receiptUploadId, setReceiptUploadId] =
     useState<Id<"receiptUploads"> | null>(null);
-  const [extractedTotal, setExtractedTotal] = useState<number | null>(null); // In pence
+  const [extractedTotal, setExtractedTotal] = useState<number | null>(null); // Minor units of the household currency
   const [manualAmount, setManualAmount] = useState("");
   const [paidBy, setPaidBy] = useState<"joint" | Id<"users">>("joint");
   const [storeName, setStoreName] = useState("");

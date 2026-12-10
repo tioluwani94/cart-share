@@ -224,6 +224,14 @@ describe("the amount field", () => {
     act(() => renderer?.unmount());
     expect(shownSymbols(render(amount({ currencySymbol: "€" }), US_HOUSEHOLD))).toEqual(["€"]);
     act(() => renderer?.unmount());
+    const ireland = buildHouseholdMarketValue({
+      marketCountryCode: "IE",
+      currencyCode: "EUR",
+      locale: "en-IE",
+      planningTimeZone: "Europe/Dublin",
+    });
+    expect(shownSymbols(render(amount(), ireland))).toEqual(["€"]);
+    act(() => renderer?.unmount());
     expect(shownSymbols(render(amount()))).toEqual(["£"]);
   });
 

@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import { Camera, Check, PoundSterling, Receipt } from "lucide-react-native";
+import { Camera, Check, Receipt } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import {
   GlassBottomSheet,
@@ -13,6 +13,7 @@ import {
   getManualReceiptEntryRoute,
   getReceiptCaptureRoute,
 } from "@/lib/receiptFlow";
+import { CurrencyIcon } from "@/components/ui/CurrencyIcon";
 import { themeColors } from "@/lib/theme";
 
 interface FinishShopSheetProps {
@@ -125,7 +126,7 @@ export const FinishShopSheet = forwardRef<
             accessibilityRole="button"
           >
             <View className="h-11 w-11 items-center justify-center rounded-xl bg-teal-soft">
-              <PoundSterling size={22} color={themeColors.teal} />
+              <CurrencyIcon size={22} color={themeColors.teal} />
             </View>
             <View className="ml-3 flex-1">
               <Text className="text-base font-semibold text-ink">

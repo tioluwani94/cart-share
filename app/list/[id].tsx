@@ -31,7 +31,9 @@ import {
   minorUnitsToInput,
   parseMoneyInput,
 } from "@/lib/formatters";
+import { MARKETS } from "@/lib/markets";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
+import { CurrencyIcon } from "@/components/ui/CurrencyIcon";
 import { keyboardDismissScrollProps } from "@/lib/keyboard";
 import { themeColors } from "@/lib/theme";
 import { getItemCountBucket } from "@/lib/analytics";
@@ -44,7 +46,6 @@ import {
   Archive,
   Check,
   CloudOff,
-  PoundSterling,
   SearchX,
 } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -551,13 +552,13 @@ function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
           <GlassSheetHeader
             title="Trip budget"
             description="Set a calm spending guide for this shop. Leave it empty to remove the budget."
-            icon={<PoundSterling size={21} color="#C94A4A" strokeWidth={2} />}
+            icon={<CurrencyIcon size={21} color="#C94A4A" strokeWidth={2} />}
             onClose={() => budgetSheetRef.current?.dismiss()}
             closeAccessibilityLabel="Close trip budget"
             closeDisabled={isSavingTripBudget}
           />
           <AmountInput
-            label="Budget in pounds"
+            label={`Budget in ${MARKETS[market.marketCountryCode].currencyUnits.major}`}
             value={tripBudgetInput}
             onChangeText={(value) => {
               setTripBudgetInput(value);
