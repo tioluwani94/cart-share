@@ -209,8 +209,12 @@ export const setMonthlyBudget = mutation({
 
 /**
  * Read-only count of households that still rely on a default for at least one
- * market field, because it is missing or unusable. Pages with a cursor; it writes nothing. Run it
- * against a deployment only with the owner's approval.
+ * market field, because it is missing or unusable. Pages with a cursor; it
+ * writes nothing. Run it against a deployment only with the owner's approval.
+ *
+ * No user identity is checked: as an internal query, the app can't call it.
+ * Only the server, the Convex dashboard or `npx convex run`, all of which
+ * need deployment access, can run it, like the other internal functions.
  */
 export const countMissingMarketFields = internalQuery({
   args: {
