@@ -1,4 +1,5 @@
-import { formatCurrencyFromPence } from "@/lib/formatters";
+import { formatMoney } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { themeColors } from "@/lib/theme";
 import { Minus, TrendingDown, TrendingUp } from "lucide-react-native";
 import { Text, View } from "react-native";
@@ -24,6 +25,7 @@ function calculatePercentageChange(current: number, previous: number): number {
 export function MonthOverMonthComparison({
   spendingHistory,
 }: MonthOverMonthComparisonProps) {
+  const market = useHouseholdMarket();
   const currentMonth = spendingHistory[spendingHistory.length - 1];
   const previousMonth = spendingHistory[spendingHistory.length - 2];
 
@@ -38,7 +40,7 @@ export function MonthOverMonthComparison({
   const isUp = difference > 0;
   const Icon = isDown ? TrendingDown : isUp ? TrendingUp : Minus;
   const iconColor = isDown ? themeColors.teal : isUp ? themeColors.coral : themeColors.secondaryInk;
-  const amount = formatCurrencyFromPence(Math.abs(difference));
+  const amount = formatMoney(Math.abs(difference), market);
 
   return (
     <View className="flex-row items-center border-t border-separator py-4">

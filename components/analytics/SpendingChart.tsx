@@ -11,10 +11,8 @@ import Animated, {
   useReducedMotion,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
-import {
-  formatChartCurrencyFromPence,
-  formatCurrencyFromPence,
-} from "@/lib/formatters";
+import { formatChartMoney, formatMoney } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { themeColors } from "@/lib/theme";
 
 // Create animated version of Rect
@@ -141,7 +139,8 @@ function Tooltip({
   x: number;
   onClose: () => void;
 }) {
-  const formattedAmount = formatCurrencyFromPence(data.totalPence);
+  const market = useHouseholdMarket();
+  const formattedAmount = formatMoney(data.totalPence, market);
 
   return (
     <Animated.View
@@ -172,13 +171,14 @@ function Tooltip({
  * Bars animate in sequentially on load.
  */
 export function SpendingChart({ data }: SpendingChartProps) {
+  const market = useHouseholdMarket();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const reduceMotion = useReducedMotion();
 
   // Keep the real maximum legible while reserving a little breathing room
   // above it so a rounded bar never collides with the chart boundary.
   const actualMaxValue = Math.max(...data.map((d) => d.totalPence), 0);
-  const maxValue = Math.max(actualMaxValue, 100); // Minimum £1 avoids division by zero.
+  const maxValue = Math.max(actualMaxValue, 100); // A minimum of one major unit avoids division by zero.
   const chartDomainMax = maxValue * CHART_HEADROOM_FACTOR;
   const maxBarHeight = CHART_HEIGHT - PADDING_TOP - PADDING_BOTTOM;
 
@@ -205,7 +205,7 @@ export function SpendingChart({ data }: SpendingChartProps) {
       accessibilityRole="image"
       accessibilityLabel={`Spending chart showing ${data.length} months. ${
         data.filter((d) => d.totalPence > 0).length > 0
-          ? `Highest spending was ${formatChartCurrencyFromPence(actualMaxValue)} in ${
+          ? `Highest spending was ${formatChartMoney(actualMaxValue, market)} in ${
               data.find((d) => d.totalPence === actualMaxValue)?.label ?? ""
             }.`
           : "No spending data available."
@@ -284,7 +284,7 @@ export function SpendingChart({ data }: SpendingChartProps) {
               top: maxBarHeight - (value / chartDomainMax) * maxBarHeight - 6,
             }}
           >
-            {formatChartCurrencyFromPence(value)}
+            {formatChartMoney(value, market)}
           </Text>
         ))}
       </View>

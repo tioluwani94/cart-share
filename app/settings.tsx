@@ -32,9 +32,10 @@ import {
   markAccountDeletionCleanupRequired,
 } from "@/lib/accountDeletionCleanup";
 import {
-  formatCurrencyFromPence,
+  formatMoney,
   parseCurrencyInputToPence,
 } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import {
   getCurrentDeviceId,
   registerForPushNotifications,
@@ -112,6 +113,7 @@ function SettingsLoadingState({ onBack }: { onBack: () => void }) {
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const market = useHouseholdMarket();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
   const budgetEntryHandled = useRef(false);
   const pageHeaderHeight = usePageHeaderHeight();
@@ -649,7 +651,7 @@ export default function SettingsScreen() {
   const formattedMonthlyBudget =
     household?.monthlyBudgetPence === undefined
       ? "Not set"
-      : formatCurrencyFromPence(household.monthlyBudgetPence);
+      : formatMoney(household.monthlyBudgetPence, market);
   const accountDeletionImpact = !household
     ? "Your account will be permanently deleted."
     : household.members.length > 1

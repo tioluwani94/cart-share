@@ -1,9 +1,7 @@
 import { Id } from "@/convex/_generated/dataModel";
 import { calculatePlanVariance } from "@/lib/budget";
-import {
-  formatCurrencyFromPence,
-  formatFriendlyDate,
-} from "@/lib/formatters";
+import { formatFriendlyDate, formatMoney } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { themeColors } from "@/lib/theme";
 import * as Haptics from "expo-haptics";
 import { ChevronRight, Receipt } from "lucide-react-native";
@@ -35,15 +33,19 @@ export function SessionHistoryCard({
   tripBudgetPence,
   onPress,
 }: SessionHistoryCardProps) {
+  const market = useHouseholdMarket();
   const [imageError, setImageError] = useState(false);
-  const friendlyDate = formatFriendlyDate(sessionDate);
+  const friendlyDate = formatFriendlyDate(sessionDate, Date.now(), {
+    locale: market.locale,
+    timeZone: market.planningTimeZone,
+  });
   const hasReceipt = Boolean(receiptImageUrl && !imageError);
   const variance =
     amount !== undefined && plannedTotalPence && plannedTotalPence > 0
       ? calculatePlanVariance(plannedTotalPence, amount)
       : null;
   const amountLabel =
-    amount === undefined ? "Total not recorded" : formatCurrencyFromPence(amount);
+    amount === undefined ? "Total not recorded" : formatMoney(amount, market);
   const detail = [
     friendlyDate,
     storeName,
@@ -53,7 +55,7 @@ export function SessionHistoryCard({
     .join(" · ");
   const planDetail = [
     variance
-      ? `${formatCurrencyFromPence(Math.abs(variance.differencePence))} ${
+      ? `${formatMoney(Math.abs(variance.differencePence), market)} ${
           variance.status === "on_plan"
             ? "on plan"
             : variance.status === "under"
@@ -62,7 +64,7 @@ export function SessionHistoryCard({
         }`
       : null,
     tripBudgetPence !== undefined
-      ? `${formatCurrencyFromPence(tripBudgetPence)} trip budget`
+      ? `${formatMoney(tripBudgetPence, market)} trip budget`
       : null,
     paidByName ? `paid from ${paidByName}` : null,
   ]

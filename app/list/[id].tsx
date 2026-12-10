@@ -27,9 +27,10 @@ import { Id } from "@/convex/_generated/dataModel";
 import { useCachedList } from "@/lib/useCachedQuery";
 import { useShoppingList } from "@/lib/useShoppingList";
 import {
-  formatCurrencyFromPence,
+  formatMoney,
   parseCurrencyInputToPence,
 } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { keyboardDismissScrollProps } from "@/lib/keyboard";
 import { themeColors } from "@/lib/theme";
 import { getItemCountBucket } from "@/lib/analytics";
@@ -68,6 +69,7 @@ export default function ListDetailScreen() {
 
 function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
   const { userId } = useAuth();
+  const market = useHouseholdMarket();
   const pageHeaderHeight = usePageHeaderHeight();
   const { showToast } = useToast();
   const analytics = useAnalytics();
@@ -491,7 +493,7 @@ function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
               >
                 {list.tripBudgetPence === undefined
                   ? "Set trip budget"
-                  : `Budget ${formatCurrencyFromPence(list.tripBudgetPence)}`}
+                  : `Budget ${formatMoney(list.tripBudgetPence, market)}`}
               </Button>
               <Button
                 variant="ghost"

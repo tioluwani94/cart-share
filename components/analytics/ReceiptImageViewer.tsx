@@ -14,10 +14,8 @@ import {
   Receipt as ReceiptIcon,
 } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
-import {
-  formatCurrencyFromPence,
-  formatDateWithWeekday,
-} from "@/lib/formatters";
+import { formatDateWithWeekday, formatMoney } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import {
   GlassBottomSheet,
   GlassBottomSheetView,
@@ -57,6 +55,7 @@ export function ReceiptImageViewer({
   amount,
   onClose,
 }: ReceiptImageViewerProps) {
+  const market = useHouseholdMarket();
   const [imageError, setImageError] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
   const sheetRef = useRef<GlassBottomSheetRef>(null);
@@ -128,9 +127,12 @@ export function ReceiptImageViewer({
             <Text className="text-lg font-semibold text-white">Receipt</Text>
             {sessionDate && (
               <Text className="text-sm text-white/70">
-                {formatDateWithWeekday(sessionDate)}
+                {formatDateWithWeekday(sessionDate, {
+                  locale: market.locale,
+                  timeZone: market.planningTimeZone,
+                })}
                 {amount !== undefined
-                  ? ` · ${formatCurrencyFromPence(amount)}`
+                  ? ` · ${formatMoney(amount, market)}`
                   : ""}
               </Text>
             )}
