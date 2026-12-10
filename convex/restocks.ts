@@ -12,6 +12,7 @@ import {
   observeProductPurchase,
 } from "../lib/productMemory";
 import { calculatePlannedTotal } from "../lib/budget";
+import { marketFieldsToFill, resolveHouseholdMarket } from "../lib/markets";
 import { shouldRejectNextShopClaim } from "../lib/shoppingList";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -417,6 +418,7 @@ export const getReview = query({
         .filter((item) => item.householdProductId)
         .map((item) => [item.householdProductId, item]),
     );
+    const market = resolveHouseholdMarket(household);
 
     return {
       setupCompleted: household.restockSetupCompletedAt !== undefined,
@@ -425,10 +427,10 @@ export const getReview = query({
         peopleServed: household.peopleServed,
         shoppingCadenceDays: household.shoppingCadenceDays,
         preferredShoppingMode: household.preferredShoppingMode,
-        marketCountryCode: household.marketCountryCode ?? "GB",
-        currencyCode: household.currencyCode ?? "GBP",
-        locale: household.locale ?? "en-GB",
-        planningTimeZone: household.planningTimeZone ?? "Europe/London",
+        marketCountryCode: market.marketCountryCode,
+        currencyCode: market.currencyCode,
+        locale: market.locale,
+        planningTimeZone: market.planningTimeZone,
       },
       activeList: activeList
         ? {
@@ -655,6 +657,8 @@ export const completeSetup = mutation({
     if (!args.planningTimeZone.trim()) {
       throw new Error("Planning time zone is required");
     }
+    const household = await ctx.db.get(membership.householdId);
+    if (!household) throw new Error("Household not found");
 
     const now = Date.now();
     for (const product of args.products) {
@@ -704,10 +708,9 @@ export const completeSetup = mutation({
           ? undefined
           : clampCadenceDays(args.shoppingCadenceDays),
       preferredShoppingMode: args.preferredShoppingMode,
-      marketCountryCode: "GB",
-      currencyCode: "GBP",
-      locale: "en-GB",
-      planningTimeZone: args.planningTimeZone,
+      // A household's market is chosen at creation. Activation fills only
+      // fields a legacy household lacks: GB and this iPhone's zone.
+      ...marketFieldsToFill(household, args.planningTimeZone.trim()),
       restockSetupCompletedAt: now,
       updatedAt: now,
     });
