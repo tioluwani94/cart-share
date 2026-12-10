@@ -7163,7 +7163,7 @@
    "wants": [],
    "event": "",
    "other_note": "",
-   "paraphrase": "Shared list sync is erratic, slow or fails completely.",
+   "paraphrase": "Syncing the shared list is unreliable: sometimes slow, sometimes not at all.",
    "app": "Apple Reminders",
    "group": "todo",
    "review_id": "14374140459"
@@ -7333,7 +7333,7 @@
    "wants": [],
    "event": "",
    "other_note": "",
-   "paraphrase": "Finds the app messy, having to guess how to use it or add people.",
+   "paraphrase": "Finds the app messy; using it and adding people takes guesswork.",
    "app": "Apple Reminders",
    "group": "todo",
    "review_id": "14512764979"
@@ -7925,7 +7925,7 @@
    "wants": [],
    "event": "",
    "other_note": "",
-   "paraphrase": "Difficult to integrate with other apps.",
+   "paraphrase": "Hard to connect with other apps.",
    "app": "Apple Reminders",
    "group": "todo",
    "review_id": "14832168022"
@@ -8512,7 +8512,7 @@
    "wants": [],
    "event": "new Siri",
    "other_note": "",
-   "paraphrase": "Cannot add items to the grocery list with the new Siri.",
+   "paraphrase": "The new Siri won't put items on the grocery list.",
    "app": "Apple Reminders",
    "group": "todo",
    "review_id": "14742520047"
@@ -8618,7 +8618,7 @@
    "wants": [],
    "event": "",
    "other_note": "",
-   "paraphrase": "Clumsy to figure out how to classify and organise items.",
+   "paraphrase": "Sorting and categorising items feels clumsy and hard to work out.",
    "app": "Apple Reminders",
    "group": "todo",
    "review_id": "14754978123"
@@ -9424,7 +9424,7 @@
    "wants": [],
    "event": "",
    "other_note": "",
-   "paraphrase": "Hates reminder interruptions and cannot work out how to turn them off.",
+   "paraphrase": "Hates being interrupted by reminders and can't find a way to disable them.",
    "app": "Apple Reminders",
    "group": "todo",
    "review_id": "14810296558"
@@ -9617,7 +9617,7 @@
    "wants": [],
    "event": "",
    "other_note": "",
-   "paraphrase": "Takes too long to sync with the cloud.",
+   "paraphrase": "Cloud sync is too slow.",
    "app": "Apple Reminders",
    "group": "todo",
    "review_id": "14829988444"
@@ -10181,7 +10181,7 @@
    ],
    "event": "",
    "other_note": "",
-   "paraphrase": "Randomly removes all items from their sections repeatedly; moving to another app.",
+   "paraphrase": "Items keep getting pulled out of their sections at random; switching to another app.",
    "app": "Apple Reminders",
    "group": "todo",
    "review_id": "14874920263"
@@ -11129,7 +11129,7 @@
    "wants": [],
    "event": "",
    "other_note": "",
-   "paraphrase": "Wanted a task tracker, not a constantly alerting app.",
+   "paraphrase": "Wanted something to track tasks, not an app that keeps alerting.",
    "app": "Todoist",
    "group": "todo",
    "review_id": "14826163727"
@@ -11149,7 +11149,7 @@
    "wants": [],
    "event": "",
    "other_note": "",
-   "paraphrase": "Says account data appeared on the dark web the day after creating an account.",
+   "paraphrase": "Says their account details were found on dark-web sites within a day of signing up.",
    "app": "Todoist",
    "group": "todo",
    "review_id": "14842990319"
@@ -11169,7 +11169,7 @@
    "wants": [],
    "event": "",
    "other_note": "",
-   "paraphrase": "Dislikes interruptions asking for a review, insisting there is never a proper time.",
+   "paraphrase": "Dislikes review-request interruptions; says no moment is ever right for them.",
    "app": "Todoist",
    "group": "todo",
    "review_id": "14866672608"
