@@ -734,7 +734,7 @@ Source: the ai-visibility-report skill, run live on 10 Dec 2026. It used six unb
 |---:|---|---|---|---|
 | 1 | **App Store search (ASO)** | High | Free | Needs the live listing. GB-B keywords; ask for ratings after a successful shop |
 | 2 | **Partner invite** | High | Free | Built into the product. Each household brings a second install. Measure the join rate |
-| 3 | **Communities** (Mumsnet, MSE Grocery Challenge, UK subreddits) | High | Time only | Join conversations genuinely, follow each forum's self-promotion rules, and disclose ownership |
+| 3 | **Communities** (Mumsnet, UK subreddits) | High | Time only | Join conversations genuinely, follow each forum's self-promotion rules, and disclose ownership. Read the MSE Grocery Challenge, but don't post about OurPantry there: the [MSE Forum rules](https://www.moneysavingexpert.com/site/forum-faqs) bar posts about an app you're involved in |
 | 4 | **Content SEO** (Phase 1 pages, UK comparison) | Medium-high | Low, slow | Compounds over months and feeds AI citations |
 | 5 | **Roundups and directories** (link gap) | Medium-high | Low | 30 UK-actionable prospects; AppleVis first |
 | 6 | **AI-assistant visibility** | Medium | Low | Follows from 1, 4 and 5 plus entity fixes |
@@ -818,6 +818,7 @@ The balance fell from $37.154288 (after the U.S. study) to $36.962288, which **r
   - The comparison table uses listing text only; features a listing does not mention are marked "Not stated".
   - The comparison-term results pages were captured once, on U.S. desktop; no UK results pages were checked for these terms.
 - **Correction, later the same day.** The first reading said Out of Milk's v5.10 broke partner sync. The coded read of its reviews finds sync complaints from August 2026, on versions 5.8 to 5.10. They became more frequent after v5.10, and two blame that update. The competitor lines were corrected.
+- **Second correction, the same day.** [§9](#9-channels-ranked-by-fit-and-cost) listed the MSE Grocery Challenge as a community to join. The [MSE Forum rules](https://www.moneysavingexpert.com/site/forum-faqs) (updated 31 March 2026) bar posting about a website, online group, app or tool you're involved in, whether commercial or not-for-profit. §9 now lists MSE for reading only.
 - **Privacy.** The evidence JSON leaves out store description text, release notes and the names of individual developers; apps are identified by App Store ID. The low-ratings evidence file keeps review IDs, codes and paraphrases of at most 20 words, but no review titles, review text or reviewer names.
 - **Working files** (raw responses, skill PDF and XLSX, CSVs) are in the session scratchpad `/private/tmp/claude-501/s/128965840811/scratchpad/`, which may be cleared. The evidence JSON keeps the parsed values.
 
