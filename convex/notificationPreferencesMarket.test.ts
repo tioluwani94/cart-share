@@ -89,15 +89,63 @@ function fixture(household: Record<string, unknown>) {
 
 const US = { marketCountryCode: "US", currencyCode: "USD", locale: "en-US" };
 
+function savedPreferences(notificationTimeZone: string): Row {
+  return {
+    _id: "preferences_saved",
+    userId: "user_1",
+    restockNotificationsEnabled: false,
+    householdActivityEnabled: false,
+    notificationTimeMinutesLocal: 18 * 60,
+    notificationTimeZone,
+    createdAt: 1,
+    updatedAt: 1,
+  };
+}
+
 describe("notifications.updatePreferences time zones", () => {
-  it("refuses a misspelt reminder zone and writes nothing", async () => {
-    const { ctx, db } = fixture({});
+  it("starts a new member in the household's zone when the server doesn't recognise the iPhone's", async () => {
+    const { ctx, tables } = fixture({
+      ...US,
+      planningTimeZone: "America/Phoenix",
+    });
 
     await expect(
       savePreferences(ctx, { notificationTimeZone: "Europe/Londn" }),
-    ).rejects.toThrow("Notification time zone isn't recognised");
-    expect(db.insert).not.toHaveBeenCalled();
-    expect(db.patch).not.toHaveBeenCalled();
+    ).resolves.toEqual({ success: true });
+
+    expect(tables.userPreferences).toEqual([
+      expect.objectContaining({ notificationTimeZone: "America/Phoenix" }),
+    ]);
+  });
+
+  it("keeps a member's saved zone when the server doesn't recognise the iPhone's", async () => {
+    const { ctx, tables } = fixture({
+      ...US,
+      planningTimeZone: "America/Phoenix",
+    });
+    tables.userPreferences.push(savedPreferences("America/Denver"));
+
+    await expect(
+      savePreferences(ctx, { notificationTimeZone: "Europe/Londn" }),
+    ).resolves.toEqual({ success: true });
+
+    expect(tables.userPreferences).toEqual([
+      expect.objectContaining({ notificationTimeZone: "America/Denver" }),
+    ]);
+  });
+
+  it("saves a recognised zone over a member's saved one, trimmed", async () => {
+    const { ctx, tables } = fixture({
+      ...US,
+      planningTimeZone: "America/Phoenix",
+    });
+    tables.userPreferences.push(savedPreferences("America/Denver"));
+
+    await savePreferences(ctx, { notificationTimeZone: " America/Chicago " });
+
+    expect(tables.userPreferences).toEqual([
+      expect.objectContaining({ notificationTimeZone: "America/Chicago" }),
+    ]);
   });
 
   it("starts a new member's reminders in the household's zone", async () => {

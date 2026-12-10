@@ -207,17 +207,35 @@ describe("households.create", () => {
     expect(db.insert).not.toHaveBeenCalled();
   });
 
-  it("refuses a time zone the server doesn't recognise", async () => {
-    const { ctx, db } = fixture();
+  it("still creates the household when the server doesn't recognise the zone, leaving the zone for activation", async () => {
+    const { ctx, tables } = fixture();
 
-    await expect(
-      createHousehold(ctx, {
-        name: "The Smiths",
-        marketCountryCode: "GB",
-        planningTimeZone: "Europe/Londn",
-      }),
-    ).rejects.toThrow("That time zone isn't recognised");
-    expect(db.insert).not.toHaveBeenCalled();
+    await createHousehold(ctx, {
+      name: "The Smiths",
+      marketCountryCode: "GB",
+      planningTimeZone: "Europe/Londn",
+    });
+
+    expect(tables.households).toHaveLength(1);
+    expect(tables.households[0]).toMatchObject({
+      marketCountryCode: "GB",
+      currencyCode: "GBP",
+      locale: "en-GB",
+    });
+    expect(tables.households[0]).not.toHaveProperty("planningTimeZone");
+  });
+
+  it("trims the creating iPhone's zone before storing it", async () => {
+    const { ctx, tables } = fixture();
+
+    await createHousehold(ctx, {
+      name: "The Smiths",
+      planningTimeZone: " Europe/London ",
+    });
+
+    expect(tables.households[0]).toMatchObject({
+      planningTimeZone: "Europe/London",
+    });
   });
 });
 

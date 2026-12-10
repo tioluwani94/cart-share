@@ -226,12 +226,13 @@ export const updatePreferences = mutation({
     ) {
       throw new Error("Notification time zone is required");
     }
-    if (
-      args.notificationTimeZone !== undefined &&
-      !isValidTimeZone(args.notificationTimeZone.trim())
-    ) {
-      throw new Error("Notification time zone isn't recognised");
-    }
+    // A zone this server doesn't recognise is ignored rather than refused, so
+    // setup can't get stuck on it: a new row takes the household's zone and a
+    // saved row keeps its own.
+    const requestedTimeZone = args.notificationTimeZone?.trim();
+    const notificationTimeZone = isValidTimeZone(requestedTimeZone)
+      ? requestedTimeZone
+      : undefined;
 
     const existing = await ctx.db
       .query("userPreferences")
@@ -250,7 +251,7 @@ export const updatePreferences = mutation({
         notificationTimeMinutesLocal:
           args.notificationTimeMinutesLocal ?? 18 * 60,
         notificationTimeZone:
-          args.notificationTimeZone?.trim() ||
+          notificationTimeZone ??
           resolveHouseholdMarket(household).planningTimeZone,
         createdAt: now,
         updatedAt: now,
@@ -274,8 +275,8 @@ export const updatePreferences = mutation({
           args.notificationTimeMinutesLocal,
         );
       }
-      if (args.notificationTimeZone !== undefined) {
-        changes.notificationTimeZone = args.notificationTimeZone.trim();
+      if (notificationTimeZone !== undefined) {
+        changes.notificationTimeZone = notificationTimeZone;
       }
       await ctx.db.patch(existing._id, changes);
     }

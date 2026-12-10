@@ -31,6 +31,9 @@ function generateInviteCode(): string {
  * Builds that know about markets send the iPhone's market and zone. Build 15
  * and earlier send only a name, which creates a GB household whose zone is
  * saved at activation. Currency and locale always come from the market.
+ *
+ * A zone this server doesn't recognise is left out rather than refused, so
+ * the household is still created; activation then saves the market's default.
  */
 export const create = mutation({
   args: {
@@ -50,12 +53,7 @@ export const create = mutation({
     ) {
       throw new Error("Households can't be created in that country yet");
     }
-    if (
-      args.planningTimeZone !== undefined &&
-      !isValidTimeZone(args.planningTimeZone)
-    ) {
-      throw new Error("That time zone isn't recognised");
-    }
+    const planningTimeZone = args.planningTimeZone?.trim();
     const market = MARKETS[marketCountryCode];
 
     const clerkId = identity.subject;
@@ -103,9 +101,7 @@ export const create = mutation({
       marketCountryCode,
       currencyCode: market.currencyCode,
       locale: market.locale,
-      ...(args.planningTimeZone === undefined
-        ? {}
-        : { planningTimeZone: args.planningTimeZone }),
+      ...(isValidTimeZone(planningTimeZone) ? { planningTimeZone } : {}),
       createdAt: now,
       updatedAt: now,
     });

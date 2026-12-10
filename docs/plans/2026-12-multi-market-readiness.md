@@ -131,6 +131,11 @@ Also answered on 10 December 2026:
   enabled market.
 - Each phase starts after the previous phase's pull request has merged (no
   stacked pull requests).
+- **An iPhone's zone is never refused** (phase 1 review). A zone the server
+  doesn't recognise could otherwise block household creation or setup on
+  every retry. `create` leaves it out, and activation then saves the market's
+  default. `updatePreferences` ignores it: a new row takes the household's zone
+  and a saved row keeps its own.
 
 ## 3. Constraints and approval gates
 
@@ -269,7 +274,8 @@ The full list, with every function, is in §6. The groups are:
 **Rules:**
 
 - The server validates zones with `new Intl.DateTimeFormat("en-US", { timeZone })`
-  inside try/catch. Do not rely on `Intl.supportedValuesOf` or `Intl.Locale`
+  inside try/catch, and ignores an iPhone's zone it doesn't recognise rather
+  than refusing it (§2). Do not rely on `Intl.supportedValuesOf` or `Intl.Locale`
   week data on the iPhone.
 - **Changing the market:** only the owner, and only while the household has no
   budget, trip budget, item price or trip total (D3).
@@ -629,7 +635,7 @@ were checked.
 
 | File | Function (lines) | Today | Change | Phase |
 | --- | --- | --- | --- | --- |
-| `households.ts` | `create` (21-86) | writes no market | Optional `marketCountryCode` and `planningTimeZone`; derive currency and locale; validate; reject disabled markets; GB when absent (old builds) | 1 |
+| `households.ts` | `create` (21-86) | writes no market | Optional `marketCountryCode` and `planningTimeZone`; derive currency and locale; leave out an unrecognised zone; reject disabled markets; GB when absent (old builds) | 1 |
 | `households.ts` | `getCurrentHousehold` (92-142) | raw fields | Add the resolved `market` object | 1 |
 | `households.ts` | `join` (197-263) | none | Optional `supportsMarkets`; refuse a non-GB household to clients without it, with an "update the app" message | 1 |
 | `households.ts` | `setMonthlyBudget` (145-174) | none | Optional `expectedCurrencyCode` | 5 |
@@ -835,7 +841,8 @@ Keep every UK assertion and add market cases alongside:
   - US arguments store US, USD, en-US and the zone;
   - a currency sent by the client is ignored;
   - no arguments (build 15) gives GB;
-  - an invalid zone or a disabled market is refused.
+  - a disabled market is refused;
+  - an unrecognised zone is left out, and the household is still created.
 - **`households.join`:** a client without `supportsMarkets` gets a readable
   update message for a non-GB household; GB households are unaffected.
 - **`restocks.completeSetup`:** a US household keeps US, USD and en-US; a legacy
@@ -850,7 +857,8 @@ Keep every UK assertion and add market cases alongside:
   - six months that span the March and November 2027 U.S. clock changes;
   - en-US labels; empty months present;
   - `year`/`month` arguments respected, and calls without them still work.
-- **`notifications.updatePreferences`:** rejects `"Europe/Londn"`.
+- **`notifications.updatePreferences`:** ignores `"Europe/Londn"`. A new row
+  takes the household's zone, and a saved row keeps its own.
 - **Push copy:** an en-US shop reminder shows its time with no leading zero
   (`1:30 PM`); en-GB is unchanged.
 - **`items.add` / `items.update`:**
