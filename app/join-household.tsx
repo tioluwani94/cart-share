@@ -37,7 +37,8 @@ export default function JoinHouseholdScreen() {
     setError(null);
 
     try {
-      await joinHousehold({ inviteCode: code });
+      // This build shows every market's money and dates, so it may join any household.
+      await joinHousehold({ inviteCode: code, supportsMarkets: true });
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.replace({
         pathname: "/notification-setup",
