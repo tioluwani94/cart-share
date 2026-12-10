@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { CodeInput } from "@/components/ui/CodeInput";
 import { api } from "@/convex/_generated/api";
 import { useMutation } from "convex/react";
+import { ConvexError } from "convex/values";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -43,8 +44,14 @@ export default function JoinHouseholdScreen() {
         params: { origin: "join" },
       });
     } catch (err) {
+      // The Convex client wraps a server message in its own text, which
+      // production can redact; a ConvexError carries the message as data.
       const message =
-        err instanceof Error ? err.message : "Something went wrong";
+        err instanceof ConvexError && typeof err.data === "string"
+          ? err.data
+          : err instanceof Error
+            ? err.message
+            : "Something went wrong";
       setError(message);
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {

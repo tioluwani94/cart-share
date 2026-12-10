@@ -9,6 +9,9 @@ application code, Convex schema, App Store Connect record, `metadata/` file,
 listing doc or website was changed. The V2 redesign remains the priority
 (CLAUDE.md, 27 September 2026); nothing here starts without approval.
 
+**Update, 10 December 2026:** the owner answered §2. Phases 1–5 are approved;
+phase 6 is deferred. See "Owner's answers" in §2.
+
 **Goal:** make OurPantry correct for households outside the UK (the United States
 first, then Australia, New Zealand and Ireland, then Canada) without changing
 anything a UK household sees.
@@ -106,6 +109,36 @@ verification (§10).
 | D7 | 12/24-hour clock and first weekday | Follow the iPhone's settings, falling back to the market | These are personal settings that iOS users set system-wide |
 | D8 | U.S. and Canadian shelf prices exclude sales tax | Label planned totals "before tax" in those markets | Otherwise every trip would look over plan |
 | D9 | Canada scope | English (en-CA) first; get legal advice on Quebec French before launch | Matches the [10 December U.S. research report](../research/2026-12-10-us-demand-viability-keywords.md) |
+
+**Owner's answers, 10 December 2026:**
+
+| # | Answer |
+| --- | --- |
+| D1 | Approved: phases 1–5 as groundwork, one pull request each; phase 6 inside V2 |
+| D2 | Keep the `*Pence` names, documented as minor units of the household currency |
+| D3 | **Never after creation** (not the recommendation). There is no `setMarket` mutation, and §8.6 step 4 does not apply |
+| D4 | At household creation, from the iPhone's region; the partner inherits it; no selector while GB is the only enabled market |
+| D5 | No backfill; a read-only count only, run with approval |
+| D6 | Approved: queued price edits carry the currency they were typed in (phase 5) |
+| D7 | Follow the iPhone, falling back to the market. A UK iPhone set to 12-hour time then shows "6:00 pm", and one set to start the week on Sunday shows a Sunday-first calendar. This is accepted as a third UK-visible change |
+| D8 | Label planned totals "before tax" in the U.S. and Canada |
+| D9 | English (en-CA) first; legal advice on Quebec French before launch |
+
+Also answered on 10 December 2026:
+
+- **Phase 6 is deferred.** The V2 Figma screens don't yet cover the market
+  confirmation, the new Settings rows or U.S. content. GB remains the only
+  enabled market.
+- Each phase starts after the previous phase's pull request has merged (no
+  stacked pull requests).
+- **An iPhone's zone is never refused** (phase 1 review). A zone the server
+  doesn't recognise could otherwise block household creation or setup on
+  every retry. `create` leaves it out, and activation then saves the market's
+  default. `updatePreferences` ignores it: a new row takes the household's zone
+  and a saved row keeps its own.
+- **Error text on old builds** (phase 1 review). Builds from phase 1 on show a
+  `ConvexError`'s own message, read from its data. Build 15 can only show the
+  Convex client's wrapper text, which production can redact (§8.6 step 5).
 
 ## 3. Constraints and approval gates
 
@@ -244,7 +277,8 @@ The full list, with every function, is in §6. The groups are:
 **Rules:**
 
 - The server validates zones with `new Intl.DateTimeFormat("en-US", { timeZone })`
-  inside try/catch. Do not rely on `Intl.supportedValuesOf` or `Intl.Locale`
+  inside try/catch, and ignores an iPhone's zone it doesn't recognise rather
+  than refusing it (§2). Do not rely on `Intl.supportedValuesOf` or `Intl.Locale`
   week data on the iPhone.
 - **Changing the market:** only the owner, and only while the household has no
   budget, trip budget, item price or trip total (D3).
@@ -604,7 +638,7 @@ were checked.
 
 | File | Function (lines) | Today | Change | Phase |
 | --- | --- | --- | --- | --- |
-| `households.ts` | `create` (21-86) | writes no market | Optional `marketCountryCode` and `planningTimeZone`; derive currency and locale; validate; reject disabled markets; GB when absent (old builds) | 1 |
+| `households.ts` | `create` (21-86) | writes no market | Optional `marketCountryCode` and `planningTimeZone`; derive currency and locale; leave out an unrecognised zone; reject disabled markets; GB when absent (old builds) | 1 |
 | `households.ts` | `getCurrentHousehold` (92-142) | raw fields | Add the resolved `market` object | 1 |
 | `households.ts` | `join` (197-263) | none | Optional `supportsMarkets`; refuse a non-GB household to clients without it, with an "update the app" message | 1 |
 | `households.ts` | `setMonthlyBudget` (145-174) | none | Optional `expectedCurrencyCode` | 5 |
@@ -810,7 +844,8 @@ Keep every UK assertion and add market cases alongside:
   - US arguments store US, USD, en-US and the zone;
   - a currency sent by the client is ignored;
   - no arguments (build 15) gives GB;
-  - an invalid zone or a disabled market is refused.
+  - a disabled market is refused;
+  - an unrecognised zone is left out, and the household is still created.
 - **`households.join`:** a client without `supportsMarkets` gets a readable
   update message for a non-GB household; GB households are unaffected.
 - **`restocks.completeSetup`:** a US household keeps US, USD and en-US; a legacy
@@ -825,7 +860,8 @@ Keep every UK assertion and add market cases alongside:
   - six months that span the March and November 2027 U.S. clock changes;
   - en-US labels; empty months present;
   - `year`/`month` arguments respected, and calls without them still work.
-- **`notifications.updatePreferences`:** rejects `"Europe/Londn"`.
+- **`notifications.updatePreferences`:** ignores `"Europe/Londn"`. A new row
+  takes the household's zone, and a saved row keeps its own.
 - **Push copy:** an en-US shop reminder shows its time with no leading zero
   (`1:30 PM`); en-GB is unchanged.
 - **`items.add` / `items.update`:**

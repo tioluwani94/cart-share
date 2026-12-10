@@ -1,5 +1,15 @@
-import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { ConvexError, v } from "convex/values";
+import { internalQuery, mutation, query } from "./_generated/server";
+import {
+  DEFAULT_MARKET_CODE,
+  HOUSEHOLD_MARKET_FIELDS,
+  MARKETS,
+  isMarketCode,
+  isMarketEnabled,
+  isValidTimeZone,
+  missingMarketFields,
+  resolveHouseholdMarket,
+} from "../lib/markets";
 
 /**
  * Generate a unique 6-character alphanumeric invite code.
@@ -17,15 +27,34 @@ function generateInviteCode(): string {
 /**
  * Create a new household.
  * The authenticated user becomes the owner and first member.
+ *
+ * Builds that know about markets send the iPhone's market and zone. Build 15
+ * and earlier send only a name, which creates a GB household whose zone is
+ * saved at activation. Currency and locale always come from the market.
+ *
+ * A zone this server doesn't recognise is left out rather than refused, so
+ * the household is still created; activation then saves the market's default.
  */
 export const create = mutation({
   args: {
     name: v.string(),
+    marketCountryCode: v.optional(v.string()),
+    planningTimeZone: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     // Validate authentication
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
+
+    const marketCountryCode = args.marketCountryCode ?? DEFAULT_MARKET_CODE;
+    if (
+      !isMarketCode(marketCountryCode) ||
+      !isMarketEnabled(marketCountryCode)
+    ) {
+      throw new Error("Households can't be created in that country yet");
+    }
+    const planningTimeZone = args.planningTimeZone?.trim();
+    const market = MARKETS[marketCountryCode];
 
     const clerkId = identity.subject;
     const now = Date.now();
@@ -69,6 +98,10 @@ export const create = mutation({
       name: args.name,
       inviteCode,
       ownerId: user._id,
+      marketCountryCode,
+      currencyCode: market.currencyCode,
+      locale: market.locale,
+      ...(isValidTimeZone(planningTimeZone) ? { planningTimeZone } : {}),
       createdAt: now,
       updatedAt: now,
     });
@@ -137,6 +170,7 @@ export const getCurrentHousehold = query({
       ...household,
       members,
       userRole: membership.role,
+      market: resolveHouseholdMarket(household),
     };
   },
 });
@@ -174,6 +208,49 @@ export const setMonthlyBudget = mutation({
 });
 
 /**
+ * Read-only count of households that still rely on a default for at least one
+ * market field, because it is missing or unusable. Pages with a cursor; it
+ * writes nothing. Run it against a deployment only with the owner's approval.
+ *
+ * No user identity is checked: as an internal query, the app can't call it.
+ * Only the server, the Convex dashboard or `npx convex run`, all of which
+ * need deployment access, can run it, like the other internal functions.
+ */
+export const countMissingMarketFields = internalQuery({
+  args: {
+    cursor: v.optional(v.union(v.string(), v.null())),
+    batchSize: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const numItems = Math.min(
+      500,
+      Math.max(1, Math.round(args.batchSize ?? 100)),
+    );
+    const page = await ctx.db
+      .query("households")
+      .paginate({ cursor: args.cursor ?? null, numItems });
+
+    const missing = Object.fromEntries(
+      HOUSEHOLD_MARKET_FIELDS.map((field) => [field, 0]),
+    ) as Record<(typeof HOUSEHOLD_MARKET_FIELDS)[number], number>;
+    let missingAny = 0;
+    for (const household of page.page) {
+      const fields = missingMarketFields(household);
+      if (fields.length > 0) missingAny += 1;
+      for (const field of fields) missing[field] += 1;
+    }
+
+    return {
+      scanned: page.page.length,
+      missingAny,
+      missing,
+      isDone: page.isDone,
+      continueCursor: page.continueCursor,
+    };
+  },
+});
+
+/**
  * Get a household by invite code.
  * Used when joining a household.
  */
@@ -191,12 +268,24 @@ export const getByInviteCode = query({
 });
 
 /**
+ * Shown by builds that can't display a non-GB household. A ConvexError keeps
+ * its data in production, where a plain Error's message is redacted.
+ */
+export const MARKET_UPDATE_REQUIRED_MESSAGE =
+  "Update OurPantry to join this household.";
+
+/**
  * Join an existing household using an invite code.
  * Enforces max 2 members per household.
+ *
+ * Builds that can show every market's money and dates send
+ * `supportsMarkets: true`. Older builds may join only GB households, because
+ * they always show pounds.
  */
 export const join = mutation({
   args: {
     inviteCode: v.string(),
+    supportsMarkets: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     // Validate authentication
@@ -245,6 +334,13 @@ export const join = mutation({
 
     if (members.length >= 2) {
       throw new Error("This household is already full!");
+    }
+
+    if (
+      resolveHouseholdMarket(household).marketCountryCode !== "GB" &&
+      args.supportsMarkets !== true
+    ) {
+      throw new ConvexError(MARKET_UPDATE_REQUIRED_MESSAGE);
     }
 
     // Add user as a member

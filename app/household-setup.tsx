@@ -2,8 +2,10 @@ import { OnboardingFormScreen } from "@/components/onboarding/OnboardingFormScre
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { api } from "@/convex/_generated/api";
+import { newHouseholdMarketArgs } from "@/lib/markets";
 import { useConvex, useMutation } from "convex/react";
 import * as Haptics from "expo-haptics";
+import { getCalendars, getLocales } from "expo-localization";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -33,7 +35,13 @@ export default function HouseholdSetupScreen() {
     setError(null);
 
     try {
-      await createHousehold({ name: householdName.trim() });
+      await createHousehold({
+        name: householdName.trim(),
+        ...newHouseholdMarketArgs({
+          regionCode: getLocales()[0]?.regionCode,
+          timeZone: getCalendars()[0]?.timeZone,
+        }),
+      });
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.replace("/restock-setup");
     } catch (err) {

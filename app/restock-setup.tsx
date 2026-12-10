@@ -6,6 +6,7 @@ import { api } from "@/convex/_generated/api";
 import { useAnalytics } from "@/lib/AnalyticsContext";
 import { cn } from "@/lib/cn";
 import { keyboardDismissScrollProps } from "@/lib/keyboard";
+import { isValidTimeZone, resolveHouseholdMarket } from "@/lib/markets";
 import { useMutation, useQuery } from "convex/react";
 import { Image } from "expo-image";
 import { getCalendars } from "expo-localization";
@@ -104,17 +105,16 @@ export default function RestockSetupScreen() {
   const [isFinishing, setIsFinishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const hasTrackedActivationStart = useRef(false);
-  const planningTimeZone = getCalendars()[0]?.timeZone ?? "Europe/London";
 
   useEffect(() => {
     if (!household?._id || hasTrackedActivationStart.current) return;
     hasTrackedActivationStart.current = true;
     analytics.track("activation started", {
       household_id: household._id,
-      market: "GB",
+      market: resolveHouseholdMarket(household).marketCountryCode,
       platform: Platform.OS,
     });
-  }, [analytics, household?._id]);
+  }, [analytics, household]);
 
   const suggestions = useMemo(
     () => getRegularSuggestions(historySuggestions ?? []),
@@ -134,6 +134,12 @@ export default function RestockSetupScreen() {
     if (!household?._id) return;
     setIsFinishing(true);
     setError(null);
+    // This iPhone's zone sets its own reminders and fills a zone the
+    // household lacks; the server keeps a zone the household already has.
+    const deviceTimeZone = getCalendars()[0]?.timeZone;
+    const planningTimeZone = isValidTimeZone(deviceTimeZone)
+      ? deviceTimeZone
+      : resolveHouseholdMarket(household).planningTimeZone;
     try {
       let activeListId = lists?.[0]?._id;
       let createdStarterList = false;
