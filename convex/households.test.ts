@@ -1,0 +1,186 @@
+import { create } from "./households";
+
+// Only GB is enabled in the registry; tests enable other markets explicitly.
+const mockEnabledMarkets = new Set<string>(["GB"]);
+jest.mock("../lib/markets", () => {
+  const actual = jest.requireActual("../lib/markets");
+  return {
+    ...actual,
+    isMarketEnabled: (code: string) => mockEnabledMarkets.has(code),
+  };
+});
+
+type Row = Record<string, unknown> & { _id: string };
+type Handler<Args, Result> = (ctx: unknown, args: Args) => Promise<Result>;
+
+function handlerOf<Args, Result>(fn: unknown): Handler<Args, Result> {
+  return (fn as { _handler: Handler<Args, Result> })._handler;
+}
+
+const createHousehold = handlerOf<
+  {
+    name: string;
+    marketCountryCode?: string;
+    planningTimeZone?: string;
+  },
+  { householdId: string; inviteCode: string }
+>(create);
+
+function fixture(seed: Record<string, Row[]> = {}, subject = "clerk_owner") {
+  const tables: Record<string, Row[]> = {
+    users: [{ _id: "user_owner", clerkId: "clerk_owner" }],
+    households: [],
+    householdMembers: [],
+    ...seed,
+  };
+  let sequence = 0;
+  const db = {
+    get: jest.fn(
+      async (id: string) =>
+        Object.values(tables)
+          .flat()
+          .find((row) => row._id === id) ?? null,
+    ),
+    insert: jest.fn(async (table: string, row: Record<string, unknown>) => {
+      const _id = `${table}_${++sequence}`;
+      (tables[table] ??= []).push({ ...row, _id });
+      return _id;
+    }),
+    patch: jest.fn(async (id: string, changes: Record<string, unknown>) => {
+      const row = await db.get(id);
+      if (!row) throw new Error(`Missing ${id}`);
+      Object.assign(row, changes);
+    }),
+    query: (table: string) => ({
+      withIndex: (
+        _index: string,
+        build?: (query: {
+          eq: (field: string, value: unknown) => unknown;
+        }) => unknown,
+      ) => {
+        const filters: Record<string, unknown> = {};
+        const query = {
+          eq: (field: string, value: unknown) => {
+            filters[field] = value;
+            return query;
+          },
+        };
+        build?.(query);
+        const rows = () =>
+          (tables[table] ?? []).filter((row) =>
+            Object.entries(filters).every(
+              ([field, value]) => row[field] === value,
+            ),
+          );
+        return {
+          unique: async () => rows()[0] ?? null,
+          first: async () => rows()[0] ?? null,
+          collect: async () => rows(),
+        };
+      },
+    }),
+  };
+  const ctx = {
+    auth: { getUserIdentity: async () => (subject ? { subject } : null) },
+    db,
+  };
+  return { ctx, db, tables };
+}
+
+afterEach(() => {
+  mockEnabledMarkets.clear();
+  mockEnabledMarkets.add("GB");
+});
+
+describe("households.create", () => {
+  it("creates a GB household and leaves the zone for activation when an old build sends only a name", async () => {
+    const { ctx, tables } = fixture();
+
+    await createHousehold(ctx, { name: "The Smiths" });
+
+    expect(tables.households).toHaveLength(1);
+    expect(tables.households[0]).toMatchObject({
+      name: "The Smiths",
+      ownerId: "user_owner",
+      marketCountryCode: "GB",
+      currencyCode: "GBP",
+      locale: "en-GB",
+    });
+    expect(tables.households[0]).not.toHaveProperty("planningTimeZone");
+    expect(tables.householdMembers).toEqual([
+      expect.objectContaining({ userId: "user_owner", role: "owner" }),
+    ]);
+  });
+
+  it("stores the creating iPhone's zone with a GB household", async () => {
+    const { ctx, tables } = fixture();
+
+    await createHousehold(ctx, {
+      name: "The Smiths",
+      marketCountryCode: "GB",
+      planningTimeZone: "Europe/London",
+    });
+
+    expect(tables.households[0]).toMatchObject({
+      marketCountryCode: "GB",
+      currencyCode: "GBP",
+      locale: "en-GB",
+      planningTimeZone: "Europe/London",
+    });
+  });
+
+  it("derives currency and locale on the server, ignoring any the client sends", async () => {
+    mockEnabledMarkets.add("US");
+    const { ctx, tables } = fixture();
+
+    await createHousehold(ctx, {
+      name: "The Garcias",
+      marketCountryCode: "US",
+      planningTimeZone: "America/Phoenix",
+      currencyCode: "EUR",
+      locale: "en-GB",
+    } as Parameters<typeof createHousehold>[1]);
+
+    expect(tables.households[0]).toMatchObject({
+      marketCountryCode: "US",
+      currencyCode: "USD",
+      locale: "en-US",
+      planningTimeZone: "America/Phoenix",
+    });
+  });
+
+  it("refuses a market that isn't enabled and writes nothing", async () => {
+    const { ctx, db } = fixture();
+
+    await expect(
+      createHousehold(ctx, {
+        name: "The Garcias",
+        marketCountryCode: "US",
+        planningTimeZone: "America/Phoenix",
+      }),
+    ).rejects.toThrow("Households can't be created in that country yet");
+    expect(db.insert).not.toHaveBeenCalled();
+  });
+
+  it("refuses a country outside the registry", async () => {
+    const { ctx, db } = fixture();
+
+    await expect(
+      createHousehold(ctx, { name: "Die Müllers", marketCountryCode: "DE" }),
+    ).rejects.toThrow("Households can't be created in that country yet");
+    expect(db.insert).not.toHaveBeenCalled();
+  });
+
+  it("refuses a time zone the server doesn't recognise", async () => {
+    const { ctx, db } = fixture();
+
+    await expect(
+      createHousehold(ctx, {
+        name: "The Smiths",
+        marketCountryCode: "GB",
+        planningTimeZone: "Europe/Londn",
+      }),
+    ).rejects.toThrow("That time zone isn't recognised");
+    expect(db.insert).not.toHaveBeenCalled();
+  });
+});

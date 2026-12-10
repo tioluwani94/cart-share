@@ -1,5 +1,12 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import {
+  DEFAULT_MARKET_CODE,
+  MARKETS,
+  isMarketCode,
+  isMarketEnabled,
+  isValidTimeZone,
+} from "../lib/markets";
 
 /**
  * Generate a unique 6-character alphanumeric invite code.
@@ -17,15 +24,36 @@ function generateInviteCode(): string {
 /**
  * Create a new household.
  * The authenticated user becomes the owner and first member.
+ *
+ * Builds that know about markets send the iPhone's market and zone. Build 15
+ * and earlier send only a name, which creates a GB household whose zone is
+ * saved at activation. Currency and locale always come from the market.
  */
 export const create = mutation({
   args: {
     name: v.string(),
+    marketCountryCode: v.optional(v.string()),
+    planningTimeZone: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     // Validate authentication
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
+
+    const marketCountryCode = args.marketCountryCode ?? DEFAULT_MARKET_CODE;
+    if (
+      !isMarketCode(marketCountryCode) ||
+      !isMarketEnabled(marketCountryCode)
+    ) {
+      throw new Error("Households can't be created in that country yet");
+    }
+    if (
+      args.planningTimeZone !== undefined &&
+      !isValidTimeZone(args.planningTimeZone)
+    ) {
+      throw new Error("That time zone isn't recognised");
+    }
+    const market = MARKETS[marketCountryCode];
 
     const clerkId = identity.subject;
     const now = Date.now();
@@ -69,6 +97,12 @@ export const create = mutation({
       name: args.name,
       inviteCode,
       ownerId: user._id,
+      marketCountryCode,
+      currencyCode: market.currencyCode,
+      locale: market.locale,
+      ...(args.planningTimeZone === undefined
+        ? {}
+        : { planningTimeZone: args.planningTimeZone }),
       createdAt: now,
       updatedAt: now,
     });
