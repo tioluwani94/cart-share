@@ -12,6 +12,7 @@ import { CreateListSheet } from "@/components/lists/CreateListSheet";
 import { EditItemSheet } from "@/components/lists/EditItemSheet";
 import { ManualEntry } from "@/components/receipt-confirm/ManualEntry";
 import { AmountInput } from "@/components/ui/AmountInput";
+import { parseMoneyInput } from "@/lib/formatters";
 import {
   buildHouseholdMarketValue,
   HouseholdMarketContext,
@@ -246,6 +247,44 @@ describe("the amount field", () => {
     expect(onChangeText).toHaveBeenLastCalledWith("12,50");
     type(tree, "Amount", "1.234,567");
     expect(onChangeText).toHaveBeenLastCalledWith("1234,56");
+  });
+
+  it("keeps a typed amount when the iPhone's number format changes", () => {
+    const changes: string[] = [];
+    function TripBudget({ market }: { market: HouseholdMarketValue }) {
+      const [value, setValue] = React.useState("1,234.50");
+      return (
+        <HouseholdMarketContext.Provider value={market}>
+          <AmountInput
+            label="Amount"
+            value={value}
+            onChangeText={(next) => {
+              changes.push(next);
+              setValue(next);
+            }}
+          />
+        </HouseholdMarketContext.Provider>
+      );
+    }
+    const usOnCommaIphone = buildHouseholdMarketValue(
+      {
+        marketCountryCode: "US",
+        currencyCode: "USD",
+        locale: "en-US",
+        planningTimeZone: "America/New_York",
+      },
+      { decimalSeparator: "," },
+    );
+    const tree = render(<TripBudget market={US_HOUSEHOLD} />);
+    expect(field(tree, "Amount").props.value).toBe("1,234.50");
+
+    act(() => tree.update(<TripBudget market={usOnCommaIphone} />));
+    expect(field(tree, "Amount").props.value).toBe("1234,50");
+    expect(parseMoneyInput(changes[changes.length - 1], usOnCommaIphone)).toBe(123450);
+
+    act(() => tree.update(<TripBudget market={US_HOUSEHOLD} />));
+    expect(field(tree, "Amount").props.value).toBe("1,234.50");
+    expect(changes).toEqual(["1234,50", "1,234.50"]);
   });
 
   it("still groups thousands on an iPhone that writes 12.50", () => {

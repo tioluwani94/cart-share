@@ -9,6 +9,7 @@ import {
   formatTimeZoneName,
   minorUnitsToInput,
   parseMoneyInput,
+  switchMoneyInputDecimalMark,
 } from "./formatters";
 import { MARKETS, type MarketCode } from "./markets";
 
@@ -98,6 +99,13 @@ describe("amount entry", () => {
     expect(minorUnitsToInput(40000)).toBe("400.00");
     expect(minorUnitsToInput(4567, COMMA)).toBe("45,67");
     expect(minorUnitsToInput(5, COMMA)).toBe("0,05");
+  });
+
+  it("rewrites typed text when the iPhone's decimal mark changes", () => {
+    expect(switchMoneyInputDecimalMark("1,234.50", ".", ",")).toBe("1234,50");
+    expect(switchMoneyInputDecimalMark("1234,5", ",", ".")).toBe("1234.5");
+    expect(switchMoneyInputDecimalMark("12", ".", ",")).toBe("12");
+    expect(switchMoneyInputDecimalMark("12.50", ".", ".")).toBe("12.50");
   });
 
   it("round-trips a prefilled amount through entry in both modes", () => {

@@ -1,7 +1,17 @@
 import { cn } from "@/lib/cn";
-import { currencySymbol, formatMoneyInput } from "@/lib/formatters";
+import {
+  currencySymbol,
+  formatMoneyInput,
+  switchMoneyInputDecimalMark,
+} from "@/lib/formatters";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
-import { forwardRef, useCallback, type ComponentProps } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useRef,
+  type ComponentProps,
+} from "react";
 import { Text, TextInput, type TextStyle } from "react-native";
 import { Input } from "./Input";
 
@@ -55,6 +65,23 @@ export const AmountInput = forwardRef<TextInput, AmountInputProps>(
       (nextValue: string) => onChangeText(formatMoneyInput(nextValue, market)),
       [market, onChangeText],
     );
+
+    // The screen holds the text as typed. If the iPhone's number format
+    // changes while it is open, rewrite that text for the new decimal mark;
+    // read with the new mark, "12.50" would become 1250.
+    const typedDecimalMark = useRef(market.decimalSeparator);
+    useEffect(() => {
+      const previous = typedDecimalMark.current;
+      if (previous === market.decimalSeparator) return;
+      typedDecimalMark.current = market.decimalSeparator;
+      if (!value) return;
+      onChangeText(
+        formatMoneyInput(
+          switchMoneyInputDecimalMark(value, previous, market.decimalSeparator),
+          market,
+        ),
+      );
+    }, [market, onChangeText, value]);
     const isProminent = presentation === "prominent";
 
     return (

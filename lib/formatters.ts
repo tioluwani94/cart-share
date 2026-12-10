@@ -156,6 +156,20 @@ export function minorUnitsToInput(
   return inputDecimalSeparator(options) === "," ? value.replace(".", ",") : value;
 }
 
+/**
+ * Rewrites text typed with one decimal mark for another, so changing the
+ * iPhone's number format keeps the amount: "1,234.50" becomes "1234,50".
+ */
+export function switchMoneyInputDecimalMark(
+  value: string,
+  from: "." | ",",
+  to: "." | ",",
+): string {
+  if (from === to) return value;
+  // In the old format the new mark could only be grouping, so drop it first.
+  return value.split(to).join("").replace(from, to);
+}
+
 /** @deprecated GB only; use `formatMoney` with the household market. */
 export function formatCurrencyFromPence(pence: number): string {
   return formatMoney(pence, LEGACY_MARKET);
