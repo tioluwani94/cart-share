@@ -9,6 +9,7 @@ import {
   GlassSheetHeader,
   type GlassBottomSheetRef,
 } from "@/components/ui";
+import { formatTimeZoneName } from "@/lib/formatters";
 import { themeColors } from "@/lib/theme";
 import type { ShoppingMode } from "@/lib/shoppingList";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
@@ -192,7 +193,7 @@ export function NextShopScheduleSheet({
           disabled={saving}
         />
         <Text className="mt-2 text-sm leading-5 text-ink-secondary">
-          {timeZone.replace(/_/g, " ")} · household time
+          {formatTimeZoneName(timeZone)} · household time
         </Text>
         <Text className="mb-2 mt-5 font-semibold text-ink">
           How will you shop?

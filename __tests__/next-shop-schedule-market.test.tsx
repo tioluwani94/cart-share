@@ -182,3 +182,15 @@ describe("the Next shop card's time", () => {
     expect(shown).toContain("6 Mar, 09:05");
   });
 });
+
+describe("the Next shop sheet's time zone", () => {
+  it("names a U.S. household's zone by its city", () => {
+    const shown = texts(render(scheduleSheet("en-US", "America/New_York"), UNITED_STATES));
+    expect(shown).toContain("New York · household time");
+  });
+
+  it("names the UK zone by its city", () => {
+    const shown = texts(render(scheduleSheet("en-GB", "Europe/London")));
+    expect(shown).toContain("London · household time");
+  });
+});
