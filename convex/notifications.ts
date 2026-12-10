@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { DAY_MS, getRestockTiming } from "../lib/restockEngine";
 import { nextLocalDeliveryTime } from "../lib/notificationSchedule";
+import { isValidTimeZone, resolveHouseholdMarket } from "../lib/markets";
 import type { NotificationKind } from "../lib/notificationResponse";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { ActionCtx, MutationCtx, QueryCtx } from "./_generated/server";
@@ -178,7 +179,7 @@ export const getPreferences = query({
         restockNotificationsEnabled: false,
         householdActivityEnabled: false,
         notificationTimeMinutesLocal: 18 * 60,
-        notificationTimeZone: "Europe/London",
+        notificationTimeZone: resolveHouseholdMarket(null).planningTimeZone,
         viewerClerkId: identity.subject,
       };
     }
@@ -193,7 +194,7 @@ export const getPreferences = query({
       restockNotificationsEnabled: false,
       householdActivityEnabled: false,
       notificationTimeMinutesLocal: 18 * 60,
-      notificationTimeZone: household?.planningTimeZone ?? "Europe/London",
+      notificationTimeZone: resolveHouseholdMarket(household).planningTimeZone,
       viewerClerkId: user.clerkId,
     };
   },
@@ -225,6 +226,12 @@ export const updatePreferences = mutation({
     ) {
       throw new Error("Notification time zone is required");
     }
+    if (
+      args.notificationTimeZone !== undefined &&
+      !isValidTimeZone(args.notificationTimeZone.trim())
+    ) {
+      throw new Error("Notification time zone isn't recognised");
+    }
 
     const existing = await ctx.db
       .query("userPreferences")
@@ -244,8 +251,7 @@ export const updatePreferences = mutation({
           args.notificationTimeMinutesLocal ?? 18 * 60,
         notificationTimeZone:
           args.notificationTimeZone?.trim() ||
-          household?.planningTimeZone ||
-          "Europe/London",
+          resolveHouseholdMarket(household).planningTimeZone,
         createdAt: now,
         updatedAt: now,
       });
