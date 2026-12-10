@@ -8,6 +8,7 @@ Companion files:
 
 - [2026-12-10-keywords.csv](2026-12-10-keywords.csv): 945 keyword rows. 183 are App Store rows (Astro); 762 are web rows (DataForSEO).
 - [2026-12-10-research-evidence.json](2026-12-10-research-evidence.json): parsed evidence with sources, the cost log and the scored variants.
+- [2026-12-10-competitor-low-ratings-evidence.json](2026-12-10-competitor-low-ratings-evidence.json), added later the same day: 602 coded competitor reviews (review IDs, themes and short paraphrases; no review text), window statistics, comparison-keyword volumes, results pages and listing facts behind [§5.1](#51-recent-low-ratings) to [§5.5](#55-rules-for-comparative-claims).
 
 How to read the numbers:
 
@@ -26,6 +27,7 @@ How to read the numbers:
 | **1. Is the pain real?** | **Yes. It is real, recurring and widespread, but each incident is usually low-to-moderate in severity.** Households forget regular items, top up mid-week and leave one person carrying the remembering. UK cost-of-living pressure adds a budget dimension. The pain is strongest for families with children, and for couples where one person is the default shopper. Evidence that two partners buy duplicates is anecdotal. | **Medium-high** that the pain exists and recurs. **Medium** on intensity. **Low** on duplicates between partners specifically. | An independent UK survey measuring how often regular items are forgotten and what that costs; direct Reddit or r/AskUK evidence, which was blocked here; OurPantry beta data on how many shops start from the regulars review. |
 | **2. Is it viable, and what could it earn?** | **Viable as a small, bootstrapped business that grows organically. It is not a paid-acquisition or venture-scale business on UK iPhone couples alone.** Free, good-enough tools are everywhere: Apple Reminders' Groceries list, OurGroceries' free sharing, and supermarket "usuals". Benchmark conversion is 1.3–2.0% of downloads to paid by day 35, and Apple Ads do not pay back at that rate. Year-1 gross revenue (*derived*): about **$1.4k** conservative, **$11.5k** base, **$60k** optimistic. | **Medium.** The benchmarks are strong, but OurPantry's own funnel is unknown until launch. | Launch-cohort data: share of households where the partner joins, week-4 household retention, and download-to-paid by day 35 against the 2.0% Western Europe median; reaching the top 10 for "shopping list" in the UK store. |
 | **3. Which keywords?** | **Keep the saved titles:** UK "OurPantry: Shopping List" and U.S. "OurPantry: Grocery List". **Refresh both keyword fields**, and treat subtitle changes as later sequential tests. On the web, target **UK-worded, long-tail, informational pages** (low difficulty) and an honest UK comparison page. Before chasing AI mentions, **resolve the OurPantry name collision**: two unrelated apps share the name. | **Medium** for the App Store: Astro is relative, rose sharply between September and December (possibly seasonal), and no live ranks exist yet. **Medium-high** for web clusters. | Real rankings two to four weeks after launch; a repeat Astro reading in February 2027; Search Console impressions for the Phase 1 pages. |
+| **4. What do competitors' recent low ratings tell us?** *(added later on 10 Dec 2026)* | **Users punish broken basics and broken promises more than missing features.** Shopping-list, family and pantry apps received 121 written 1–2★ reviews in the six months to 10 Dec 2026. Two-thirds (80) involved crashes (25), paywalls and upgrade prompts (23), sync between devices or partners (20), unwanted redesigns (18) or lost data (16). In the UK, **Shopping UK** drew 25 of the 30 list-app low ratings; its reviewers report sharing moving to Premium and upgrade prompts covering the list. OurPantry's openings are dependable sync, keeping the shared list free of paywalls and ads, and a careful V2 migration. UK comparison searches are tiny, so a comparison page helps people who are already choosing and gives AI answers a source, but it will not bring traffic. See [§5.1](#51-recent-low-ratings) to [§5.5](#55-rules-for-comparative-claims). | **Medium** for the themes, which come from a sample of written reviews that leans negative. **High** for the dated events. | OurPantry's own beta and launch reviews; a repeat of this read in March 2027; interviews with households who left a list app. |
 
 **Biggest risk.** Free substitutes combine with low conversion and no affordable paid channel, so OurPantry must win organically: App Store search, the partner invite, content and communities. It cannot start doing so until the app is live and the brand name points to it.
 
@@ -63,7 +65,7 @@ The September research is [UK, 25 Sep 2026](2026-09-25-astro-research.md) and [U
    - **Mealime** closed on 21 Oct 2026.
    - **Paprika 4** moved paid owners to a subscription on 8 Nov 2026; 46% of its latest 500 U.S. reviews are 1–3 stars.
    - **OurGroceries:** reviews from November 2026 report advertising "ideas" appearing inside lists.
-   - **Out of Milk** v5.10 broke partner sync.
+   - **Out of Milk:** 10 of its 15 recent low ratings report broken sync, from August to December 2026; they became more frequent after v5.10, and two blame that update.
    - **Bring!** voice adds through Siri are failing.
    - **Shopping UK** moved sharing behind Premium and gained only 9 ratings in about 11 weeks.
    - **AnyList** shipped v8.0.
@@ -232,7 +234,7 @@ Sources: iTunes Lookup and listing pages for gb and us; App Store customer-revie
 | OurGroceries (325851015) | Simple free family list syncing across phone, watch and web | Free with ads; ad removal £0.99–£5.99, lifetime £9.99 | 4.79 (2,774) | 4.82 (86,716) | March 2026 redesign backlash; advertising "ideas" added to lists (Nov 2026); phantom items | AppGoblin: 6.1M installs, 365K MAU, $10K+/month. About 5K downloads and about $5K revenue in Oct 2026 (third-party) |
 | Bring! (580669177) | Visual, icon-based shared list with recipes; free on all devices | £1.79/mo, **£8.99/yr** | 4.75 (6,644) | 4.80 (9,909) | Watch app removed; Siri adds failing (Nov 2026); forced account or login failures | AppGoblin: 18.3M installs, 1.2M MAU, $10K+/month iOS revenue. Company: over 4.2M MAU in DACH and over 21M consumers worldwide with Profital (Feb 2026, advertorial) |
 | Listonic (331302745) | Shared list for families, couples and housemates; fast entry | £0.99–£1.99/mo, **£11.99/yr**, lifetime £8.99–£19.99 | 4.72 (1,976) | 4.70 (10,272) | Crashes after 2025 updates; sponsored items inserted in lists; partner sync failures | AppGoblin: 6M installs, 383K MAU, $10K+/month. Company claims range from over 10M to over 20M users |
-| Out of Milk (564974992) | List plus pantry list; owned by inMarket; **U.S./Canada only** | Not sold in the UK | not sold | 4.46 (10,519) | v5.10 broke partner sync (Nov 2026); items vanish | AppGoblin: 562K installs, 37K MAU, under $10K/month |
+| Out of Milk (564974992) | List plus pantry list; owned by inMarket; **U.S./Canada only** | Not sold in the UK | not sold | 4.46 (10,519) | Sync failing, August to December 2026, more often after v5.10; items vanish | AppGoblin: 562K installs, 37K MAU, under $10K/month |
 | Todoist (572688855) | General task manager, sometimes used for shopping | £6.99/mo, £59.99/yr | 4.75 (20,506) | 4.80 (131,457) | Price and paywall; crashes (Sep 2026) | Company: 30M+ downloads, 1M+ Pro users, about 20% YoY MRR growth (2026) |
 | Apple Reminders (1108187841) | Built in; Groceries list type with automatic sections; iCloud sharing | Free | 4.79 (104,546) | 4.83 (1,085,765) | Notifications don't fire; duplicating or vanishing reminders (iOS 26) | None. Preinstalled; no credible estimate |
 | Pantry Check (966702368) | Barcode inventory with expiry and usage-driven lists | £1.99–£29.99 item tiers | 4.64 (42) | 4.51 (1,582) | 200-item cap; no two-person sharing; scanner bugs | AppGoblin: 85K installs, 5.4K MAU; under $1K revenue and under 1K downloads (Sep 2026) |
@@ -265,6 +267,158 @@ Other relevant apps:
   - **No ads in the list**: OurGroceries and Listonic now insert promoted items.
   - **Receipt-total spending in GBP.**
 - Any such claim must be true and tested before it goes in copy.
+
+### 5.1 Recent low ratings
+
+Added later on 10 December 2026. This section reads only **written reviews from the last six months** (10 June to 10 December 2026) and compares them with the six months before. Every 1–3★ review was read and coded rather than keyword-matched, so these counts are more precise than the complaint column above, which covers all of 2026.
+
+**How it was done**
+
+- **Source:** Apple's public customer-review feeds, which return up to the latest 500 written reviews per app and storefront. 16 competitor apps were read in 30 `gb` and `us` feeds: the 11 live competitors in the table above, plus Shopping UK, Cozi, Apple Reminders, List Ease (507605066, U.S. only) and Shopping List - Grocery & Todo (1099665034).
+- **Coverage:** complete for 29 of the 30 feeds. Apple Reminders' U.S. feed reaches back only to 19 October 2026, because its latest 500 reviews start there.
+- **Volume:** 602 recent 1–3★ reviews: 444 rated 1–2★ (85 UK, 359 U.S.) and 158 rated 3★ (31 UK, 127 U.S.).
+- **Coding:** AI subagents read each review and coded it against a 22-theme codebook. Each review got one main theme plus every theme that applies, whether a partner or family member is mentioned, where the reviewer says they are going, what they ask for, and a paraphrase of at most 20 words. A script validated every record. The lead analyst re-read a random 36 against the review text and agreed with 35.
+- **Limits:** written reviews lean negative and cluster after events, and a feed is a sample rather than the rating distribution; the all-time ratings are in the table above. Apps with fewer than 20 recent reviews are marked *small*. Numbers in brackets count the reviews that carry a theme, and a review can carry several.
+- **Evidence:** the companion evidence file holds the codes, paraphrases and review IDs, but no review text or reviewer names.
+
+**UK storefront: written reviews, 10 June to 10 December 2026**
+
+| App (ID) | Reviews | 1–2★ | 1–2★ share | Previous six months | What the 1–2★ reviews are about |
+|---|---:|---:|---:|---:|---|
+| Shopping UK (771220733) | 33 | 25 | 76% | 88% of 48 | Paywall or price (14), including 9 about upgrade prompts, 7 of which cover the list or shopping screen; redesign or update changes (8); bugs, crashes or not opening (7); items or tags lost (5); sharing moved to Premium (3) |
+| Paprika 4 (1303222868) | 30 | 16 | 53% | 33% of 9 (*small*) | Price or subscription (11), including paid owners moved to a subscription (6); redesign or update (5); 15 of the 16 arrived in November |
+| Cozi (407108860), *small* | 13 | 5 | 38% | 30% of 10 | Privacy (2): suspected data selling and unwanted email after sign-up; vanishing appointments; calendar navigation; an entry feature that lost typed details |
+| Apple Reminders (1108187841) | 215 | 29 | 13% | 19% of 114 | Notifications not firing (8), crashes and bugs (8), Siri and other integrations (4) |
+| Todoist (572688855), *small* | 18 | 3 | 17% | 32% of 22 | All tasks lost; crashes after an update; more effort than a sticky note |
+| AnyList (522167641), *small* | 12 | 2 | 17% | 0% of 26 | Getting back into the app; sharing set-up |
+| Bring! (580669177), *small* | 14 | 2 | 14% | 0% of 5 | A voice-assistant link that stopped working; requests for reviews |
+| Listonic (331302745), *small* | 12 | 1 | 8% | 13% of 8 | Full-screen ads, an ad placed near the input field, and forced restarts |
+| OurGroceries (325851015), *small* | 7 | 0 | 0% | 0% of 15 | None |
+
+KitchenPal and NoWaste had one UK low rating each. Samsung Food (13 reviews), Pantry Check (2) and Shopping List - Grocery & Todo (1) had none.
+
+**What happened, by date**
+
+1. **Shopping UK, April to December 2026.** Its trouble began before this window.
+   - In April 2026, mostly on version 5.0, it received 38 written reviews, and 42 of the 48 reviews in the previous six months were 1–2★. A keyword check of those 42, not coded, finds payment words in 19 and words about sharing, partners or family in 15.
+   - Version 6.0 followed, first reviewed on 14 June. The coded reviews describe items vanishing or reappearing, a changed layout, sharing moved to Premium and upgrade prompts covering the list.
+   - Low ratings fell from 15 in June and July to 4 in October and November. Version 6.5.0 was released on 10 December 2026; its effect is not yet known.
+2. **Paprika 4, from 8 November 2026.** 15 UK and 135 U.S. 1–2★ reviews arrived in November alone. Across both stores, 94 of its 177 low ratings say paid owners were moved to a subscription. 21 of its 1–3★ reviews say they went back to, or stayed on, Paprika 3.
+3. **Apple Reminders, no single event.** Complaints about notifications not firing, and about bugs, run through the whole window rather than following one update.
+
+**Themes in shopping-list, family and pantry apps, both storefronts**
+
+These are the 121 1–2★ reviews (37 UK, 84 U.S.) of the list apps, Cozi and the pantry apps.
+
+| Theme | UK | U.S. | Both | Typical complaint (paraphrased) |
+|---|---:|---:|---:|---|
+| Crashes, freezes or slowness | 10 | 15 | **25** | Will not open after an update; freezes after each entry; light touches change or delete items while shopping |
+| Paywall, price or upgrade prompts | 14 | 9 | **23** | An upgrade prompt covers the list in the shop; features that were free now cost money |
+| Sync between devices or partners fails | 2 | 18 | **20** | A partner's additions never arrive, and the couple buys duplicates |
+| Redesign or update removed or moved things | 9 | 9 | **18** | A removed widget or sort order; settings changed without notice |
+| Lost data | 7 | 9 | **16** | Items vanish after an update; half a list disappeared during a shop |
+| Too complex | 4 | 10 | **14** | Hard to find one's way around; too fiddly for the family to adopt |
+| Integrations (voice, watch, widgets, grocery services) broken or missing | 1 | 10 | **11** | Alexa, Siri or watch support stopped working |
+| Sign-in or account | 1 | 10 | **11** | Locked out after reinstalling; password-reset emails never arrive |
+| Support unreachable or unhelpful | 3 | 7 | **10** | No way to contact the developer |
+| Item entry effort | 2 | 7 | **9** | Barcode scanning fails; typed entries change or vanish |
+| Ads or sponsored items in the list | 1 | 4 | **5** | Animated ads; promoted "ideas", including alcohol, added to a list |
+
+Cozi's complaints about calendar features (10) are left out as outside OurPantry's scope.
+
+- **Partners and families.** 20 of the 121 mention a partner or family member, and 10 of those 20 are about sync. When a shared list fails, the household notices together.
+- **Where people say they are going.** 17 of the 178 1–3★ reviews of these apps name a destination. Nine name a free or built-in option: pen and paper (2), a calendar app (3), Apple Reminders, Apple Notes, a notepad or an AI chatbot. Seven say only "another" app of some kind, and one names a specific rival app. **A dissatisfied household's alternative is "free and good enough", not another brand.**
+- **Adjacent apps.** Paprika 4's 177 low ratings are dominated by the subscription change (94) and the redesign or update (52). Apple Reminders' 108 are about notifications not firing (31), crashes and bugs (31), and Siri or other integrations (16).
+- **Small but specific requests** in the 1–3★ reviews of these apps:
+  - Alexa support (4);
+  - search within a list or saved items (3);
+  - undo, or protection from accidental deletion (3);
+  - a one-off price instead of a subscription (2);
+  - the previous version back (2);
+  - working offline in the shop (2);
+  - item prices kept with items (2).
+
+### 5.2 Product opportunities for V2
+
+These are **hypotheses for the V2 redesign and its validation**, not approved features. `CLAUDE.md` approves no feature, price, paywall or rename on the strength of research alone. Several rows support hypotheses that already exist in `docs/POST_MVP_PRODUCT_AND_MONETISATION.md`. Counts are from [§5.1](#51-recent-low-ratings): 1–2★ reviews of shopping-list, family and pantry apps unless stated.
+
+| # | Opportunity | Evidence | V2 hypothesis to test | Check before any claim |
+|---|---|---|---|---|
+| 1 | **Make partner sync dependable, and show it** | Sync failures: 20 of 121, and 10 of the 20 that mention a partner or family. At Out of Milk it is 10 of 15, across several versions. | Test two-device sync on every build. Show when the list last synced; V1 already shows who added each item. Warn plainly when a change has not reached the partner. | Measure sync failures and delay in beta against the `CLAUDE.md` target of under 1 second. |
+| 2 | **Never lose a list** | Lost data: 16 of 121. Items vanished after redesigns, and half a list disappeared during a shop. A 3★ review adds a delete button that erased crossed-off items without asking. | Undo for ticks and deletes; confirmation for bulk clears; a short "recently deleted" recovery; a test of every V1-to-V2 data migration. | Test reinstalling and signing in on a new phone. Account-backed lists are an advantage only once tested. |
+| 3 | **Ship V2 as a migration, not a surprise** | Redesigns and updates: 18 of 121, and 82 of all 444 low ratings. Most are about what an update broke or removed, such as items, sync, features or settings; a few object to a new layout. | Keep every V1 capability or announce a removal in advance; carry settings over; use the App Store's phased release; show one "what changed" screen; give current testers V2 first. | Compare V1 and V2 task times in the prototype validation. |
+| 4 | **Keep the shared list out of the paywall** | Paywalls and prompts: 23 of 121. At Shopping UK, 9 of 25 complain about upgrade prompts, 7 of them covering the list or shopping screen, and 3 say sharing became paid. Cozi reviewers say most features sit behind its paid tier. | This is already the packaging hypothesis: a free shared household and list, no trial at sign-up, and the manual list kept if a trial ends (§8.2 and §8.4 of the monetisation strategy). Add: no full-screen prompt during a shop. | Pricing is a hypothesis; the owner decides before any "free" claim. |
+| 5 | **Never change what people paid for** | Paprika 4: 94 of its 177 low ratings say paid owners were moved to a subscription. One Listonic review reports the same. | Decide the model before launch, and honour any founding price for as long as the subscription runs. Keep the existing rule of no lifetime plan until costs are known (§8.6). | Write the commitment down before charging anyone. |
+| 6 | **No ads or sponsored items in the list** | OurGroceries: larger animated ads, an ad that opened a loud, threatening message in a shop, and promoted "ideas", including alcohol, added to a list. Listonic: full-screen ads and an ad placed near the input field. | Keep the existing rule against advertising inside the core experience (§8.6). | True today: the app has no advertising SDK. |
+| 7 | **Fast and calm in the shop** | Crashes, freezes and slowness: 25 of 121, the largest theme. Light touches changed or deleted items while shopping, and one app would not open in a shop without signal. A 3★ review adds a check-off delay that causes mis-taps. | Protect the under-100 ms check-off target, large touch targets, undo, and offline use, which V1 already supports for core list actions. | Test on a compact iPhone with no signal. |
+| 8 | **Sign-in and support that never strand a household** | Sign-in: 11 of 121, from lockouts after reinstalling to reset emails that never arrive. Support: 10, four of them with no way to contact anyone. | Test password reset, reinstalling and signing in on a new phone; keep contact one tap away in the app; reply to App Store reviews. | OurPantry requires an account, so this risk is higher than for apps that do not. |
+| 9 | **Reminders that fire** | Apple Reminders: notifications not firing in 31 of its 108 low ratings. | OurPantry's regulars promise depends on reminders. Track scheduled against delivered reminders in beta, including time zones and daylight saving. | Time zones and daylight saving are already U.S. launch prerequisites. |
+| 10 | **Voice, watch and widgets: a gap to state, not a promise** | Integrations: 11 of 121, mostly U.S. Alexa, Siri, watch support, a lock-screen widget or a grocery-service link stopped working, was removed or was missing. | V1 has none of these. If any is added later, add only what can be kept working; each break became a 1★ review. | Do not imply support. |
+
+**Do not add what nobody asked for.** Two Cozi reviews object to AI features added in updates; one says there is no way to opt out. The existing guardrail already says not to add recipes, meal planning or a chatbot without evidence (§10 of the monetisation strategy).
+
+### 5.3 Marketing and comparison opportunities
+
+**What the search data says.** Google Ads volumes were retrieved for 103 comparison terms per market (UK 2826, U.S. 2840) on 10 December 2026. They are modelled monthly averages for December 2025 to November 2026.
+
+- **Brand names carry the demand.**
+  - UK: cozi 2,400, anylist 880, samsung food 880, paprika app 480, mealime 390, listonic 170, bring app 110, ourgroceries 90.
+  - U.S.: cozi 33,100, anylist 8,100, paprika app 4,400, mealime 3,600, ourgroceries 1,000, listonic 880, out of milk app 480.
+- **Comparison terms are tiny.** Of the 78 UK terms that are not brand names, 35 returned no volume, and 38 of the other 43 show 10 searches a month or fewer. No "vs" term exceeds 10 a month in the UK or 30 in the U.S. "anylist alternative" is 10 a month in both markets.
+- **Events create the only sizeable comparison demand, and it arrives within weeks.**
+  - "mealime alternative" (U.S.) rose from 10 a month to 390 in September and 1,000 in October 2026, the month Mealime closed.
+  - "paprika 4" (U.S.) rose from 50–210 a month to 3,600 in November 2026. "paprika 3 vs 4" reached 260 and "paprika 4 subscription" 140.
+  - "cozi alternative" (U.S.) rose from about 20 a month to 90 in October and November.
+- **Excluded.** "paprika alternative" (UK 1,600; U.S. 14,800) is about the spice: the U.S. results page has no apps. "shopping uk app" (UK 480) is ambiguous.
+
+**What the results pages show.** These are U.S. desktop results, captured once on 10 December 2026.
+
+- **"mealime alternative":** 8 of the top 10 organic results are other apps' own "alternatives" pages, published between 27 May and 16 November 2026, and Reddit ranks first. The AI Overview names five tools, including Mealime's own transition tool. **Switchers' searches go to whoever publishes a useful page in time.**
+- **"best free grocery list app"** (U.S. 210 a month, UK 30): the AI Overview names AnyList first. It cites Reddit, the App Store, vendor sites (AnyList, Listonic, OurGroceries, Out of Milk), The Kitchn, YouTube (5 citations) and TikTok. Half of the organic top 10 are vendor sites or store listings; the rest are Reddit, The Kitchn (2023), two pages dated 2026 and Facebook.
+
+**Opportunities.** All copy below is a proposal; nothing is approved.
+
+1. **An honest comparison page on ourpantry.app after launch.** Build it from [§5.4](#54-comparison-table), date it, and list OurPantry's limits first: iPhone only, two members, account required, GBP. It serves people who are already choosing an app and gives AI answers a source to cite; it is not a traffic play.
+2. **Lead with dependable basics, only as far as they are true and tested.** These candidate lines need owner approval:
+   - "Core list actions work offline and sync when you reconnect." This is already approved V1 wording.
+   - "No ads in your list." This is true today and must stay true.
+   - "You both see the same list, with changes kept in sync." This is close to approved V1 wording; confirm it in beta.
+   - Avoid absolutes such as "never loses data" or "always in sync".
+3. **A switching guide ready for the next event.** Check competitor review feeds monthly; they are public and free. When a wave starts, such as a sharing paywall, a forced migration or a closure, publish a practical page within two weeks, for example "How to move your shared shopping list to a new app". Name another app only when the facts are verified and fair ([§5.5](#55-rules-for-comparative-claims)).
+4. **App Store.** Competitor names cannot go in the name, subtitle or keyword field (App Review Guideline 2.3.7). Use custom product pages for distinct promises, such as couples, no ads in the list, or grocery spending. Reply quickly to every low review.
+5. **Ask for ratings rarely, at the right moment.** Being asked for reviews was itself a 1★ complaint (Bring!, OurGroceries). Ask only after a completed shop; Apple shows the system prompt at most three times a year in any case.
+6. **Tell partner stories.** 20 of the 121 low ratings mention a partner or family member, and the stories are concrete. In one, a couple bought duplicates when the list stopped syncing; in another, a partner refused an app after accidental deletions. Frame copy and screenshots around both people seeing the same list, using V1's existing "added by" avatars.
+
+### 5.4 Comparison table
+
+Taken from each app's UK App Store listing (description, in-app purchases and privacy label) on 10 December 2026. "Not stated" means the listing does not say; it does not mean the app lacks the feature. Recheck every cell before it is published.
+
+| | **OurPantry V1** (not yet live) | AnyList (522167641) | OurGroceries (325851015) | Bring! (580669177) | Listonic (331302745) | Shopping UK (771220733) | Apple Reminders (1108187841) |
+|---|---|---|---|---|---|---|---|
+| UK price | Not set; packaging is a hypothesis | Free; Complete £9.99/yr, Household £14.99/yr | Free with ads; ad removal £0.99–£5.99, lifetime £9.99 | Free; £1.79/mo or £8.99/yr | Free; £0.99–£1.99/mo, £11.99/yr, lifetime £8.99–£19.99 | Free; purchases from £2.99/mo, yearly £6.99–£29.99, lifetime £29.99 | Free, built in |
+| Shared list | Yes; two members per household | Yes | Yes, free | Yes, free | Yes, real time | Listed without a Premium mark, but 3 recent reviews say it now needs Premium | Yes, through iCloud |
+| Ads | None | Not stated | Yes; removal sold | Store offers and ads | Not stated; 1 recent UK review reports full-screen ads | Not stated; 7 recent reviews say upgrade prompts cover the list or shopping screen | None (built-in Apple app) |
+| Other devices | iPhone only | Mac, PC and Apple Watch with Complete | Apple Watch, iPad, web, other phones | Tablet and web; mentions Apple Watch, which is not among its supported devices | Tablet, PC, watch | iPhone and iPad | Apple devices |
+| Voice and widgets | No | Siri, Alexa, widgets | Siri (iPhone, Watch, HomePod) and other assistants | Voice entry, widgets | Voice entry | Not stated | Siri, widgets |
+| Offline | Core list actions, synced on reconnect | Not stated | Not stated | Not stated | Yes | Not stated | Not stated |
+| Remembering regular items | You choose items to track; completed shops suggest possible regulars for you to approve; a quick check before the next shop | Autocomplete as you type | Completion from past items | Personalised suggestions | Product catalogue | Self-improving suggestions, earlier trips, templates | Templates for reusable lists |
+| Spending | Shop totals typed or read from a receipt and confirmed; monthly spending and an optional budget; GBP only | Item prices and running total (Complete) | Not stated | Not stated | Not stated | Shopping cost (Premium) | Not stated |
+| Account | Required | Not stated | Free account for backup | Not stated | Not stated | Not stated | iCloud for sync |
+| Privacy label | Check in App Store Connect before use | Data linked to you | Data used to track you; linked; not linked | Data linked to you | Data used to track you; linked | Data not linked to you | Data linked; not linked |
+| Recent UK 1–2★ written reviews | Not live | 2 of 12 | 0 of 7 | 2 of 14 | 1 of 12 | 25 of 33 | 29 of 215 |
+
+Where others are stronger, say so: Android, web, watch and voice support, recipes, and households larger than two.
+
+### 5.5 Rules for comparative claims
+
+Apply these before any page, post, ad or screenshot names or implies another app:
+
+- **UK: CAP Code rules 3.33–3.44.** A comparison with an identifiable competitor must not mislead, must compare products that meet the same need, must compare material, relevant, verifiable and representative features, and must not denigrate a competitor or take unfair advantage of its trade mark. Keep dated evidence for every claim.
+- **U.S.: FTC Act section 5.** Claims must be truthful and substantiated before publication. The FTC's 1979 policy statement on comparative advertising supports naming competitors when the comparison is truthful and not deceptive.
+- **App Store: Guideline 2.3.7.** Do not put competitor names, trade marks or popular app names in the name, subtitle or keywords. The saved keyword fields already follow this.
+- **Reviews.** Paraphrase review evidence. Never quote, screenshot or name a reviewer in marketing.
+- **Fairness.** Show where other apps are stronger, date every table, and recheck prices and features before each use. Shopping UK released version 6.5.0 on the day of this research, for example.
+- **Claim limits from `CLAUDE.md` still apply:** no automatic receipt line-item learning, exact stock or expiry tracking, automatic retailer baskets or guaranteed savings. Pricing, naming and paywall ideas remain hypotheses.
 
 ---
 
@@ -612,6 +766,12 @@ All work was done on 10 December 2026. Each tool's contribution:
 - **last30days:** four runs, 10 Nov to 10 Dec 2026; thin results, with Reddit blocked.
 - **Web search and fetch, all-time:** 66 pain records and 77 viability records. No third-party Reddit archives were used.
 - **Apple public endpoints:** iTunes Search, Lookup and customer-review RSS for 20 apps plus new entrants, in both storefronts.
+- **Competitor low ratings, added later the same day** ([§5.1](#51-recent-low-ratings) to [§5.5](#55-rules-for-comparative-claims)):
+  - the review feeds above, re-read for 10 June to 10 December 2026, plus new feeds for Cozi (407108860) and Shopping List - Grocery & Todo (1099665034);
+  - Cozi's UK and U.S. listing pages;
+  - 602 reviews coded by AI subagents against one codebook, checked by script and by a 36-review re-read;
+  - DataForSEO Google Ads volumes for 103 comparison terms in each market, and three U.S. desktop results pages.
+  - Astro was not used, and nothing was added to or removed from it.
 
 ### 10.2 DataForSEO cost
 
@@ -631,6 +791,13 @@ Total cost was **$3.375853** for 86 logged calls, under the $10 cap. The account
 | Google Trends | 4 | 0.0440 |
 | seo-visibility-report | 6 | 0.0355 |
 
+**Later the same day: competitor low ratings.** 5 calls cost **$0.192**:
+
+- two Google Ads volume calls ($0.09 each), one per market, for 103 comparison terms;
+- three U.S. results pages ($0.004 each).
+
+The balance fell from $37.154288 (after the U.S. study) to $36.962288, which **reconciles exactly**. The UK, U.S. and low-ratings work together cost **$5.267606** for 129 calls, under the $10 cap.
+
 ### 10.3 Gaps and corrections
 
 - **No Reddit evidence.** Search and pages were blocked, and archives were not used. The forum voice is mostly Mumsnet.
@@ -642,7 +809,16 @@ Total cost was **$3.375853** for 86 logged calls, under the $10 cap. The account
 - **Corrections made during this work.**
   - A first draft of the September-to-December Astro comparison copied December popularity into the September column, which made popularity look unchanged. It was rebuilt from the September snapshot files before this report was written.
   - An interim audit summary said 8 live Google results pages were checked. The cost log shows 6 (3 UK, 3 U.S.), and every count now says 6.
-- **Privacy.** The evidence JSON leaves out store description text, release notes and the names of individual developers; apps are identified by App Store ID.
+- **Limits of the low-ratings read** ([§5.1](#51-recent-low-ratings)):
+  - Only written reviews are visible, and the feeds stop at 500 per storefront.
+  - Apple Reminders' U.S. feed covers only 19 October to 10 December 2026.
+  - UK samples are small for every app except Shopping UK, Paprika 4 and Apple Reminders.
+  - The coding was done by AI subagents. A 36-review re-read agreed on 35, but a theme count can still be off by a few.
+  - The Shopping UK April 2026 figures are a keyword check, not coded.
+  - The comparison table uses listing text only; features a listing does not mention are marked "Not stated".
+  - The comparison-term results pages were captured once, on U.S. desktop; no UK results pages were checked for these terms.
+- **Correction, later the same day.** The first reading said Out of Milk's v5.10 broke partner sync. The coded read of its reviews finds sync complaints from August 2026, on versions 5.8 to 5.10. They became more frequent after v5.10, and two blame that update. The competitor lines were corrected.
+- **Privacy.** The evidence JSON leaves out store description text, release notes and the names of individual developers; apps are identified by App Store ID. The low-ratings evidence file keeps review IDs, codes and paraphrases of at most 20 words, but no review titles, review text or reviewer names.
 - **Working files** (raw responses, skill PDF and XLSX, CSVs) are in the session scratchpad `/private/tmp/claude-501/s/128965840811/scratchpad/`, which may be cleared. The evidence JSON keeps the parsed values.
 
 ### 10.4 Next experiments
@@ -660,3 +836,13 @@ Total cost was **$3.375853** for 86 logged calls, under the $10 cap. The account
    - Fix the Cloudflare email-obfuscation link (`/cdn-cgi/l/email-protection` returns 404).
    - After launch, add the App Store badge, Smart App Banner and app ID in the schema.
    - Decide the Google-Extended policy.
+8. **Monthly competitor review watch.** Re-run the review-feed read on the first working day of each month for AnyList, OurGroceries, Bring!, Listonic, Shopping UK and Apple Reminders. A month with more than double the usual 1–2★ count marks a wave worth a helpful page ([§5.3](#53-marketing-and-comparison-opportunities)). The cost is time only.
+9. **V2 trust checks before release** ([§5.2](#52-product-opportunities-for-v2)):
+   - a two-device sync test;
+   - a V1-to-V2 data migration test;
+   - reinstall and new-phone sign-in;
+   - undo for ticks and deletes;
+   - phased release.
+10. **Sync and reminder telemetry in beta.** Track failed or delayed syncs and scheduled against delivered reminders. Set targets before beta.
+11. **Switching interviews.** In the 8–10 UK interviews, ask what made people leave their last list app. The reviews point to sync, paywalls and redesigns; confirm this before copy relies on it.
+12. **Comparison page after launch.** Draft it from [§5.4](#54-comparison-table), recheck every cell on the day, and have the owner approve it before publication.

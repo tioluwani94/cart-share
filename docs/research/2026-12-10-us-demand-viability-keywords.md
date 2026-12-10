@@ -12,6 +12,7 @@ Companion files:
   - **U.S.:** 126 App Store rows (Astro) and 677 web rows (DataForSEO).
   - **Market screen:** 128 App Store rows and 640 Google Ads rows for Canada, Australia, New Zealand and Ireland.
 - [2026-12-10-us-research-evidence.json](2026-12-10-us-research-evidence.json): parsed evidence with sources, the cost log and the scored variants.
+- [2026-12-10-competitor-low-ratings-evidence.json](2026-12-10-competitor-low-ratings-evidence.json), added later the same day and shared with the UK study: coded competitor reviews (review IDs, themes and short paraphrases; no review text), comparison-keyword volumes, results pages and listing facts behind [§5.3](#53-recent-us-low-ratings) to [§5.5](#55-us-comparison-table).
 
 How to read the numbers:
 
@@ -31,6 +32,7 @@ How to read the numbers:
 | **2. Is the U.S. viable, and what could it earn?** | **Viable as the largest organic market, with more upside than the UK and harder to win.** Google demand is about **6.7× the UK's** on the same 147 keyword seeds, but the four core list apps have about **12.7× the ratings**. AnyList is named in 15 of 24 U.S. AI answers. Year-1 gross revenue (*derived*, at a $14.99/year household-plan hypothesis): about **$2.1k** conservative, **$16.2k** base, **$90k** optimistic, or $1.8k, $13.8k and $76k after Apple's 15%. Paid acquisition does not pay back. **Nothing can ship to the U.S. yet:** the code still hard-codes GBP, en-GB and Europe/London. | **Medium-low.** The U.S. benchmarks are better than Europe's, but the incumbents are far larger and OurPantry's own funnel is unknown. | UK launch data (partner join rate, week-4 retention, download-to-paid); a U.S. beta with real households; the U.S. readiness work in [§6.6](#66-us-launch-prerequisites). |
 | **3. Which U.S. keywords?** | **Keep the saved U.S. title, "OurPantry: Grocery List", and the subtitle.** At U.S. launch, replace the keyword field with **US-E**, which supersedes the UK report's US-B: re-scored on 126 U.S. keywords, US-E scores 300.6 (383.5 if the Shopping category is indexed) against US-B's 280.8 (363.7). Treat "Shared shopping, remembered" (**US-F**) as a later subtitle test. On the web, lead with **grocery-budget and weekly-staples** pages, which are low-difficulty and rising, and an honest comparison page after launch. Use retailer names in web content only. | **Medium.** Astro is relative and seasonal, and no ranks exist yet. **Medium-high** for the web clusters. | Real U.S. ranks two to four weeks after launch; an Astro re-run in February 2027; Search Console impressions. |
 | **4. Which market follows the U.S.?** | **Australia, with New Zealand and Ireland as near-free additions; Canada after that.** Australia, New Zealand and Ireland search with UK wording ("shopping list"), and Apple already indexes the English (U.K.) listing in all three storefronts, so the UK keyword work carries over. Together they have 27,140 monthly searches on the shared seeds, close to the UK's 34,590. Canada uses U.S. wording and has the highest iPhone share (64.75%). It also needs its own English (Canada) listing and legal advice on Quebec's French-language rules, and its list incumbents are the strongest relative to demand. **Every one of these markets first needs the same currency, date and time-zone work as the U.S.** | **Medium.** This is a demand screen, not a full study. | A test of whether an English (Australia) listing ranks; legal advice on Quebec; UK launch results. |
+| **5. What do U.S. competitors' recent low ratings tell us?** *(added later on 10 Dec 2026)* | **The U.S. list leaders are steady, and the openings come from events.** Only 5% of AnyList's and 8% of OurGroceries' recent written U.S. reviews are 1–2★, no worse than in the six months before. The waves hit adjacent or smaller apps: Paprika 4's subscription change (135 U.S. low ratings in November alone), Mealime's closure and Out of Milk's recurring sync failures. **Sync failures are the top theme in U.S. list-app low ratings** (18 of 57); half of those mention a partner or family member. Comparison searches are small, with no "vs" term above 30 a month. Switcher searches jump within weeks of an event: "mealime alternative" went from 10 a month to 1,000 in October 2026. See [§5.3](#53-recent-us-low-ratings) to [§5.5](#55-us-comparison-table). | **Medium** for the themes; **high** for the dated events. | U.S. beta reviews; a repeat of this read in March 2027. |
 
 **Biggest risk.** The U.S. incumbents are very large, and free substitutes are everywhere:
 
@@ -76,7 +78,7 @@ The September U.S. research is [2026-09-27-astro-us-research.md](2026-09-27-astr
    - **Mealime** closed on 21 October 2026 and moved users to the Albertsons Meals Hub (closing notice, verified).
    - **Paprika 4** moved paid owners to a subscription on 8 November 2026. Its free app now sells a $14.99 Premium upgrade.
    - **OurGroceries:** reviews from November 2026 report advertising "ideas" inside lists.
-   - **Out of Milk** v5.10 broke partner sync.
+   - **Out of Milk:** 10 of its 15 recent low ratings report broken sync, from August to December 2026; they became more frequent after v5.10, and two blame that update.
 5. **The platforms moved into lists.**
    - **Walmart**'s Sparky assistant builds a cart from a photo of a handwritten list or an exported Notes list (30 Oct 2026).
    - **Amazon**'s free Alexa for Shopping can create and edit lists and schedule restocks (May and Oct 2026).
@@ -273,13 +275,13 @@ U.S. storefront, measured on 10 December 2026. Prices are before sales tax.
 | Apple Reminders (1108187841) | 1,085,765 | | Free, built in | Shared Groceries list; better sorting in iOS 27 |
 | Cozi Family Organizer (407108860) | 405,335 | 4.81 | Gold $39/yr, Max $79.99/yr | Family calendar with lists |
 | Todoist (572688855) | 131,478 | 4.80 | Free | General to-do app |
-| **OurGroceries (325851015)** | **86,716** | 4.82 | Free; ad removal about $1/month, $6/year or $20 lifetime | All features and sharing are free; ads inside lists reported (Nov 2026) |
+| **OurGroceries (325851015)** | **86,716** | 4.82 | Free with ads; ad removal $0.99–$5.99, lifetime $19.99 | All features and sharing are free; ads inside lists reported (Nov 2026) |
 | **AnyList (522167641)** | **82,024** | 4.86 | $9.99/yr Individual, **$14.99/yr Household** | Leads the U.S. AI answers |
 | Paprika Recipe Manager 4 (1303222868) | 54,849 | 4.88 | Free; Premium $14.99 | Moved paid owners to a subscription (8 Nov 2026) |
 | List Ease (507605066) | 54,112 | 4.75 | Free | Shared grocery list |
 | Shopping List - Grocery & Todo (1099665034) | 28,938 | 4.83 | Free | |
-| Out of Milk (564974992) | 10,519 | 4.46 | $9.99 and $12.99 | Partner sync broken in v5.10 |
-| Listonic (331302745) | 10,272 | 4.70 | $11.99–15.99/yr; lifetime $13.99–19.99 | |
+| Out of Milk (564974992) | 10,519 | 4.46 | $9.99 and $12.99 | Sync failing, August to December 2026, more often after v5.10 |
+| Listonic (331302745) | 10,272 | 4.70 | $0.99–$1.99/mo, $11.99–$15.99/yr, lifetime $8.99–$19.99 | |
 | Bring! (580669177) | 9,909 | 4.80 | $8.99/yr or $1.99/mo | Leads the UK AI answers |
 | TapCook (6769601354) | 9,913 | 4.78 | Free | Budget meal plans; released 17 Jul 2026 |
 | mise (6777471316) | 6,609 | 4.73 | Free | Meal planner; released 10 Jun 2026 |
@@ -309,6 +311,90 @@ Source: Apple's customer-review feeds for 15 apps in the U.S. storefront: 5,779 
 - **The six shared-list apps only** (456 low-star reviews): crashes 116, categorisation 108, sync 78.
 
 **What it means.** U.S. users punish unreliability, surprise paywalls for existing users and fiddly categorisation more than missing features. Login complaints matter, because OurPantry requires an account; the reason for it (sharing between two people) must be clear at sign-up.
+
+### 5.3 Recent U.S. low ratings
+
+Added later on 10 December 2026. The method is the UK study's ([§5.1 there](2026-12-10-demand-viability-keywords.md#51-recent-low-ratings)). It reads written reviews from 10 June to 10 December 2026, codes every 1–3★ review against one 22-theme codebook, and compares the result with the six months before. Unlike [§5.2](#52-what-us-reviews-say), which counts keywords across all dates, it reads only the recent window. The U.S. storefront supplied 359 1–2★ and 127 3★ reviews. Numbers in brackets count the reviews that carry a theme, and a review can carry several.
+
+**U.S. storefront: written reviews, 10 June to 10 December 2026**
+
+| App (ID) | Reviews | 1–2★ | 1–2★ share | Previous six months | What the 1–2★ reviews are about |
+|---|---:|---:|---:|---:|---|
+| Paprika 4 (1303222868) | 322 | 161 | 50% | 19% of 148 | Paid owners moved to a subscription (88); redesign or update (47); 135 arrived in November |
+| Todoist (572688855) | 133 | 29 | 22% | 29% of 154 | Crashes and bugs (8), notifications (7), sync (5), price (5) |
+| Listonic (331302745), *small* | 24 | 5 | 21% | 11% of 121 | Partner sync stopped; a move to subscription; alerts that will not stop; a paid tier missing features |
+| Apple Reminders (1108187841) | 500 | 79 | 16% | Not covered | Notifications not firing (23), crashes and bugs (23), Siri and other integrations (12); the feed covers only 19 October to 10 December |
+| Bring! (580669177), *small* | 20 | 3 | 15% | 16% of 19 | Siri adds failing, sync, a janky feel |
+| Out of Milk (564974992) | 110 | 15 | 14% | 12% of 108 | Sync between devices or partners (10), sign-in (4); 8 arrived in November and December |
+| Samsung Food (1133637674) | 67 | 6 | 9% | 6% of 63 | Recipe and meal-plan features (4), complexity (3), privacy, partner sync |
+| OurGroceries (325851015) | 132 | 11 | 8% | 12% of 153 | Bugs (3), such as not opening after an iOS update or accidental changes while shopping; ads (3); changes after updates (2); lost data (2) |
+| List Ease (507605066) | 94 | 7 | 7% | 4% of 90 | Freezes and crashes (4), sync (3), support (2) |
+| Cozi (407108860) | 263 | 16 | 6% | 15% of 234 | Calendar features (8), paid-tier limits (4), sign-in (3), complexity (3); two object to AI features added in updates |
+| AnyList (522167641) | 327 | 16 | 5% | 6% of 173 (partial) | Integrations broken, removed or missing (6): Alexa, Siri, the watch, the lock-screen widget, a grocery-store app; sync (3); redesign or update (3) |
+| KitchenPal (1084982489), *small* | 15 | 6 | 40% | 17% of 6 | Entry effort (3), crashes (2), features behind payment (2), recipe entry (2) |
+| Pantry Check (966702368), *small* | 14 | 4 | 29% | 6% of 18 | A 19% price rise, a sign-in lockout, no support for a new phone, no Instacart link |
+| Shopping List - Grocery & Todo (1099665034), *small* | 11 | 0 | 0% | 19% of 21 | None |
+
+NoWaste had one U.S. review in the window, rated 1★.
+
+**What happened, by date**
+
+1. **Paprika 4, from 8 November 2026.**
+   - U.S. 1–2★ reviews went from 1–4 a month to 135 in November and 12 in the first ten days of December.
+   - Across both stores, 94 of its 177 low ratings say paid owners were moved to a subscription, and 52 complain about the redesign or update. 21 of its 1–3★ reviews say they went back to, or stayed on, Paprika 3.
+   - Searches followed: "paprika 4" rose to 3,600 in November, "paprika 3 vs 4" to 260 and "paprika 4 subscription" to 140.
+2. **Mealime, closed on 21 October 2026.** Its reviews went with the listing, but search shows the switch: "mealime alternative" went from 10 a month to 1,000 in October.
+3. **Out of Milk, sync failures through the window.**
+   - 10 of its 15 low ratings describe broken sync, 5 of them between partners. They span versions 5.8 to 5.10.
+   - 9 of the 15 came after version 5.10.1 appeared in reviews on 25 October. Two blame an update for breaking sync, and two say reinstalling or recreating lists did not fix it for long. Version 5.10.4 was released on 2 December.
+   - "out of milk not syncing" reached 50 searches in November.
+4. **OurGroceries, through the window.** Reviewers report the app not opening after an iOS update, light touches changing or deleting items while shopping, larger animated ads, an ad that opened a loud, threatening message in a shop, and promoted "ideas", including alcohol, inserted into a list (November). Its low share still fell, from 12% to 8%.
+5. **AnyList, through the window.** Integrations broke, were removed or were missing: Alexa, Siri, the watch app after an update, the lock-screen widget and a grocery-store link. Its low share stayed near 5%.
+6. **Cozi.** Reviewers say most features sit behind the paid tier, and two object to AI features added in updates; one says there is no way to opt out. Its low share nevertheless fell from 15% to 6%.
+
+**U.S. list apps.** The six list apps with U.S. low ratings received 57 1–2★ reviews. These are led by sync (18), crashes (11), integrations (7), lost data (7) and redesigns (7). Paywalls are rare (2), unlike in the UK. 13 of the 57 mention a partner or family member, and 9 of those 13 are sync failures. The two-market theme table is in the UK study's §5.1.
+
+**What it means.** The unhappy U.S. list users are mostly in smaller apps (Out of Milk, Listonic, List Ease) and adjacent categories (Paprika 4, Reminders), not in AnyList or OurGroceries. OurPantry should not expect many switchers from the two leaders. The realistic sources are households that use Reminders, Notes or paper, and households hit by an event.
+
+### 5.4 U.S. product and marketing opportunities
+
+**Product.** The ten V2 hypotheses in the UK study's §5.2 apply unchanged, and none is approved by this research. Three weigh more in the U.S.:
+
+1. **Reliable sync first.** Sync failures lead U.S. list-app complaints (18 of 57; half mention a partner or family member), and Out of Milk shows how long a sync fault can last: its sync complaints run from August to December across several versions.
+2. **Integrations are expected.** Of the 84 U.S. low ratings for shopping-list, family and pantry apps, 10 concern integrations such as Alexa, Siri, the watch, widgets or a grocery service; in the UK it is 1 of 37. AnyList lists Siri, Alexa and widgets, and OurPantry has none. State the gap, and weigh it in the V2 roadmap rather than promising it.
+3. **Mixed-device households.** 4 U.S. low ratings are about other platforms: a partner on Android, a paid app that is worse on a Pixel, and new phone shapes that were not supported. OurPantry is iPhone-only; say so before sign-up, as `CLAUDE.md` already requires.
+
+**Search.**
+
+- **Brand terms are large:** cozi 33,100 a month, anylist 8,100, paprika app 4,400, mealime 3,600, ourgroceries 1,000, listonic 880, out of milk app 480.
+- **Decision terms are small:** "best free grocery list app" 210 (CPC $1.08), "is cozi free" 110, "is anylist free" 50, and "anylist vs paprika" 30, the largest "vs" term. Price is part of the decision, so a plain pricing FAQ belongs on the site once packaging is decided.
+- **Results pages** for "mealime alternative" and "best free grocery list app" are summarised in the UK study's §5.3; both were U.S. pages.
+
+**Marketing opportunities.** All copy is a proposal.
+
+1. **Comparison page at U.S. launch, not before.** OurPantry cannot serve U.S. households yet: it stores and shows amounts in GBP only ([§6.6](#66-us-launch-prerequisites)). At launch, build the honest "best shared grocery list apps" page already planned in [§8.2](#82-landing-pages-and-content-plan) from the table in [§5.5](#55-us-comparison-table).
+2. **Event pages, ready for launch.** The current U.S. events are Out of Milk's sync failures, Paprika 4's subscription change and Mealime's closure. Only the first concerns a shared list, and OurPantry cannot serve U.S. users yet, so no page is needed now. Keep the playbook ready.
+3. **AI answers.** The AI Overview for "best free grocery list app" draws on Reddit, the App Store, vendor sites, The Kitchn, YouTube and TikTok. After launch, the realistic routes in are a short U.S. walkthrough video and a fair listing in a roundup.
+4. **Rules.** The UK study's §5.5 applies. In the U.S., the FTC requires truthful, substantiated claims, and naming competitors is allowed when the comparison is fair.
+
+### 5.5 U.S. comparison table
+
+Taken from each app's U.S. App Store listing (description, in-app purchases and privacy label) on 10 December 2026. "Not stated" means the listing does not say; it does not mean the app lacks the feature. Recheck every cell before it is published.
+
+| | **OurPantry V1** | AnyList (522167641) | OurGroceries (325851015) | Out of Milk (564974992) | List Ease (507605066) | Listonic (331302745) | Bring! (580669177) | Apple Reminders (1108187841) |
+|---|---|---|---|---|---|---|---|---|
+| U.S. price | Not available in the U.S. yet; amounts in GBP only | Free; $9.99/yr Individual, $14.99/yr Household | Free with ads; ad removal $0.99–$5.99, lifetime $19.99 | Free; in-app purchases at $9.99 and $12.99 | Free; no purchases listed | Free; $0.99–$1.99/mo, $11.99–$15.99/yr, lifetime $8.99–$19.99 | Free; $8.99/yr or $1.99/mo | Free, built in |
+| Shared list | Yes; two members per household | Yes | Yes, free | Lists shared by text or email | Yes, real-time syncing | Yes, real time | Yes, free | Yes, through iCloud |
+| Ads | None | Not stated | Yes; removal sold | Not stated | Not stated; coupons in lists | Not stated | Store offers and ads | None (built-in Apple app) |
+| Other devices | iPhone only | Mac, PC and Apple Watch with Complete | Apple Watch, iPad, web, other phones | Web | Other devices, not specified | Phones, tablets, computers; Apple Watch app | Tablet and web; mentions Apple Watch, which is not among its supported devices | Apple devices |
+| Voice and widgets | No | Siri, Alexa, widgets | Siri and other assistants | Not stated | Not stated | Voice entry | Voice entry, widgets | Siri, widgets |
+| Offline | Core list actions, synced on reconnect | Not stated | Not stated | Not stated | Not stated | Yes | Not stated | Not stated |
+| Remembering regular items | You choose items to track; completed shops suggest possible regulars; a quick check before the next shop | Autocomplete as you type | Completion from past items | History remembers items; pantry list | Add from history; pantry inventory | Product catalogue | Personalised suggestions | Templates for reusable lists |
+| Spending | Shop totals typed or read from a receipt and confirmed; GBP only | Item prices and running total (Complete) | Not stated | Running and grand totals | Receipt scanning, trip budget, cost calculation | Budget tracking | Not stated | Not stated |
+| Privacy label | Check in App Store Connect before use | Data linked to you | Data used to track you; linked; not linked | Data used to track you; linked; not linked | Data used to track you; linked; not linked | Data used to track you; linked | Data linked to you | Data linked; not linked |
+| Recent U.S. 1–2★ written reviews | Not live | 16 of 327 | 11 of 132 | 15 of 110 | 7 of 94 | 5 of 24 | 3 of 20 | 79 of 500 |
+
+Out of Milk and List Ease are both sold by inMarket Media. Where others are stronger, say so: Android, web, watch and voice support, recipes, coupons, U.S. currency, and households larger than two.
 
 ---
 
@@ -760,6 +846,12 @@ All work was done on 10 December 2026.
 - **Desk research.** Two research agents collected 77 U.S. records and 74 international records from public pages. These were spot-checked against the source pages: the USDA ERS forecast, Brick Meets Click Q3 2026, Apple's price glossary and storefront language table, and Mealime's closing notice.
 - **last30days.** Three U.S. runs covering 10 Nov to 10 Dec 2026; the results were thin.
 - **Code check.** `lib/formatters.ts`, `convex/restocks.ts` and `convex/sessions.ts` at `main` 02172a8.
+- **Competitor low ratings, added later the same day** ([§5.3](#53-recent-us-low-ratings) to [§5.5](#55-us-comparison-table); method in the UK study's §10.1):
+  - U.S. review feeds re-read for 10 June to 10 December 2026, plus new feeds for Cozi and Shopping List - Grocery & Todo;
+  - coding by AI subagents;
+  - Google Ads volumes for 103 comparison terms;
+  - three U.S. desktop results pages;
+  - a check in `components/lists/ListItem.tsx` confirming that V1 shows who added each item.
 
 ### 11.2 DataForSEO cost
 
@@ -777,6 +869,13 @@ The UK and U.S. studies together cost **$5.075606**, under the $10 cap.
 | Labs keyword overview, U.S.-specific terms | 1 | 0.0191 |
 | Google results pages, U.S. | 2 | 0.0080 |
 
+**Later the same day: competitor low ratings.** 5 calls cost **$0.192**:
+
+- Google Ads volume for 103 comparison terms in the UK and in the U.S. (2 × $0.09);
+- three U.S. results pages (3 × $0.004).
+
+The balance fell from $37.154288 to $36.962288, which **reconciles exactly**. All work on 10 December 2026 cost **$5.267606** for 129 calls, under the $10 cap.
+
 ### 11.3 Keywords and apps added
 
 **No apps were added.** Temporary Astro app 104, created in the UK study, was reused. All keywords below were added to it on 10 December 2026.
@@ -787,6 +886,17 @@ The UK and U.S. studies together cost **$5.075606**, under the $10 cap.
 - **New Zealand (20) and Ireland (20):** shopping list, grocery list, shared shopping list, shopping list app, grocery list app, groceries, grocery, budget, grocery budget, receipt scanner, pantry, staples, household, family organiser, reminders, checklist, to do list, meal planner, anylist, ourpantry.
 
 Competitor and retailer names were added only to read their popularity. **Never target them in metadata.**
+
+**Later the same day: competitor low ratings.** Astro was not used, and nothing was added to or removed from it.
+
+- **Apps added to the review read:** Cozi Family Organizer (407108860) and Shopping List - Grocery & Todo (1099665034), in `gb` and `us`.
+- **Comparison terms queried** in Google Ads for both the UK (2826) and the U.S. (2840). The same 103 terms were used in each market, and none was added to any tracking tool:
+  - **Brand (25):** cozi, cozi app, anylist, anylist app, ourgroceries, our groceries, our groceries app, paprika app, paprika recipe manager, mealime, mealime app, samsung food, samsung food app, whisk app, listonic, bring app, bring shopping list, out of milk app, list ease app, kitchenpal, pantry check app, nowaste app, shopping uk app, apple reminders grocery list, reminders grocery list.
+  - **Alternatives (24):** anylist alternative(s), free anylist alternative, apps like anylist, ourgroceries alternative, our groceries alternative, apps like our groceries, paprika alternative, paprika app alternative, paprika recipe manager alternative, apps like paprika, mealime alternative(s), apps like mealime, mealime replacement, whisk alternative, samsung food alternative, cozi alternative(s), apps like cozi, cozi free alternative, bring app alternative, listonic alternative, out of milk alternative.
+  - **"vs" (16):** anylist vs ourgroceries, ourgroceries vs anylist, anylist vs paprika, paprika vs anylist, anylist vs cozi, cozi vs anylist, anylist vs apple reminders, anylist vs reminders, anylist vs bring, bring vs listonic, listonic vs bring, out of milk vs ourgroceries, anylist vs mealime, anylist vs samsung food, mealime vs paprika, paprika 3 vs 4.
+  - **Price or "is it free" (14):** paprika 4, paprika 4 subscription, paprika subscription, is paprika free, cozi gold price, is cozi free, is anylist free, anylist price, anylist cost, anylist complete, anylist premium, listonic premium, is ourgroceries free, is bring app free.
+  - **Events and problems (9):** mealime discontinued, mealime shutting down, mealime shut down, what happened to mealime, is mealime going away, anylist not syncing, ourgroceries not syncing, out of milk not syncing, out of milk app not working.
+  - **Needs (15):** best free grocery list app, best free shopping list app, grocery list app no ads, shopping list app no ads, shopping list app without ads, grocery list app without ads, ad free shopping list app, ad free grocery list app, grocery list app no subscription, shopping list app no subscription, grocery list app one time purchase, grocery list app that syncs, free shared grocery list app, grocery list app for iphone and android, shared shopping list iphone and android.
 
 ### 11.4 Gaps and corrections
 
@@ -803,7 +913,16 @@ Competitor and retailer names were added only to read their popularity. **Never 
   - the budget-cluster deduplication ([§8.1](#81-us-clusters));
   - the U.S. keyword variant scores, now on 126 keywords ([§7.2](#72-variants));
   - the publishers listed for PR ([§8.5](#85-backlink-gap)), which had mixed sites cited in AI answers with Google's organic results.
-- **Privacy.** The evidence JSON leaves out store description text, release notes and verbatim quotes, and replaces individual developers' names and personal-name website domains with placeholders; apps are identified by App Store ID.
+- **Limits of the low-ratings read** ([§5.3](#53-recent-us-low-ratings)):
+  - Only written reviews are visible, and the feeds stop at 500 per storefront.
+  - Apple Reminders' U.S. feed covers only 19 October to 10 December 2026, so it has no previous-period comparison.
+  - AnyList's previous-period figure is partial.
+  - The coding was done by AI subagents. A 36-review re-read agreed on 35.
+  - Mealime's reviews were removed with its listing, so its closure is seen only through search.
+  - The comparison table uses listing text only.
+  - The results pages were captured once, on desktop.
+- **Correction, later the same day.** The first reading said Out of Milk's v5.10 broke partner sync. The coded read of its reviews finds sync complaints from August 2026, on versions 5.8 to 5.10. They became more frequent after v5.10, and two blame that update. The competitor lines were corrected. Two [§5.1](#51-the-us-field) price cells were also aligned with the listings: OurGroceries' listing does not say which ad-removal prices are monthly or yearly, and Listonic's monthly plans and $8.99 lifetime promo were missing.
+- **Privacy.** The evidence JSON leaves out store description text, release notes and verbatim quotes, and replaces individual developers' names and personal-name website domains with placeholders; apps are identified by App Store ID. The low-ratings evidence file keeps review IDs, codes and paraphrases of at most 20 words, but no review titles, review text or reviewer names.
 - **Working files** are in the session scratchpad `/private/tmp/claude-501/s/178424817571/scratchpad/`, which may be cleared. The UK study's working files are in `/private/tmp/claude-501/s/128965840811/scratchpad/`. The evidence JSON keeps the parsed values.
 
 ### 11.5 Next experiments
@@ -817,3 +936,6 @@ Competitor and retailer names were added only to read their popularity. **Never 
 7. **Legal advice on Quebec** before any Canadian launch.
 8. **Manual Reddit read.** The owner could read r/Frugal, r/EatCheapAndHealthy, r/personalfinance and r/ynab threads on shared lists and grocery budgets.
 9. **Pricing test** (hypothesis): a $9.99 against a $14.99 annual household plan in the U.S.
+10. **Monthly competitor review watch** for AnyList, OurGroceries, Out of Milk, List Ease, Listonic and Bring! in the U.S. storefront. Use it with the UK watch in the UK study's §10.4.
+11. **Integration decision for V2.** U.S. buyers compare against AnyList's Siri, Alexa and widgets ([§5.4](#54-us-product-and-marketing-opportunities)). Decide in the V2 roadmap whether any integration can be built and kept working; until then, state the gap.
+12. **U.S. comparison page at launch.** Draft it from [§5.5](#55-us-comparison-table) with USD prices, recheck every cell on the day, and have the owner approve it before publication.
