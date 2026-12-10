@@ -4,7 +4,9 @@ import {
   GlassSheetHeader,
   type GlassBottomSheetRef,
 } from "@/components/ui";
+import { formatQuietHours } from "@/lib/formatters";
 import { themeColors } from "@/lib/theme";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { Bell } from "lucide-react-native";
 import { forwardRef } from "react";
 import { Text, View } from "react-native";
@@ -39,6 +41,7 @@ export const ReminderTimeSheet = forwardRef<
   },
   ref,
 ) {
+  const market = useHouseholdMarket();
   return (
     <GlassBottomSheet
       ref={ref}
@@ -48,7 +51,7 @@ export const ReminderTimeSheet = forwardRef<
       <GlassBottomSheetView className="px-6 pb-10 pt-2">
         <GlassSheetHeader
           title="Restock reminder time"
-          description="Choose when restock prompts should arrive. We still keep 20:00–08:00 quiet."
+          description={`Choose when restock prompts should arrive. We still keep ${formatQuietHours(market)} quiet.`}
           icon={<Bell size={21} color={themeColors.coral} strokeWidth={2} />}
           onClose={onClose}
           closeDisabled={isSaving}

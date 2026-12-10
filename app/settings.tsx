@@ -33,6 +33,9 @@ import {
 } from "@/lib/accountDeletionCleanup";
 import {
   formatMoney,
+  formatQuietHours,
+  formatTimeOfDay,
+  formatTimeZoneName,
   minorUnitsToInput,
   parseMoneyInput,
 } from "@/lib/formatters";
@@ -78,12 +81,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const REMINDER_TIME_OPTIONS = [9 * 60, 13 * 60, 18 * 60] as const;
-
-function formatReminderTime(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-  return `${String(hours).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
-}
 
 function isDefinitiveDeletionRefusal(error: unknown): boolean {
   if (!isClerkAPIResponseError(error)) return false;
@@ -210,12 +207,15 @@ export default function SettingsScreen() {
     minutes.add(notificationTimeMinutes);
     return [...minutes]
       .sort((left, right) => left - right)
-      .map((value) => ({
-        value: String(value),
-        label: formatReminderTime(value),
-        accessibilityLabel: `Send restock reminders at ${formatReminderTime(value)}`,
-      }));
-  }, [notificationTimeMinutes]);
+      .map((value) => {
+        const time = formatTimeOfDay(value, market);
+        return {
+          value: String(value),
+          label: time,
+          accessibilityLabel: `Send restock reminders at ${time}`,
+        };
+      });
+  }, [market, notificationTimeMinutes]);
 
   const toggleArchivedSection = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -852,7 +852,7 @@ export default function SettingsScreen() {
             icon={<Bell size={19} color={themeColors.coral} strokeWidth={2} />}
             iconTone="coral"
             title="Household activity"
-            subtitle="Grouped list changes and finished shops from your partner · quiet hours 20:00–08:00"
+            subtitle={`Grouped list changes and finished shops from your partner · quiet hours ${formatQuietHours(market)}`}
             value={preferences?.householdActivityEnabled ?? false}
             onValueChange={(value) =>
               void handleNotificationChange(value, "householdActivityEnabled")
@@ -871,12 +871,15 @@ export default function SettingsScreen() {
                 />
               }
               title="Restock reminder time"
-              subtitle={`Quiet hours 20:00–08:00 · ${preferences.notificationTimeZone}`}
-              trailingValue={formatReminderTime(notificationTimeMinutes)}
+              subtitle={`Quiet hours ${formatQuietHours(market)} · ${formatTimeZoneName(
+                preferences.notificationTimeZone,
+              )}`}
+              trailingValue={formatTimeOfDay(notificationTimeMinutes, market)}
               disclosure
               onPress={openReminderTimeEditor}
-              accessibilityLabel={`Change restock reminder time, current time ${formatReminderTime(
+              accessibilityLabel={`Change restock reminder time, current time ${formatTimeOfDay(
                 notificationTimeMinutes,
+                market,
               )}`}
               accessibilityHint="Opens the restock reminder time picker"
             />
