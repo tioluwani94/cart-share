@@ -33,7 +33,8 @@ import {
 } from "@/lib/accountDeletionCleanup";
 import {
   formatMoney,
-  parseCurrencyInputToPence,
+  minorUnitsToInput,
+  parseMoneyInput,
 } from "@/lib/formatters";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import {
@@ -194,9 +195,9 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     if (household?.monthlyBudgetPence !== undefined) {
-      setMonthlyBudget((household.monthlyBudgetPence / 100).toFixed(2));
+      setMonthlyBudget(minorUnitsToInput(household.monthlyBudgetPence, market));
     }
-  }, [household?.monthlyBudgetPence]);
+  }, [household?.monthlyBudgetPence, market]);
 
   useEffect(() => {
     if (preferences?.notificationTimeMinutesLocal !== undefined) {
@@ -294,11 +295,11 @@ export default function SettingsScreen() {
     setMonthlyBudget(
       household?.monthlyBudgetPence === undefined
         ? ""
-        : (household.monthlyBudgetPence / 100).toFixed(2),
+        : minorUnitsToInput(household.monthlyBudgetPence, market),
     );
     setBudgetError("");
     budgetSheetRef.current?.present();
-  }, [household?.monthlyBudgetPence]);
+  }, [household?.monthlyBudgetPence, market]);
 
   useEffect(() => {
     if (edit !== "budget") {
@@ -314,7 +315,7 @@ export default function SettingsScreen() {
 
   const handleSaveBudget = useCallback(async () => {
     const budgetPence = monthlyBudget.trim()
-      ? parseCurrencyInputToPence(monthlyBudget)
+      ? parseMoneyInput(monthlyBudget, market)
       : undefined;
     if (monthlyBudget.trim() && budgetPence === null) {
       setBudgetError("Enter a valid amount");
@@ -335,7 +336,7 @@ export default function SettingsScreen() {
     } finally {
       setIsSavingBudget(false);
     }
-  }, [monthlyBudget, saveMonthlyBudget, showToast]);
+  }, [market, monthlyBudget, saveMonthlyBudget, showToast]);
 
   const handleNotificationChange = useCallback(
     async (

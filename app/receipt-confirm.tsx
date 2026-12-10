@@ -18,9 +18,11 @@ import { useAnalytics } from "@/lib/AnalyticsContext";
 import { getItemCountBucket } from "@/lib/analytics";
 import { keyboardDismissScrollProps } from "@/lib/keyboard";
 import {
-  formatCurrencyInput,
-  parseCurrencyInputToPence,
+  formatMoneyInput,
+  minorUnitsToInput,
+  parseMoneyInput,
 } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import {
   buildReceiptSessionInput,
   getInitialReceiptScreenState,
@@ -93,6 +95,7 @@ export default function ReceiptConfirmScreen() {
   );
 
   const inputRef = useRef<TextInput>(null);
+  const market = useHouseholdMarket();
 
   // Process OCR
   const runOCR = useCallback(
@@ -324,7 +327,7 @@ export default function ReceiptConfirmScreen() {
   // Handle manual entry submission
   const handleManualSubmit = () => {
     setErrorMessage("");
-    const totalPence = parseCurrencyInputToPence(manualAmount);
+    const totalPence = parseMoneyInput(manualAmount, market);
     if (totalPence === null || totalPence <= 0) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       return;
@@ -342,7 +345,9 @@ export default function ReceiptConfirmScreen() {
     setScreenState("manual_entry");
     // Pre-fill with extracted amount if available
     if (extractedTotal) {
-      setManualAmount(formatCurrencyInput((extractedTotal / 100).toFixed(2)));
+      setManualAmount(
+        formatMoneyInput(minorUnitsToInput(extractedTotal, market), market),
+      );
     }
     setTimeout(() => inputRef.current?.focus(), 300);
   };

@@ -28,7 +28,8 @@ import { useCachedList } from "@/lib/useCachedQuery";
 import { useShoppingList } from "@/lib/useShoppingList";
 import {
   formatMoney,
-  parseCurrencyInputToPence,
+  minorUnitsToInput,
+  parseMoneyInput,
 } from "@/lib/formatters";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { keyboardDismissScrollProps } from "@/lib/keyboard";
@@ -302,15 +303,15 @@ function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
     setTripBudgetInput(
       list?.tripBudgetPence === undefined
         ? ""
-        : (list.tripBudgetPence / 100).toFixed(2),
+        : minorUnitsToInput(list.tripBudgetPence, market),
     );
     setTripBudgetError("");
     requestAnimationFrame(() => budgetSheetRef.current?.present());
-  }, [list?.tripBudgetPence]);
+  }, [list?.tripBudgetPence, market]);
 
   const handleSaveTripBudget = useCallback(async () => {
     const budgetPence = tripBudgetInput.trim()
-      ? parseCurrencyInputToPence(tripBudgetInput)
+      ? parseMoneyInput(tripBudgetInput, market)
       : null;
     if (tripBudgetInput.trim() && budgetPence === null) {
       setTripBudgetError("Enter a valid amount");
@@ -328,7 +329,7 @@ function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
     } finally {
       setIsSavingTripBudget(false);
     }
-  }, [listId, tripBudgetInput, updateList]);
+  }, [listId, market, tripBudgetInput, updateList]);
 
   // Loading state (only show if we don't have any data - cached or fresh)
   if (list === undefined || (items === undefined && itemsLoading)) {

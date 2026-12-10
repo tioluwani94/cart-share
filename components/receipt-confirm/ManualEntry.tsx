@@ -1,6 +1,7 @@
 import { AmountInput, Button } from "@/components/ui";
-import { parseCurrencyInputToPence } from "@/lib/formatters";
+import { minorUnitsToInput, parseMoneyInput } from "@/lib/formatters";
 import { themeColors } from "@/lib/theme";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { PoundSterling } from "lucide-react-native";
 import { Text, type TextInput, View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -27,6 +28,7 @@ export const ManualEntry = (props: ManualEntryProps) => {
     setManualAmount,
     errorMessage,
   } = props;
+  const market = useHouseholdMarket();
 
   return (
     <Animated.View entering={RECEIPT_STATE_ENTER} className="w-full items-center">
@@ -53,7 +55,7 @@ export const ManualEntry = (props: ManualEntryProps) => {
         onChangeText={setManualAmount}
         error={errorMessage}
         presentation="prominent"
-        placeholder="0.00"
+        placeholder={minorUnitsToInput(0, market)}
         returnKeyType="done"
         onSubmitEditing={handleManualSubmit}
         accessibilityLabel="Enter total amount"
@@ -66,7 +68,7 @@ export const ManualEntry = (props: ManualEntryProps) => {
         size="lg"
         onPress={handleManualSubmit}
         className="mt-6 w-full"
-        disabled={(parseCurrencyInputToPence(manualAmount) ?? 0) <= 0}
+        disabled={(parseMoneyInput(manualAmount, market) ?? 0) <= 0}
         accessibilityLabel="Continue with this total"
       >
         Continue
