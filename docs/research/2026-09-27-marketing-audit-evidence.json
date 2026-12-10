@@ -1,0 +1,187 @@
+{
+  "auditedAt": "2026-09-27T22:13:12.360746+00:00",
+  "appId": "6809059306",
+  "version": "1.0",
+  "remoteWrites": false,
+  "metadata": {
+    "en-GB": {
+      "appInfo": {
+        "name": "OurPantry: Shopping List",
+        "subtitle": "Shared groceries, remembered",
+        "privacyPolicyUrl": "https://ourpantry.app/privacy"
+      },
+      "version": {
+        "description": "Remember your regulars before the next shop. OurPantry brings the things you buy often, your shared shopping list and grocery spending into one place for you and your partner.\n\nREMEMBER THE THINGS YOU BUY OFTEN\nChoose the products you want help remembering. Completed shops help OurPantry notice possible regulars for you to review. You decide which ones to track, adjust their reminder timing, and pause them whenever you like.\n\nGIVE YOUR REGULARS A QUICK CHECK\nBefore shopping, review what you may need. Still have it? Need this? Not sure? You choose what goes on the list. Suggestions are based on approximate buying patterns, not a live count of what is left in your kitchen.\n\nONE SHOPPING LIST, TOGETHER\nAdd what you need and check it off as you shop. You and your partner share the same list, with changes kept in sync. Core shopping-list actions work offline and sync when you reconnect. Create separate lists for other shops and occasions.\n\nPLAN YOUR NEXT SHOP\nChoose a date, time and shopping mode so you both know the plan. For an online shop, copy or share your list to use alongside your order.\n\nSEE WHAT YOU SPENT\nEnter a shop total or scan a receipt to read the total, then check or edit the amount before saving. Review recent trips and monthly grocery spending, with an optional monthly budget. Budgets and totals currently use British pounds (GBP).\n\nON YOUR TERMS\nNotifications and usage analytics are optional. Manage your preferences or delete your account in Settings.\n\nDesigned for iPhone. An account is required. Each household currently supports two members.\n\nSupport: https://ourpantry.app/support\nPrivacy: https://ourpantry.app/privacy\nTerms: https://ourpantry.app/terms",
+        "keywords": "family,budget,restock,household,reminders,receipt,spending,checklist,couples,weekly,food",
+        "marketingUrl": "https://ourpantry.app",
+        "promotionalText": "Give your regular groceries a quick check before the next shop. Share a shopping list with your partner and keep your grocery spending in view.",
+        "supportUrl": "https://ourpantry.app/support"
+      }
+    },
+    "en-US": {
+      "appInfo": {
+        "name": "OurPantry: Grocery List",
+        "subtitle": "Shared groceries, remembered"
+      },
+      "version": {
+        "description": "Grocery shopping is easier when the whole household remembers together. OurPantry brings your shared list, everyday regulars and grocery spending into one place.\n\nONE LIST, TOGETHER\nAdd what you need, check it off as you shop, and keep household members up to date. Create separate lists for other shops and occasions.\n\nA QUICK KITCHEN CHECK\nReview your regular products before the next shop. Swipe or tap to say what you need, what you still have, or what you are unsure about. You choose what goes on the list.\n\nYOUR HOUSEHOLD\u2019S PANTRY\nFind the products you buy regularly, adjust reminder timing, and pause anything you no longer want to track. Completed shops help OurPantry learn possible regulars; they become reminders only when you choose to track them. This is a memory of what you buy, not a live count of what is left.\n\nPLAN THE NEXT SHOP\nChoose a date, time and shopping mode so your household knows the plan.\n\nSEE YOUR GROCERY SPENDING\nSet a monthly budget, enter a trip total or scan a receipt, and review recent trips and monthly spending. Receipt totals can be checked and edited before saving. The current version uses GBP for budgets and totals.\n\nYOU STAY IN CONTROL\nNotifications and usage analytics are optional. Manage your preferences or delete your account in Settings.\n\nAn account is required. Support: https://ourpantry.app/support\nPrivacy: https://ourpantry.app/privacy\nTerms: https://ourpantry.app/terms",
+        "keywords": "budget,restock,household,reminders,receipt,spending,checklist,couples,supermarket",
+        "marketingUrl": "https://ourpantry.app",
+        "supportUrl": "https://ourpantry.app/support"
+      }
+    }
+  },
+  "media": {
+    "en-GB": {
+      "screenshots": [
+        {
+          "fileName": "01-pantry.png",
+          "state": "COMPLETE",
+          "checksum": "63c01b937a8f33df5d0e0be9e4ea13c3",
+          "matchesLocal": true,
+          "width": 1320,
+          "height": 2868
+        },
+        {
+          "fileName": "02-quick-check.png",
+          "state": "COMPLETE",
+          "checksum": "3a1324d05d015f8a8268dfa0c709e3d0",
+          "matchesLocal": true,
+          "width": 1320,
+          "height": 2868
+        },
+        {
+          "fileName": "03-shared-shop.png",
+          "state": "COMPLETE",
+          "checksum": "bd1c4668e6b6881fc4ea881440b063aa",
+          "matchesLocal": true,
+          "width": 1320,
+          "height": 2868
+        },
+        {
+          "fileName": "04-spending.png",
+          "state": "COMPLETE",
+          "checksum": "1c3d6d3c029ebde552004b35ecde48d2",
+          "matchesLocal": true,
+          "width": 1320,
+          "height": 2868
+        }
+      ],
+      "previews": [
+        {
+          "fileName": "preview.mp4",
+          "state": "COMPLETE",
+          "checksum": "bb12ec0b7f01703d229207e3dc2856a4",
+          "matchesLocal": true
+        }
+      ]
+    },
+    "en-US": {
+      "screenshots": [
+        {
+          "fileName": "01-shared-shop.png",
+          "state": "COMPLETE",
+          "checksum": "ff7197429ef791c4a13a881646d44e76",
+          "matchesLocal": true,
+          "width": 1320,
+          "height": 2868
+        },
+        {
+          "fileName": "02-quick-check.png",
+          "state": "COMPLETE",
+          "checksum": "2c3fc4b139dbe9a9aa3689fac172ad66",
+          "matchesLocal": true,
+          "width": 1320,
+          "height": 2868
+        },
+        {
+          "fileName": "03-pantry.png",
+          "state": "COMPLETE",
+          "checksum": "594e5767ca5d4db9b904821d6d9dc554",
+          "matchesLocal": true,
+          "width": 1320,
+          "height": 2868
+        },
+        {
+          "fileName": "04-spending.png",
+          "state": "COMPLETE",
+          "checksum": "bf898d941bcba25a440ff838b1ba98d9",
+          "matchesLocal": true,
+          "width": 1320,
+          "height": 2868
+        }
+      ],
+      "previews": [
+        {
+          "fileName": "preview.mp4",
+          "state": "COMPLETE",
+          "checksum": "bb12ec0b7f01703d229207e3dc2856a4",
+          "matchesLocal": true
+        }
+      ]
+    }
+  },
+  "availability": {
+    "status": "not_configured",
+    "cliMessage": "App 6809059306 has no availability configured yet"
+  },
+  "website": {
+    "originMain": "47697badda05939fcf0959bf69ec144ab47b9c33",
+    "browserVerified": [
+      "/",
+      "/privacy",
+      "/support",
+      "/terms"
+    ],
+    "heroHelperPresent": false,
+    "faqCount": 9,
+    "title": "OurPantry \u2014 Shared Shopping List for Couples",
+    "httpClientLimitation": "web fetch unavailable and urllib returned HTTP 403; authenticated browser not required and normal browser loaded pages"
+  },
+  "localPushDryRun": {
+    "appId": "6809059306",
+    "appInfoId": "b9b3a573-3f3c-44c5-8e14-6112e7a1ccaf",
+    "version": "1.0",
+    "versionId": "a143f349-1589-48b3-b4d8-6542e6bd5d37",
+    "dir": "./metadata",
+    "dryRun": true,
+    "includes": [
+      "localizations"
+    ],
+    "adds": [],
+    "updates": [
+      {
+        "key": "app-info:en-US:name",
+        "scope": "app-info",
+        "locale": "en-US",
+        "field": "name",
+        "reason": "field value differs",
+        "from": "OurPantry: Grocery List",
+        "to": "OurPantry: Family Groceries"
+      },
+      {
+        "key": "app-info:en-US:subtitle",
+        "scope": "app-info",
+        "locale": "en-US",
+        "field": "subtitle",
+        "reason": "field value differs",
+        "from": "Shared groceries, remembered",
+        "to": "Shared lists. Fewer forgotten."
+      }
+    ],
+    "deletes": [],
+    "apiCalls": [
+      {
+        "operation": "update_localization",
+        "scope": "app-info",
+        "count": 1
+      }
+    ]
+  },
+  "release": {
+    "state": "PREPARE_FOR_SUBMISSION",
+    "build": null,
+    "releaseType": "AFTER_APPROVAL",
+    "copyright": "2026 Tioluwani Kolawole"
+  }
+}

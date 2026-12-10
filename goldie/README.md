@@ -3,6 +3,69 @@
 Apple App Store only. Goldie 0.3.1 supplies the CLI and bundled Argent driver;
 no mobile-app dependencies were added. Run every command from the app repo root.
 
+## U.S. marketing update — 27 September 2026
+
+Use `goldie/goldie.us.config.ts` for U.S. renders. It reuses the UK scene order,
+layouts and raw V1 captures, reads current U.S. store copy from `metadata/`, and
+uses **One grocery list, together** on the shared Shop image. The four headlines
+are Remember your regulars → Check what you need → One grocery list, together
+→ See what you spent. Genuine GBP amounts and the approved preview are retained.
+
+Ran `frame`, `manifest`, and `verify` only. All four opaque 1320×2868 PNGs were
+visually inspected and uploaded to U.S. localisation
+`b0d9dc2e-fb50-4fd4-baa3-122943474d1a`, screenshot set
+`26bfd425-fd74-4f5d-8c7d-3e2f9b42b25c`, with `IPHONE_69` (API `APP_IPHONE_67`).
+Fresh read-back confirmed the new order, `COMPLETE` state and all checksums.
+U.S. preview ID `cec90f27-980d-45b0-9b69-9bf13ae37917` remains unchanged and
+`COMPLETE`; its MD5 is `bb12ec0b7f01703d229207e3dc2856a4`.
+
+The previous U.S. PNGs are retained locally under
+`out/backups/us-before-2026-09-27/screenshots/`. All generated media and backups
+are ignored by Git. Configuration and source flows remain tracked. Do not run
+capture or preview for caption-only changes. The UK files were not regenerated.
+
+```sh
+GOLDIE_CONFIG="$PWD/goldie/goldie.us.config.ts" npx -y goldie@0 frame
+GOLDIE_CONFIG="$PWD/goldie/goldie.us.config.ts" npx -y goldie@0 manifest
+GOLDIE_CONFIG="$PWD/goldie/goldie.us.config.ts" npx -y goldie@0 verify
+```
+
+The studio manifest now shows the U.S. variant. Run `manifest` with the UK
+configuration to switch its displayed listing back to UK; do not rebuild the
+approved video to switch locales. [Read-back evidence](../docs/research/2026-09-27-us-update-verification.json).
+
+## UK marketing update — 27 September 2026
+
+The [approved marketing pack](../docs/V1_MARKETING_PACK.md) is applied to the
+Goldie configuration. The current render target is **en-GB**, with this order:
+
+1. Pantry — **Remember your regulars**
+2. Quick check — **Check what you need**
+3. Shop — **One shopping list, together**
+4. Spending — **See what you spent**
+
+Existing raw captures, artwork and per-scene layouts were retained. All four
+new opaque 1320×2868 PNGs were visually reviewed and passed `goldie verify`.
+Outputs: `out/screenshots/iphone-6.9/en-GB/`. The previous en-US files remain.
+
+The approved preview was copied to `out/previews/iphone-6.9/en-GB/preview.mp4`;
+`goldie preview` was **not** run. SHA-256 remains
+`8ff31c68d27d410ec74c3c581b5e37b440b25d7def9277494a7596435e9b7134`.
+It passes H.264, 886×1920, 30 fps, AAC 48 kHz and 17-second duration checks.
+
+All four new screenshots and the retained preview are uploaded to version 1.0's
+UK localisation `ca4ef6cf-ca57-447d-9862-e7a42d39f618`, using CLI device alias
+`IPHONE_69` (API screenshot type `APP_IPHONE_67`, preview type `IPHONE_67`).
+Read-back verified screenshot order, matching file checksums, and `COMPLETE`
+processing for all five assets. No U.S. asset was replaced. No public review or
+release was submitted. The prior U.S. playback inspection below remains the
+visual playback evidence for this unchanged preview; the UK copy was verified
+through processing state and matching checksum.
+
+Run `frame`, then `manifest`, then `verify` for future caption-only changes.
+Never use `all` or `preview` merely to update captions: they would overwrite
+the approved trimmed video. The dated history below describes the original set.
+
 ## Capture gate — verified 8 September 2026
 
 Do not publish or upload captures until all of these are verified:
