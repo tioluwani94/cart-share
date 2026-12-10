@@ -91,6 +91,11 @@ export interface HouseholdDetail {
   inviteCode: string;
   ownerId: Id<"users">;
   monthlyBudgetPence?: number;
+  /** Absent on legacy rows and on copies cached by older builds. */
+  marketCountryCode?: string;
+  currencyCode?: string;
+  locale?: string;
+  planningTimeZone?: string;
   createdAt: number;
   updatedAt: number;
   userRole: "owner" | "member";

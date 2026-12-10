@@ -6,6 +6,7 @@ import {
   isMarketCode,
   isMarketEnabled,
   isValidTimeZone,
+  resolveHouseholdMarket,
 } from "../lib/markets";
 
 /**
@@ -171,6 +172,7 @@ export const getCurrentHousehold = query({
       ...household,
       members,
       userRole: membership.role,
+      market: resolveHouseholdMarket(household),
     };
   },
 });

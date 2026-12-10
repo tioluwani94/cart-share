@@ -1,4 +1,4 @@
-import { create } from "./households";
+import { create, getCurrentHousehold } from "./households";
 
 // Only GB is enabled in the registry; tests enable other markets explicitly.
 const mockEnabledMarkets = new Set<string>(["GB"]);
@@ -25,6 +25,19 @@ const createHousehold = handlerOf<
   },
   { householdId: string; inviteCode: string }
 >(create);
+
+const readCurrentHousehold = handlerOf<
+  Record<string, never>,
+  Record<string, unknown> | null
+>(getCurrentHousehold);
+
+const ownerMembership: Row = {
+  _id: "member_owner",
+  householdId: "household_1",
+  userId: "user_owner",
+  role: "owner",
+  joinedAt: 1,
+};
 
 function fixture(seed: Record<string, Row[]> = {}, subject = "clerk_owner") {
   const tables: Record<string, Row[]> = {
@@ -182,5 +195,72 @@ describe("households.create", () => {
       }),
     ).rejects.toThrow("That time zone isn't recognised");
     expect(db.insert).not.toHaveBeenCalled();
+  });
+});
+
+describe("households.getCurrentHousehold", () => {
+  it("adds a flagged GB market to a legacy household and leaves its other fields alone", async () => {
+    const { ctx } = fixture({
+      households: [
+        {
+          _id: "household_1",
+          name: "The Smiths",
+          inviteCode: "ABC234",
+          ownerId: "user_owner",
+          monthlyBudgetPence: 40000,
+        },
+      ],
+      householdMembers: [ownerMembership],
+    });
+
+    await expect(readCurrentHousehold(ctx, {})).resolves.toEqual({
+      _id: "household_1",
+      name: "The Smiths",
+      inviteCode: "ABC234",
+      ownerId: "user_owner",
+      monthlyBudgetPence: 40000,
+      members: [
+        expect.objectContaining({
+          userId: "user_owner",
+          user: expect.objectContaining({ clerkId: "clerk_owner" }),
+        }),
+      ],
+      userRole: "owner",
+      market: {
+        marketCountryCode: "GB",
+        currencyCode: "GBP",
+        locale: "en-GB",
+        planningTimeZone: "Europe/London",
+        isLegacyDefault: true,
+      },
+    });
+  });
+
+  it("returns a U.S. household's own market", async () => {
+    const { ctx } = fixture({
+      households: [
+        {
+          _id: "household_1",
+          name: "The Garcias",
+          inviteCode: "ABC234",
+          ownerId: "user_owner",
+          marketCountryCode: "US",
+          currencyCode: "USD",
+          locale: "en-US",
+          planningTimeZone: "America/Phoenix",
+        },
+      ],
+      householdMembers: [ownerMembership],
+    });
+
+    const household = await readCurrentHousehold(ctx, {});
+
+    expect(household?.market).toEqual({
+      marketCountryCode: "US",
+      currencyCode: "USD",
+      locale: "en-US",
+      planningTimeZone: "America/Phoenix",
+      isLegacyDefault: false,
+    });
   });
 });
