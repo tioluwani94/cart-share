@@ -212,8 +212,8 @@ export const setMonthlyBudget = mutation({
 });
 
 /**
- * Read-only count of households that still rely on the GB legacy default for
- * at least one market field. Pages with a cursor; it writes nothing. Run it
+ * Read-only count of households that still rely on a default for at least one
+ * market field, because it is missing or unusable. Pages with a cursor; it writes nothing. Run it
  * against a deployment only with the owner's approval.
  */
 export const countMissingMarketFields = internalQuery({

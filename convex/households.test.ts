@@ -419,16 +419,23 @@ describe("households.countMissingMarketFields", () => {
         locale: "en-US",
         planningTimeZone: " ",
       },
+      {
+        _id: "misspelt_zone",
+        marketCountryCode: "GB",
+        currencyCode: "GBP",
+        locale: "en-GB",
+        planningTimeZone: "Europe/Londn",
+      },
     ]);
 
     await expect(countMissing(ctx, {})).resolves.toEqual({
-      scanned: 4,
-      missingAny: 3,
+      scanned: 5,
+      missingAny: 4,
       missing: {
         marketCountryCode: 1,
         currencyCode: 1,
         locale: 1,
-        planningTimeZone: 3,
+        planningTimeZone: 4,
       },
       isDone: false,
       continueCursor: "cursor_2",

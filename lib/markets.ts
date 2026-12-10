@@ -222,19 +222,23 @@ export const HOUSEHOLD_MARKET_FIELDS = [
   "planningTimeZone",
 ] as const satisfies readonly (keyof HouseholdMarket)[];
 
-/** The market fields a household row lacks; a blank string counts as missing. */
+/**
+ * The market fields a household row lacks or stores in a form the resolver
+ * replaces with a default, such as a blank or misspelt zone.
+ */
 export function missingMarketFields(
   household: StoredHouseholdMarket | null | undefined,
 ): (keyof HouseholdMarket)[] {
   const stored = household ?? {};
-  return HOUSEHOLD_MARKET_FIELDS.filter((field) => {
-    const value = stored[field];
-    return value === undefined || value.trim().length === 0;
-  });
+  const resolved = resolveHouseholdMarket(household);
+  return HOUSEHOLD_MARKET_FIELDS.filter(
+    (field) => stored[field] !== resolved[field],
+  );
 }
 
 /**
- * The market fields activation should write: only those the household lacks.
+ * The market fields activation should write: only those the household lacks
+ * or stores in an unusable form.
  * A missing zone takes the activating iPhone's when usable, else the market's
  * default.
  */

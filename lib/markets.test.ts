@@ -285,6 +285,20 @@ describe("marketFieldsToFill", () => {
       ),
     ).toEqual({ planningTimeZone: "Europe/London" });
   });
+
+  it("replaces a stored value the resolver can't use", () => {
+    expect(
+      marketFieldsToFill(
+        {
+          marketCountryCode: "gb",
+          currencyCode: "GBP",
+          locale: "en-GB",
+          planningTimeZone: "Mars/Base",
+        },
+        "Europe/Paris",
+      ),
+    ).toEqual({ marketCountryCode: "GB", planningTimeZone: "Europe/Paris" });
+  });
 });
 
 describe("newHouseholdMarketArgs", () => {
@@ -354,5 +368,24 @@ describe("missingMarketFields", () => {
         planningTimeZone: "America/Phoenix",
       }),
     ).toEqual([]);
+  });
+
+  it("lists stored values the resolver replaces with a default", () => {
+    expect(
+      missingMarketFields({
+        marketCountryCode: "DE",
+        currencyCode: "GBP",
+        locale: "en-GB",
+        planningTimeZone: "Europe/Londn",
+      }),
+    ).toEqual(["marketCountryCode", "planningTimeZone"]);
+    expect(
+      missingMarketFields({
+        marketCountryCode: "US",
+        currencyCode: "GBP",
+        locale: "en-US",
+        planningTimeZone: "America/Phoenix",
+      }),
+    ).toEqual(["currencyCode"]);
   });
 });
