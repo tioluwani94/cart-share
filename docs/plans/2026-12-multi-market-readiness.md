@@ -511,15 +511,32 @@ also takes the market's clock: `Sunday 1:30 PM` for a U.S. household and
   - If a clock change repeats it, the month starts at the first of the two
     midnights. This happens in Havana, November 2026.
   - Tests cover both.
+- **Reading a zone's date and clock:** the formatter uses `en-GB`, 2-digit
+  fields and `h23`, like the app's other zone helpers. `en-GB`'s own clock is
+  0–23, so the reading holds even on an engine that ignores `hourCycle`. An
+  hour shown as 24 is read as hour 0 of the same date. The month an instant
+  falls in comes from its date alone.
 - **Queries:** `getMonthlySessionCount` and `getMonthlySpendingHistory` take an
   optional `year` and `month`. Builds that send neither get the household's
   current month. A year without a month, or a month without a year, is
-  refused. The history query reads its six months in one index range.
+  refused.
+  - With a month sent, the queries read only its index range; the history
+    query reads its six months in one range.
+  - Builds that send no month (build 15's history) take it from the server's
+    clock. Convex re-runs a query when what it read changes, not when time
+    passes, so these reads go on to the newest trip: a trip in a new month
+    still re-runs the query and moves the window on, as the old read of every
+    trip did.
+  - New builds send `year` and `month` to the history query, which today's
+    production function rejects as unknown fields. Backend release A (§7)
+    must go first.
 - **Client:** `useHouseholdMonth()` (`lib/useHouseholdMonth.ts`) gives the
   household's current month.
   - It checks again just after the next month starts in the household zone,
     and whenever the app returns to the foreground.
-  - The timer waits at most a day, so a 31-day month never overflows it.
+  - The timer waits at most a day, so a 31-day month never overflows it. If
+    the month's end can't be worked out, it checks again in a minute rather
+    than at once.
   - Its value changes only when the month does.
   - The Spending tab sends this month to `getMonthlyTotal` and
     `getMonthlySpendingHistory`, and names it in `TotalDisplay`.
@@ -1028,6 +1045,10 @@ physical iPhone.
 - **Spending tab rollover:** leave the Spending tab open across midnight at a
   month's end, and also background the app across it. Both times the tab must
   show the new month without a relaunch.
+- **UK chart labels:** the six-month chart now names its months on the iPhone,
+  as trip dates already were, rather than taking the server's label. With
+  September in view on a UK household, record whether iOS shows "Sept", as
+  the server did, or "Sep".
 
 ### 8.6 Two-device sync (manual; two iPhones, or an iPhone and a simulator)
 
