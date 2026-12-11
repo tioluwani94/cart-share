@@ -19,6 +19,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useAnalytics } from "@/lib/AnalyticsContext";
 import { cn } from "@/lib/cn";
+import { parseQuantityInput, quantityToInput } from "@/lib/formatters";
 import { PantryShelf } from "@/components/pantry/PantryShelf";
 import { PantrySearchInput, type PantrySearchInputRef } from "@/components/pantry/PantrySearchInput";
 import { PantryShopAction } from "@/components/pantry/PantryShopAction";
@@ -34,6 +35,7 @@ import {
   keyboardDismissScrollProps,
 } from "@/lib/keyboard";
 import { themeColors } from "@/lib/theme";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { getLearningProductCopy } from "@/lib/trackedProducts";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -85,6 +87,7 @@ export default function PantryScreen() {
   }>();
   const { showToast } = useToast();
   const analytics = useAnalytics();
+  const market = useHouseholdMarket();
   const household = useQuery(api.households.getCurrentHousehold);
   const products = useQuery(api.restocks.listProducts);
   const updateProduct = useMutation(api.restocks.updateProduct);
@@ -146,13 +149,13 @@ export default function PantryScreen() {
     setQuantity(
       product.defaultQuantity === undefined
         ? ""
-        : String(product.defaultQuantity),
+        : quantityToInput(product.defaultQuantity, market),
     );
     setUnit(product.defaultUnit ?? "");
     setCategory(product.category ?? "");
     setFormError(null);
     requestAnimationFrame(() => editorSheetRef.current?.present());
-  }, []);
+  }, [market]);
 
   const closeEditor = useCallback(() => {
     if (isSaving) return;
@@ -169,7 +172,9 @@ export default function PantryScreen() {
       if (!editingProduct) return;
       Keyboard.dismiss();
       const cadenceDays = Number(cadence);
-      const defaultQuantity = quantity.trim() ? Number(quantity) : null;
+      const defaultQuantity = quantity.trim()
+        ? parseQuantityInput(quantity, market)
+        : null;
       if (
         !Number.isInteger(cadenceDays) ||
         cadenceDays < 1 ||
@@ -253,6 +258,7 @@ export default function PantryScreen() {
       editingProduct,
       household?._id,
       household?.marketCountryCode,
+      market,
       quantity,
       recalculateReminders,
       showToast,

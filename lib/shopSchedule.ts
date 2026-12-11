@@ -1,3 +1,5 @@
+import type { FirstWeekday } from "./markets";
+
 const pad = (value: number) => String(value).padStart(2, "0");
 
 export function shopScheduleFields(timestamp: number, timeZone: string) {
@@ -50,20 +52,37 @@ export function shopScheduleTimestamp(
   return null;
 }
 
-export function shopCalendarMonth(month: string) {
+/**
+ * A month's calendar cells: a blank for each weekday before the 1st, then
+ * each date. `firstWeekday` counts from Sunday = 1, as iOS does; the week
+ * starts on Monday unless the iPhone or market says otherwise.
+ */
+export function shopCalendarMonth(month: string, firstWeekday: FirstWeekday = 2) {
   const [year, number] = month.split("-").map(Number);
   const first = new Date(Date.UTC(year, number - 1, 1));
   const count = new Date(Date.UTC(year, number, 0)).getUTCDate();
+  const leadingBlanks = (first.getUTCDay() - (firstWeekday - 1) + 7) % 7;
   return {
     timestamp: first.getTime(),
     cells: [
-      ...Array<string | null>((first.getUTCDay() + 6) % 7).fill(null),
+      ...Array<string | null>(leadingBlanks).fill(null),
       ...Array.from(
         { length: count },
         (_, index) => `${year}-${pad(number)}-${pad(index + 1)}`,
       ),
     ],
   };
+}
+
+const WEEKDAY_INITIALS_FROM_SUNDAY = ["S", "M", "T", "W", "T", "F", "S"];
+
+/** Column headings for a week that starts on `firstWeekday` (Sunday = 1). */
+export function calendarWeekdayInitials(firstWeekday: FirstWeekday = 2): string[] {
+  const start = firstWeekday - 1;
+  return [
+    ...WEEKDAY_INITIALS_FROM_SUNDAY.slice(start),
+    ...WEEKDAY_INITIALS_FROM_SUNDAY.slice(0, start),
+  ];
 }
 
 export function moveShopCalendarMonth(month: string, delta: number) {

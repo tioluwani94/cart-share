@@ -32,9 +32,14 @@ import {
   markAccountDeletionCleanupRequired,
 } from "@/lib/accountDeletionCleanup";
 import {
-  formatCurrencyFromPence,
-  parseCurrencyInputToPence,
+  formatMoney,
+  formatQuietHours,
+  formatTimeOfDay,
+  formatTimeZoneName,
+  minorUnitsToInput,
+  parseMoneyInput,
 } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import {
   getCurrentDeviceId,
   registerForPushNotifications,
@@ -77,12 +82,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 const REMINDER_TIME_OPTIONS = [9 * 60, 13 * 60, 18 * 60] as const;
 
-function formatReminderTime(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-  return `${String(hours).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
-}
-
 function isDefinitiveDeletionRefusal(error: unknown): boolean {
   if (!isClerkAPIResponseError(error)) return false;
   return (
@@ -112,6 +111,7 @@ function SettingsLoadingState({ onBack }: { onBack: () => void }) {
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const market = useHouseholdMarket();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
   const budgetEntryHandled = useRef(false);
   const pageHeaderHeight = usePageHeaderHeight();
@@ -192,9 +192,9 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     if (household?.monthlyBudgetPence !== undefined) {
-      setMonthlyBudget((household.monthlyBudgetPence / 100).toFixed(2));
+      setMonthlyBudget(minorUnitsToInput(household.monthlyBudgetPence, market));
     }
-  }, [household?.monthlyBudgetPence]);
+  }, [household?.monthlyBudgetPence, market]);
 
   useEffect(() => {
     if (preferences?.notificationTimeMinutesLocal !== undefined) {
@@ -207,12 +207,15 @@ export default function SettingsScreen() {
     minutes.add(notificationTimeMinutes);
     return [...minutes]
       .sort((left, right) => left - right)
-      .map((value) => ({
-        value: String(value),
-        label: formatReminderTime(value),
-        accessibilityLabel: `Send restock reminders at ${formatReminderTime(value)}`,
-      }));
-  }, [notificationTimeMinutes]);
+      .map((value) => {
+        const time = formatTimeOfDay(value, market);
+        return {
+          value: String(value),
+          label: time,
+          accessibilityLabel: `Send restock reminders at ${time}`,
+        };
+      });
+  }, [market, notificationTimeMinutes]);
 
   const toggleArchivedSection = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -292,11 +295,11 @@ export default function SettingsScreen() {
     setMonthlyBudget(
       household?.monthlyBudgetPence === undefined
         ? ""
-        : (household.monthlyBudgetPence / 100).toFixed(2),
+        : minorUnitsToInput(household.monthlyBudgetPence, market),
     );
     setBudgetError("");
     budgetSheetRef.current?.present();
-  }, [household?.monthlyBudgetPence]);
+  }, [household?.monthlyBudgetPence, market]);
 
   useEffect(() => {
     if (edit !== "budget") {
@@ -312,7 +315,7 @@ export default function SettingsScreen() {
 
   const handleSaveBudget = useCallback(async () => {
     const budgetPence = monthlyBudget.trim()
-      ? parseCurrencyInputToPence(monthlyBudget)
+      ? parseMoneyInput(monthlyBudget, market)
       : undefined;
     if (monthlyBudget.trim() && budgetPence === null) {
       setBudgetError("Enter a valid amount");
@@ -333,7 +336,7 @@ export default function SettingsScreen() {
     } finally {
       setIsSavingBudget(false);
     }
-  }, [monthlyBudget, saveMonthlyBudget, showToast]);
+  }, [market, monthlyBudget, saveMonthlyBudget, showToast]);
 
   const handleNotificationChange = useCallback(
     async (
@@ -649,7 +652,7 @@ export default function SettingsScreen() {
   const formattedMonthlyBudget =
     household?.monthlyBudgetPence === undefined
       ? "Not set"
-      : formatCurrencyFromPence(household.monthlyBudgetPence);
+      : formatMoney(household.monthlyBudgetPence, market);
   const accountDeletionImpact = !household
     ? "Your account will be permanently deleted."
     : household.members.length > 1
@@ -849,7 +852,7 @@ export default function SettingsScreen() {
             icon={<Bell size={19} color={themeColors.coral} strokeWidth={2} />}
             iconTone="coral"
             title="Household activity"
-            subtitle="Grouped list changes and finished shops from your partner · quiet hours 20:00–08:00"
+            subtitle={`Grouped list changes and finished shops from your partner · quiet hours ${formatQuietHours(market)}`}
             value={preferences?.householdActivityEnabled ?? false}
             onValueChange={(value) =>
               void handleNotificationChange(value, "householdActivityEnabled")
@@ -868,12 +871,15 @@ export default function SettingsScreen() {
                 />
               }
               title="Restock reminder time"
-              subtitle={`Quiet hours 20:00–08:00 · ${preferences.notificationTimeZone}`}
-              trailingValue={formatReminderTime(notificationTimeMinutes)}
+              subtitle={`Quiet hours ${formatQuietHours(market)} · ${formatTimeZoneName(
+                preferences.notificationTimeZone,
+              )}`}
+              trailingValue={formatTimeOfDay(notificationTimeMinutes, market)}
               disclosure
               onPress={openReminderTimeEditor}
-              accessibilityLabel={`Change restock reminder time, current time ${formatReminderTime(
+              accessibilityLabel={`Change restock reminder time, current time ${formatTimeOfDay(
                 notificationTimeMinutes,
+                market,
               )}`}
               accessibilityHint="Opens the restock reminder time picker"
             />

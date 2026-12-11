@@ -1,5 +1,6 @@
-const QUIET_HOURS_START_MINUTES = 20 * 60;
-const QUIET_HOURS_END_MINUTES = 8 * 60;
+/** Quiet hours, in local minutes after midnight: 20:00 to 08:00. */
+export const QUIET_HOURS_START_MINUTES = 20 * 60;
+export const QUIET_HOURS_END_MINUTES = 8 * 60;
 
 interface LocalParts {
   year: number;

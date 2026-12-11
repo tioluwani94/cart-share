@@ -1,6 +1,7 @@
 import { Text, View } from "react-native";
 import { ProgressBar } from "@/components/ui";
-import { formatCurrencyFromPence } from "@/lib/formatters";
+import { formatMoney } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 
 /** The same hierarchy and progress language for active and secondary shops. */
 export function ShoppingListSummary({
@@ -20,6 +21,7 @@ export function ShoppingListSummary({
   plannedTotalPence: number;
   tripBudgetPence?: number;
 }) {
+  const market = useHouseholdMarket();
   return (
     <View>
       <View className="pr-14">
@@ -51,9 +53,9 @@ export function ShoppingListSummary({
         </Text>
         <Text className="text-sm font-semibold text-ink-secondary">
           {plannedTotalPence > 0
-            ? `${formatCurrencyFromPence(plannedTotalPence)} planned`
+            ? `${formatMoney(plannedTotalPence, market)} planned`
             : tripBudgetPence !== undefined
-              ? `${formatCurrencyFromPence(tripBudgetPence)} budget`
+              ? `${formatMoney(tripBudgetPence, market)} budget`
               : "Prices optional"}
         </Text>
       </View>

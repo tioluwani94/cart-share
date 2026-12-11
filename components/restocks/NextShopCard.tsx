@@ -1,7 +1,8 @@
 import { CalendarDays, Pencil } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 import { themeColors } from "@/lib/theme";
-import { formatCurrencyFromPence } from "@/lib/formatters";
+import { formatMoney, timeOfDayFormatOptions } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import type { ShoppingMode } from "@/lib/shoppingList";
 
 interface Props {
@@ -29,15 +30,16 @@ export function NextShopCard({
   onEdit,
   onOpen,
 }: Props) {
+  const market = useHouseholdMarket();
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { ...options, timeZone }).format(
       plannedFor!,
     );
   const amount =
     plannedTotalPence > 0
-      ? `${formatCurrencyFromPence(plannedTotalPence)} planned`
+      ? `${formatMoney(plannedTotalPence, market)} planned`
       : tripBudgetPence !== undefined
-        ? `${formatCurrencyFromPence(tripBudgetPence)} budget`
+        ? `${formatMoney(tripBudgetPence, market)} budget`
         : null;
   return (
     <View
@@ -89,8 +91,7 @@ export function NextShopCard({
             ? format({
                 month: "short",
                 day: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
+                ...timeOfDayFormatOptions(market.uses24HourClock),
               })
             : "Choose a date and time"}
           {amount ? ` · ${amount}` : ""}

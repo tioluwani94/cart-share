@@ -6,7 +6,9 @@ import {
   GlassSheetHeader,
   type GlassBottomSheetRef,
 } from "@/components/ui";
+import { MARKETS } from "@/lib/markets";
 import { themeColors } from "@/lib/theme";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { PiggyBank } from "lucide-react-native";
 import { forwardRef } from "react";
 
@@ -33,6 +35,8 @@ export const BudgetEditSheet = forwardRef<
   },
   ref,
 ) {
+  const { marketCountryCode } = useHouseholdMarket();
+  const { major, minor } = MARKETS[marketCountryCode].currencyUnits;
   return (
     <GlassBottomSheet
       ref={ref}
@@ -53,7 +57,7 @@ export const BudgetEditSheet = forwardRef<
         />
 
         <AmountInput
-          label="Budget in pounds"
+          label={`Budget in ${major}`}
           value={value}
           onChangeText={onChangeText}
           error={error}
@@ -62,7 +66,7 @@ export const BudgetEditSheet = forwardRef<
           onSubmitEditing={onSave}
           editable={!isSaving}
           accessibilityLabel="Monthly grocery budget amount"
-          accessibilityHint="Enter the household monthly budget in pounds and pence"
+          accessibilityHint={`Enter the household monthly budget in ${major} and ${minor}`}
           containerClassName="mb-5"
         />
 

@@ -8,6 +8,7 @@ import {
   useAnalyticsSession,
 } from "@/lib/AnalyticsContext";
 import { AuthenticatedUserBoundary } from "@/lib/AuthenticatedUserBoundary";
+import { HouseholdMarketProvider } from "@/lib/HouseholdMarketProvider";
 import { AccountDeletionCleanupBoundary } from "@/lib/AccountDeletionCleanupBoundary";
 import { clerkTokenCache } from "@/lib/clerkTokenCache";
 import { usePushRegistration } from "@/lib/usePushRegistration";
@@ -334,13 +335,16 @@ function ConvexClerkLayout() {
   return (
     <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
       <AuthenticatedUserBoundary>
-        <SessionSheetProvider>
-          <SyncStatusProvider>
-            <AnalyticsProvider>
-              <InitialLayout />
-            </AnalyticsProvider>
-          </SyncStatusProvider>
-        </SessionSheetProvider>
+        {/* Above SessionSheetProvider: sheet modals portal to its host. */}
+        <HouseholdMarketProvider>
+          <SessionSheetProvider>
+            <SyncStatusProvider>
+              <AnalyticsProvider>
+                <InitialLayout />
+              </AnalyticsProvider>
+            </SyncStatusProvider>
+          </SessionSheetProvider>
+        </HouseholdMarketProvider>
       </AuthenticatedUserBoundary>
     </ConvexProviderWithClerk>
   );
@@ -352,7 +356,8 @@ function ConvexClerkLayout() {
  * Provider hierarchy:
  * 1. ClerkProvider - Handles authentication with Clerk
  * 2. ConvexProviderWithClerk - Connects Convex to Clerk auth
- * 3. InitialLayout - Handles auth-based routing and splash screen
+ * 3. HouseholdMarketProvider - The household's money, date and time formats
+ * 4. InitialLayout - Handles auth-based routing and splash screen
  */
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({

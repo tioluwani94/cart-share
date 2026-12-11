@@ -1,7 +1,9 @@
 import { AmountInput, Button } from "@/components/ui";
-import { parseCurrencyInputToPence } from "@/lib/formatters";
+import { CurrencyIcon } from "@/components/ui/CurrencyIcon";
+import { minorUnitsToInput, parseMoneyInput } from "@/lib/formatters";
+import { MARKETS } from "@/lib/markets";
 import { themeColors } from "@/lib/theme";
-import { PoundSterling } from "lucide-react-native";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { Text, type TextInput, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { RECEIPT_STATE_ENTER } from "./receiptStateMotion";
@@ -27,11 +29,13 @@ export const ManualEntry = (props: ManualEntryProps) => {
     setManualAmount,
     errorMessage,
   } = props;
+  const market = useHouseholdMarket();
+  const { major, minor } = MARKETS[market.marketCountryCode].currencyUnits;
 
   return (
     <Animated.View entering={RECEIPT_STATE_ENTER} className="w-full items-center">
       <View className="mb-5 h-16 w-16 items-center justify-center rounded-2xl bg-coral-soft">
-        <PoundSterling
+        <CurrencyIcon
           size={29}
           color={themeColors.coral}
           strokeWidth={2}
@@ -53,11 +57,11 @@ export const ManualEntry = (props: ManualEntryProps) => {
         onChangeText={setManualAmount}
         error={errorMessage}
         presentation="prominent"
-        placeholder="0.00"
+        placeholder={minorUnitsToInput(0, market)}
         returnKeyType="done"
         onSubmitEditing={handleManualSubmit}
         accessibilityLabel="Enter total amount"
-        accessibilityHint="Enter the amount in pounds and pence"
+        accessibilityHint={`Enter the amount in ${major} and ${minor}`}
         containerClassName="mb-0 w-full"
       />
 
@@ -66,7 +70,7 @@ export const ManualEntry = (props: ManualEntryProps) => {
         size="lg"
         onPress={handleManualSubmit}
         className="mt-6 w-full"
-        disabled={(parseCurrencyInputToPence(manualAmount) ?? 0) <= 0}
+        disabled={(parseMoneyInput(manualAmount, market) ?? 0) <= 0}
         accessibilityLabel="Continue with this total"
       >
         Continue

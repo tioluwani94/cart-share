@@ -1,5 +1,5 @@
-import { formatAmount } from "@/lib/formatAmount";
-import { formatMonthName } from "@/lib/formatters";
+import { formatMoney, formatMonthName } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { cn } from "@/lib/cn";
 import { Text, View } from "react-native";
 
@@ -14,6 +14,8 @@ export function TotalDisplay({
   monthlyBudgetPence?: number;
   remainingPence?: number;
 }) {
+  const market = useHouseholdMarket();
+  const formatAmount = (minorUnits: number) => formatMoney(minorUnits, market);
   const monthName = formatMonthName(Date.now());
   const hasBudget =
     monthlyBudgetPence !== undefined && remainingPence !== undefined;

@@ -1,7 +1,8 @@
 import { Button, Input } from "@/components/ui";
 import type { Id } from "@/convex/_generated/dataModel";
 import { cn } from "@/lib/cn";
-import { formatAmount } from "@/lib/formatAmount";
+import { formatMoney } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { themeColors } from "@/lib/theme";
 import { CheckCircle2 } from "lucide-react-native";
 import { Image, Pressable, Text, View } from "react-native";
@@ -41,6 +42,7 @@ export const ScanSuccess = (props: ScanSuccessProps) => {
     onStoreNameChange,
     errorMessage,
   } = props;
+  const market = useHouseholdMarket();
 
   return (
     <Animated.View entering={RECEIPT_STATE_ENTER} className="w-full items-center">
@@ -59,7 +61,7 @@ export const ScanSuccess = (props: ScanSuccessProps) => {
             className="text-center text-5xl font-heading text-coral"
             style={{ lineHeight: 60, paddingVertical: 3 }}
           >
-            {formatAmount(extractedTotal)}
+            {formatMoney(extractedTotal, market)}
           </Text>
         </View>
       )}

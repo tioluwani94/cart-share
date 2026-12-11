@@ -16,7 +16,8 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import * as Haptics from "expo-haptics";
 import { Id } from "@/convex/_generated/dataModel";
 import { type ReactNode, useEffect, useCallback, useState } from "react";
-import { formatCurrencyFromPence } from "@/lib/formatters";
+import { formatMoney } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { cn } from "@/lib/cn";
 import { themeColors } from "@/lib/theme";
 import {
@@ -145,6 +146,7 @@ export function ListItem({
   onSwipeOpen,
   onSwipeClose,
 }: ListItemProps) {
+  const market = useHouseholdMarket();
   const reduceMotion = useReducedMotion();
   const { showToast } = useToast();
   const [isDeleting, setIsDeleting] = useState(false);
@@ -458,7 +460,7 @@ export function ListItem({
 
                 {estimatedPricePence !== undefined && (
                   <Text className="ml-2 text-sm font-medium text-warm-gray-500">
-                    {formatCurrencyFromPence(estimatedPricePence)}
+                    {formatMoney(estimatedPricePence, market)}
                   </Text>
                 )}
 

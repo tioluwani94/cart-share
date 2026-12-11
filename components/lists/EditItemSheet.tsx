@@ -21,9 +21,11 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import {
-  formatCurrencyFromPence,
-  parseCurrencyInputToPence,
+  formatMoneyInput,
+  minorUnitsToInput,
+  parseMoneyInput,
 } from "@/lib/formatters";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { themeColors } from "@/lib/theme";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -217,6 +219,7 @@ interface EditItemSheetProps {
  */
 export const EditItemSheet = forwardRef<GlassBottomSheetRef, EditItemSheetProps>(
   function EditItemSheet({ onClose, item, onUpdate, onDelete }, ref) {
+    const market = useHouseholdMarket();
     const [name, setName] = useState("");
     const [quantity, setQuantity] = useState(1);
     const [unit, setUnit] = useState<string | null>(null);
@@ -244,12 +247,15 @@ export const EditItemSheet = forwardRef<GlassBottomSheetRef, EditItemSheetProps>
         setEstimatedPrice(
           item.estimatedPricePence === undefined
             ? ""
-            : formatCurrencyFromPence(item.estimatedPricePence).replace("£", ""),
+            : formatMoneyInput(
+                minorUnitsToInput(item.estimatedPricePence, market),
+                market,
+              ),
         );
         setError("");
         setEstimatedPriceError("");
       }
-    }, [item]);
+    }, [item, market]);
 
     // Reset form state when sheet closes
     const resetForm = useCallback(() => {
@@ -295,7 +301,7 @@ export const EditItemSheet = forwardRef<GlassBottomSheetRef, EditItemSheetProps>
       if (!item) return;
 
       const estimatedPricePence = estimatedPrice.trim()
-        ? parseCurrencyInputToPence(estimatedPrice)
+        ? parseMoneyInput(estimatedPrice, market)
         : null;
       if (estimatedPrice.trim() && estimatedPricePence === null) {
         setEstimatedPriceError("Enter a valid amount");
@@ -438,7 +444,7 @@ export const EditItemSheet = forwardRef<GlassBottomSheetRef, EditItemSheetProps>
               setEstimatedPriceError("");
             }}
             error={estimatedPriceError}
-            placeholder="e.g. 2.50"
+            placeholder={`e.g. ${minorUnitsToInput(250, market)}`}
           />
 
           <Input

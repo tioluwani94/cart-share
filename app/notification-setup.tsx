@@ -2,8 +2,10 @@ import restockReminderArtwork from "@/assets/onboarding/permissions/restock-remi
 import { OnboardingFormScreen } from "@/components/onboarding/OnboardingFormScreen";
 import { Button } from "@/components/ui/Button";
 import { api } from "@/convex/_generated/api";
+import { formatQuietHours } from "@/lib/formatters";
 import { registerForPushNotifications } from "@/lib/pushNotifications";
 import { themeColors } from "@/lib/theme";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { useMutation, useQuery } from "convex/react";
 import * as Linking from "expo-linking";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -26,6 +28,7 @@ export default function NotificationSetupScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<NotificationSetupParams>();
   const household = useQuery(api.households.getCurrentHousehold);
+  const market = useHouseholdMarket();
   const registerDevice = useMutation(api.notifications.registerDevice);
   const updatePreferences = useMutation(api.notifications.updatePreferences);
   const recalculateReminders = useMutation(
@@ -193,9 +196,9 @@ export default function NotificationSetupScreen() {
               Calm and private by default
             </Text>
             <Text className="mt-1 text-[15px] leading-6 text-ink-secondary">
-              List changes are grouped. Household activity stays quiet from
-              20:00–08:00. Item names, prices, and receipts stay off your Lock
-              Screen.
+              {`List changes are grouped. Household activity stays quiet from ${formatQuietHours(
+                market,
+              )}. Item names, prices, and receipts stay off your Lock Screen.`}
             </Text>
           </View>
         </View>

@@ -1,7 +1,8 @@
 import { v } from "convex/values";
 import { DAY_MS, getRestockTiming } from "../lib/restockEngine";
 import { nextLocalDeliveryTime } from "../lib/notificationSchedule";
-import { isValidTimeZone, resolveHouseholdMarket } from "../lib/markets";
+import { timeOfDayFormatOptions } from "../lib/formatters";
+import { isValidTimeZone, MARKETS, resolveHouseholdMarket } from "../lib/markets";
 import type { NotificationKind } from "../lib/notificationResponse";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { ActionCtx, MutationCtx, QueryCtx } from "./_generated/server";
@@ -815,13 +816,12 @@ export const getDueDeliveries = internalQuery({
         }
 
         const plannedDay = state.activeList?.plannedFor
-          ? new Intl.DateTimeFormat("en-GB", {
-              weekday: "long",
-              ...(reminder.kind === "shop_reminder"
-                ? { hour: "2-digit" as const, minute: "2-digit" as const }
-                : {}),
-              timeZone: state.preference.notificationTimeZone,
-            }).format(state.activeList.plannedFor)
+          ? formatPlannedDay(
+              state.activeList.plannedFor,
+              reminder.kind,
+              state.household,
+              state.preference.notificationTimeZone,
+            )
           : "your next shop";
         return {
           reminderId: reminder._id,
@@ -839,6 +839,26 @@ export const getDueDeliveries = internalQuery({
     );
   },
 });
+
+/**
+ * The shop's day, and for a shop reminder its time, in the household market's
+ * style: "Sunday 18:30" in the UK, "Sunday 1:30 PM" in the U.S.
+ */
+function formatPlannedDay(
+  plannedFor: number,
+  kind: Doc<"notificationReminders">["kind"],
+  household: Doc<"households"> | null,
+  timeZone: string,
+): string {
+  const market = resolveHouseholdMarket(household);
+  return new Intl.DateTimeFormat(market.locale, {
+    weekday: "long",
+    ...(kind === "shop_reminder"
+      ? timeOfDayFormatOptions(MARKETS[market.marketCountryCode].uses24HourClock)
+      : {}),
+    timeZone,
+  }).format(plannedFor);
+}
 
 export const authorizeDeliveryRetry = internalQuery({
   args: {
@@ -869,13 +889,12 @@ export const authorizeDeliveryRetry = internalQuery({
     });
     if (!authorized || !state.preference) return null;
     const plannedDay = state.activeList?.plannedFor
-      ? new Intl.DateTimeFormat("en-GB", {
-          weekday: "long",
-          ...(reminder.kind === "shop_reminder"
-            ? { hour: "2-digit" as const, minute: "2-digit" as const }
-            : {}),
-          timeZone: state.preference.notificationTimeZone,
-        }).format(state.activeList.plannedFor)
+      ? formatPlannedDay(
+          state.activeList.plannedFor,
+          reminder.kind,
+          state.household,
+          state.preference.notificationTimeZone,
+        )
       : "your next shop";
     return {
       kind: reminder.kind,

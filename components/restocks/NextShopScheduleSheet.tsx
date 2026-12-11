@@ -9,9 +9,12 @@ import {
   GlassSheetHeader,
   type GlassBottomSheetRef,
 } from "@/components/ui";
+import { formatTimeZoneName } from "@/lib/formatters";
 import { themeColors } from "@/lib/theme";
 import type { ShoppingMode } from "@/lib/shoppingList";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import {
+  calendarWeekdayInitials,
   moveShopCalendarMonth,
   shopCalendarMonth,
   shopScheduleFields,
@@ -39,6 +42,7 @@ export function NextShopScheduleSheet({
   onSave,
   onClose,
 }: Props) {
+  const { firstWeekday } = useHouseholdMarket();
   const sheet = useRef<GlassBottomSheetRef>(null);
   useEffect(() => {
     sheet.current?.present();
@@ -55,7 +59,7 @@ export function NextShopScheduleSheet({
   const savingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const today = shopScheduleFields(Date.now(), timeZone).date;
-  const calendar = shopCalendarMonth(month);
+  const calendar = shopCalendarMonth(month, firstWeekday);
   const save = async () => {
     if (savingRef.current || !isOnline) return;
     Keyboard.dismiss();
@@ -134,7 +138,7 @@ export function NextShopScheduleSheet({
             </Pressable>
           </View>
           <View className="flex-row">
-            {["M", "T", "W", "T", "F", "S", "S"].map((label, i) => (
+            {calendarWeekdayInitials(firstWeekday).map((label, i) => (
               <Text
                 key={i}
                 accessible={false}
@@ -189,7 +193,7 @@ export function NextShopScheduleSheet({
           disabled={saving}
         />
         <Text className="mt-2 text-sm leading-5 text-ink-secondary">
-          {timeZone.replace(/_/g, " ")} · household time
+          {formatTimeZoneName(timeZone)} · household time
         </Text>
         <Text className="mb-2 mt-5 font-semibold text-ink">
           How will you shop?

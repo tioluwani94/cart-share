@@ -16,9 +16,10 @@ import { ListPlus } from "lucide-react-native";
 import { forwardRef, useCallback, useMemo, useRef, useState } from "react";
 import { Keyboard, Text, View } from "react-native";
 import { CATEGORIES, CategoryChip } from "./CategoryChip";
-import { parseCurrencyInputToPence } from "@/lib/formatters";
+import { minorUnitsToInput, parseMoneyInput } from "@/lib/formatters";
 import { useAnalytics } from "@/lib/AnalyticsContext";
 import { themeColors } from "@/lib/theme";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { useIsOnline } from "@/lib/useNetworkStatus";
 
 /**
@@ -28,6 +29,7 @@ export const CreateListSheet = forwardRef<
   GlassBottomSheetRef,
   { setAsNextShop?: boolean }
 >(function CreateListSheet({ setAsNextShop = false }, ref) {
+  const market = useHouseholdMarket();
   const router = useRouter();
   const { showToast } = useToast();
   const creatingRef = useRef(false);
@@ -87,7 +89,7 @@ export const CreateListSheet = forwardRef<
     }
 
     const tripBudgetPence = tripBudget.trim()
-      ? parseCurrencyInputToPence(tripBudget)
+      ? parseMoneyInput(tripBudget, market)
       : undefined;
     if (tripBudget.trim() && tripBudgetPence === null) {
       setTripBudgetError("Enter a valid amount");
@@ -188,7 +190,7 @@ export const CreateListSheet = forwardRef<
               setTripBudgetError("");
             }}
             error={tripBudgetError}
-            placeholder="0.00"
+            placeholder={minorUnitsToInput(0, market)}
             returnKeyType="done"
           />
 

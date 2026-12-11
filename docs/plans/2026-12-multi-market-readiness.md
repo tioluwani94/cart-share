@@ -139,6 +139,23 @@ Also answered on 10 December 2026:
 - **Error text on old builds** (phase 1 review). Builds from phase 1 on show a
   `ConvexError`'s own message, read from its data. Build 15 can only show the
   Convex client's wrapper text, which production can redact (§8.6 step 5).
+- **Phase 2 wording.** UK text stays word for word. Other markets name their
+  own units: "Budget in dollars" and "dollars and cents" in the U.S., "euros
+  and cent" in Ireland, with a dollar or euro sign in place of the pound sign.
+  The "Monthly budget" and "Trip budget" labels in §6 were not used. The
+  shop-time picker says "Time" on a 12-hour clock and keeps "Time (24-hour)"
+  on a 24-hour one.
+- **Zone names** (phase 2). Settings and the Next shop schedule sheet show the
+  zone's city ("London", "New York") instead of its ID. The schedule sheet is
+  a third UK-visible change, approved with the wording.
+- **Trip and receipt dates** (phase 2 review). They follow the household's
+  stored zone, like its Next shop times. Almost every UK household stores
+  Europe/London and sees no change. A UK household set up on an iPhone in
+  another zone stores that zone, so its trip and receipt dates move to it.
+  Its month totals follow in phase 3. Approved.
+- **Pantry quantity** (phase 2 review). The Pantry "Usual quantity" field
+  also reads the iPhone's decimal mark, so "1,5" is accepted on a
+  comma-decimal iPhone. Approved as part of the comma-decimal fix.
 
 ## 3. Constraints and approval gates
 
@@ -383,9 +400,11 @@ export function isValidTimeZone(timeZone: string): boolean;
   unambiguous: `Mar 5, 2027` in en-US (month first) and `5 Mar 2027` in en-GB.
   Never use numeric dates, which render `9/5/2027` in en-US and `05/09/2027` in
   en-GB.
-- **Times:** household locale with `hour: "numeric"`, and 12- or 24-hour from
-  the iPhone setting (D7). At 18:00 this gives `6:00 PM` (en-US), `18:00`
-  (en-GB, en-IE), `6:00 pm` (en-AU, en-NZ) and `6:00 p.m.` (en-CA).
+- **Times:** household locale, and 12- or 24-hour from the iPhone setting
+  (D7). A 12-hour clock uses `hour: "numeric"`: at 18:00 this gives `6:00 PM`
+  (en-US), `6:00 pm` (en-GB, en-AU, en-NZ) and `6:00 p.m.` (en-IE, en-CA). A
+  24-hour clock uses `hour: "2-digit"` with `hourCycle: "h23"`, so 08:00 stays
+  `08:00`; `hour: "numeric"` would show `8:00` in en-GB.
 - **First weekday:** the iPhone setting (`getCalendars()[0].firstWeekday`),
   falling back to the market.
 - **Amount input:**
@@ -393,32 +412,42 @@ export function isValidTimeZone(timeZone: string): boolean;
   - accept the iPhone's decimal separator (`getLocales()[0].decimalSeparator`),
     so "12,50" means 12.50 on comma-decimal phones;
   - do not insert "," grouping while typing when the phone's decimal separator
-    is ",".
+    is ",";
+  - if the iPhone's number format changes while a field is open, rewrite the
+    typed text for the new mark, so "12.50" isn't read as 1250.
 - **Month labels:** the client formats them from `{ year, month }` in the
   household locale. The server keeps returning `label` for old builds.
 
-New functions in `lib/formatters.ts` (the old GBP wrappers are removed once
-their callers move):
+New functions in `lib/formatters.ts`, as built in phase 2. The old GBP
+wrappers stay only for the unedited UK tests, and a test keeps app code off
+them. `formatMonthLabel` comes with the Spending tab's months in phase 3.
 
 ```ts
 export interface MoneyContext { locale: string; currencyCode: CurrencyCode }
 export function formatMoney(minorUnits: number, context: MoneyContext): string;
 export function formatChartMoney(minorUnits: number, context: MoneyContext): string;
+export function currencySymbol(currencyCode: CurrencyCode): string;
 export function formatMoneyInput(value: string, options?: { decimalSeparator?: string }): string;
 export function parseMoneyInput(value: string, options?: { decimalSeparator?: string }): number | null;
-export function minorUnitsToInput(minorUnits: number): string; // replaces (x / 100).toFixed(2) and .replace("£", "")
-export function formatTimeOfDay(minutesLocal: number, options: { locale: string; hour12?: boolean }): string;
-export function formatMonthLabel(year: number, month: number, options: { locale: string; style: "short" | "long" }): string;
+export function minorUnitsToInput(minorUnits: number, options?: { decimalSeparator?: string }): string; // replaces (x / 100).toFixed(2) and .replace("£", "")
+export function formatTimeOfDay(minutesLocal: number, context: { locale: string; uses24HourClock: boolean }): string;
+export function formatQuietHours(context: { locale: string; uses24HourClock: boolean }): string;
+export function formatTimeZoneName(timeZone: string): string; // "Europe/London" → "London"
+export function formatMonthLabel(year: number, month: number, options: { locale: string; style: "short" | "long" }): string; // phase 3
 ```
 
-**Client access:** `HouseholdMarketProvider` and `useHouseholdMarket()`
-(`lib/useHouseholdMarket.tsx`, new), mounted in `app/_layout.tsx`, which already
-queries the household (line 112).
+**Client access:** `useHouseholdMarket()` (`lib/useHouseholdMarket.tsx`, new)
+and `HouseholdMarketProvider` (`lib/HouseholdMarketProvider.tsx`, new, kept
+apart so screens and tests can read the hook without Clerk or
+expo-localization). The provider is mounted in `app/_layout.tsx` inside the
+signed-in boundary and above `SessionSheetProvider`, because sheet modals
+render at that provider's host. Outside a provider, the hook returns the legacy
+GB household with the market's own clock and week start.
 
 ```ts
 export interface HouseholdMarketValue extends HouseholdMarket {
   isLegacyDefault: boolean;
-  decimalSeparator: string; // the iPhone's; "." when unknown
+  decimalSeparator: "." | ","; // the iPhone's; "." when unknown
   uses24HourClock: boolean; // the iPhone's setting, else the market's
   firstWeekday: FirstWeekday; // the iPhone's setting, else the market's
 }
@@ -434,7 +463,9 @@ export function useHouseholdMarket(): HouseholdMarketValue;
   query each.
 
 Server-side copy (push messages and chart labels) uses
-`resolveHouseholdMarket(household).locale`.
+`resolveHouseholdMarket(household).locale`. With no iPhone to ask, push copy
+also takes the market's clock: `Sunday 1:30 PM` for a U.S. household and
+`Sunday 13:30` for GB.
 
 ### 5.4 Time
 
@@ -651,7 +682,7 @@ were checked.
 | `sessions.ts` | `getMonthlySpendingHistory` (611-695) | London, `Date.now()`, en-GB `label`, `totalPounds` | Optional `year`/`month`; household zone; `label` in the household locale; keep `totalPounds`, deprecated | 3 |
 | `sessions.ts` | `create` (47-152) | none | Optional `expectedCurrencyCode` for `totalAmount` | 5 |
 | `notifications.ts` | `getPreferences` (164-200), `updatePreferences` (202-297) | London fallbacks; zone only checked for being non-empty | Resolver fallback; `isValidTimeZone` | 1 |
-| `notifications.ts` | `getDueDeliveries` (758; copy 810-818), `authorizeDeliveryRetry` (836; copy 864-872) | en-GB, `hour: "2-digit"` | Household locale; `hour: "numeric"` | 2 |
+| `notifications.ts` | `getDueDeliveries` (758; copy 810-818), `authorizeDeliveryRetry` (836; copy 864-872) | en-GB, `hour: "2-digit"` | Household locale and the market's clock (§5.3) | 2 |
 | `receiptTotal.ts` | `parseReceiptTotalPence` (19-38), `extractReceiptTotalPence` (40-42) | GB only | `parseReceiptTotal(text, market)` (§5.5); keep the GB wrapper | 4 |
 | `vision.ts` | `processReceipt` (19-151; 126) | always GB | Household adapter; additive result fields; `unsupportedMarket` | 4 |
 | `storage.ts` | `getAuthorizedUploadForProcessing` (143-152) | returns the upload | Also return the household's resolved market | 4 |
@@ -666,13 +697,14 @@ were checked.
 | --- | --- | --- | --- | --- |
 | `_layout.tsx` | root layout | none | Mount `HouseholdMarketProvider` | 2 |
 | `household-setup.tsx` | `HouseholdSetupScreen` (20, 36) | sends the name only | Send the iPhone's region and zone; show a market confirmation when more than one market is enabled | 1 (arguments), 6 (UI) |
-| `join-household.tsx` | `JoinHouseholdScreen` (22) | none | Send `supportsMarkets: true` | 1 |
+| `join-household.tsx` | `JoinHouseholdScreen` (22) | none | Send `supportsMarkets: true`; moved to phase 2, once the app can show a non-GB household | 2 |
 | `restock-setup.tsx` | `RestockSetupScreen` (107, 114, 165-173) | London fallback; analytics market "GB" | Use the household zone and market | 1 |
 | `(tabs)/analytics.tsx` | `AnalyticsScreen` (70-78) | the phone's month | Month in the household zone, passed to all three queries | 3 |
 | `settings.tsx` | `formatReminderTime` (80-84); budget prefill (195, 295); budget display (652); quiet hours (852, 871) | 24-hour; `toFixed`; raw zone ID | `formatTimeOfDay`, `minorUnitsToInput`, `formatMoney`, place names. New rows: country and currency (read-only, or the owner's change per D3), household zone, my reminder zone | 2, 6 |
-| `list/[id].tsx` | `ShoppingListDetail` (45, 303, 311, 494, 551, 557) | £ icon; "Budget in pounds" | Currency icon; "Trip budget"; `formatMoney`; `parseMoneyInput` | 2 |
+| `list/[id].tsx` | `ShoppingListDetail` (45, 303, 311, 494, 551, 557) | £ icon; "Budget in pounds" | Currency icon; "Budget in" the currency's units (§2); `formatMoney`; `parseMoneyInput` | 2 |
 | `receipt-confirm.tsx` | `ReceiptConfirmScreen` (77, 103-110, 327, 345) | pence comments; `toFixed` | `parseMoneyInput`, `minorUnitsToInput`; pass `check` through | 2, 4 |
 | `notification-setup.tsx` | `NotificationSetupScreen` (196-197) | "20:00–08:00" | `formatTimeOfDay` | 2 |
+| `(tabs)/pantry.tsx` | `PantryScreen` quantity prefill and save (146-150, 172) | `Number()` rejects "1,5" | `quantityToInput`, `parseQuantityInput` with the iPhone's decimal mark (§2) | 2 |
 | `(tabs)/index.tsx`, `(tabs)/shop.tsx` | date props (index 305-306, 355-356; shop 102-103, 402-405) | already pass the household locale and zone | No change; check in §8.5 | none |
 
 ### 6.4 Components (`components/`)
@@ -680,7 +712,7 @@ were checked.
 | File | Function (lines) | Today | Change | Phase |
 | --- | --- | --- | --- | --- |
 | `ui/AmountInput.tsx` | `AmountInput` (37, 49-59) | £ default; GB input | Prefix and units from context; decimal separator | 2 |
-| `settings/BudgetEditSheet.tsx` | `BudgetEditSheet` (56, 65) | "Budget in pounds"; "pounds and pence" | "Monthly budget"; hint with the currency's units | 2 |
+| `settings/BudgetEditSheet.tsx` | `BudgetEditSheet` (56, 65) | "Budget in pounds"; "pounds and pence" | Label and hint with the currency's units (§2) | 2 |
 | `settings/ReminderTimeSheet.tsx` | `ReminderTimeSheet` (51) | "20:00–08:00" | Formatted quiet hours | 2 |
 | `receipt-confirm/ManualEntry.tsx` | `ManualEntry` (4, 34, 46, 60) | £ icon; "pounds and pence" | Currency icon; tax copy for the U.S. and Canada | 2, 4 |
 | `receipt-confirm/ScanSuccess.tsx` | `ScanSuccess` (52, 62, 82) | "Receipt total found"; GBP; "e.g. Tesco" | `formatMoney`; U.S. and Canada copy; store example per market | 2, 4, 6 |
@@ -692,8 +724,8 @@ were checked.
 | `lists/ShoppingListSummary.tsx` | `ShoppingListSummary` (54-56) | GBP | `formatMoney`; "planned before tax" in the U.S. and Canada (D8) | 2, 4 |
 | `restocks/NextShopCard.tsx` | `NextShopCard` (38-40, 92) | GBP; `hour: "2-digit"` | `formatMoney`; `hour: "numeric"` | 2 |
 | `restocks/QuickCheckSection.tsx` | dates (269-272) | already pass the household locale and zone | No change; check in §8.5 | none |
-| `restocks/NextShopScheduleSheet.tsx` | `NextShopScheduleSheet` (137) | headers M T W T F S S | Headers from the first weekday | 2 |
-| `restocks/shopping-time-picker.tsx`, `restocks/shopping-time-picker.web.tsx` | `ShoppingTimePicker` (26, 46-48; web 24) | "Time (24-hour)"; `locale="en-GB"` | Locale and 24-hour setting from context; label "Time" | 2 |
+| `restocks/NextShopScheduleSheet.tsx` | `NextShopScheduleSheet` (137, 195) | headers M T W T F S S; zone ID | Headers from the first weekday; the zone's city (§2) | 2 |
+| `restocks/shopping-time-picker.tsx`, `restocks/shopping-time-picker.web.tsx` | `ShoppingTimePicker` (26, 46-48; web 24) | "Time (24-hour)"; `locale="en-GB"` | The iPhone's clock; "Time" on a 12-hour clock, "Time (24-hour)" on a 24-hour one (§2); the web picker is unchanged | 2 |
 | `analytics/TotalDisplay.tsx` | `TotalDisplay` (17, 27-33, 64-68) | London month; GBP | Month name in the household zone; `formatMoney` | 2, 3 |
 | `analytics/SessionHistoryCard.tsx` | `SessionHistoryCard` (39, 46, 56-65) | London date; GBP; variance | Household context; "before tax" note (D8) | 2, 4 |
 | `analytics/ReceiptImageViewer.tsx` | `ReceiptImageViewer` (131-133) | London date; GBP | Household context | 2 |
@@ -897,8 +929,8 @@ Keep every UK assertion and add market cases alongside:
 
 ### 8.4 Component tests
 
-- **`AmountInput`:** `$` with "dollars and cents" for USD; `€` with "euros and
-  cent" for EUR; £ unchanged.
+- **`AmountInput`:** `$` for USD and `€` for EUR, £ unchanged. The budget and
+  manual-total hints around it say "dollars and cents" and "euros and cent".
 - **Receipt and finish copy:** `ScanSuccess`, `ManualEntry` and
   `FinishShopSheet` mention tax in the U.S.; GB copy is unchanged, and the
   existing `£45.67` test still passes.
@@ -924,6 +956,12 @@ physical iPhone.
     Week and Number Format.
 
   iOS simulators share the Mac's zone.
+- **Clock and number format:**
+  - with 24-Hour Time on and then off, check times (including the shop-time
+    spinner) on a UK iPhone ("18:00", then "6:00 pm") and for a U.S. household
+    ("18:00", then "6:00 PM");
+  - with an amount typed but not saved, change Number Format, return to the
+    app, and check that the amount is unchanged.
 - **Matrix:** check money, dates, times, week start and amount entry, including
   on one comma-decimal region, for:
   - en-US: New York, Phoenix and Honolulu;
@@ -1016,7 +1054,7 @@ review cycles.
 | Phase | Work | Days | Depends on | Visible to UK users? | During V2 design? |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Market model: resolver, `create`/`join` arguments, `completeSetup` fix, zone validation, read-only count | 3–4 | D2, D4, D5 | No | Yes |
-| 2 | Formatting: formatters, provider, 22 call sites, 5 amount fields, icons, copy, times, week start, push copy | 4–6 | 1 | Only the comma fix and zone names | Yes; wording goes through V2 review |
+| 2 | Formatting: formatters, provider, 22 call sites, 5 amount fields, icons, copy, times, week start, push copy | 4–6 | 1 | Only the comma fix, zone names, and dates for the few UK households stored outside London (§2) | Yes; wording goes through V2 review |
 | 3 | Months: `householdCalendar`, three session queries on the index, the Spending tab's month | 2–3 | 1 | No | Yes |
 | 4 | Receipts: GB refactor and U.S. adapter, `vision`, U.S. and Canada copy, fixtures | 3–4, plus receipt collection | 1, 2 | No | Yes |
 | 5 | Offline replay: currency stamping, server guard, notice | 2–3 | 1, 2, D6 | No | Yes |

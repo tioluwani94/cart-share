@@ -27,9 +27,13 @@ import { Id } from "@/convex/_generated/dataModel";
 import { useCachedList } from "@/lib/useCachedQuery";
 import { useShoppingList } from "@/lib/useShoppingList";
 import {
-  formatCurrencyFromPence,
-  parseCurrencyInputToPence,
+  formatMoney,
+  minorUnitsToInput,
+  parseMoneyInput,
 } from "@/lib/formatters";
+import { MARKETS } from "@/lib/markets";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
+import { CurrencyIcon } from "@/components/ui/CurrencyIcon";
 import { keyboardDismissScrollProps } from "@/lib/keyboard";
 import { themeColors } from "@/lib/theme";
 import { getItemCountBucket } from "@/lib/analytics";
@@ -42,7 +46,6 @@ import {
   Archive,
   Check,
   CloudOff,
-  PoundSterling,
   SearchX,
 } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -68,6 +71,7 @@ export default function ListDetailScreen() {
 
 function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
   const { userId } = useAuth();
+  const market = useHouseholdMarket();
   const pageHeaderHeight = usePageHeaderHeight();
   const { showToast } = useToast();
   const analytics = useAnalytics();
@@ -300,15 +304,15 @@ function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
     setTripBudgetInput(
       list?.tripBudgetPence === undefined
         ? ""
-        : (list.tripBudgetPence / 100).toFixed(2),
+        : minorUnitsToInput(list.tripBudgetPence, market),
     );
     setTripBudgetError("");
     requestAnimationFrame(() => budgetSheetRef.current?.present());
-  }, [list?.tripBudgetPence]);
+  }, [list?.tripBudgetPence, market]);
 
   const handleSaveTripBudget = useCallback(async () => {
     const budgetPence = tripBudgetInput.trim()
-      ? parseCurrencyInputToPence(tripBudgetInput)
+      ? parseMoneyInput(tripBudgetInput, market)
       : null;
     if (tripBudgetInput.trim() && budgetPence === null) {
       setTripBudgetError("Enter a valid amount");
@@ -326,7 +330,7 @@ function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
     } finally {
       setIsSavingTripBudget(false);
     }
-  }, [listId, tripBudgetInput, updateList]);
+  }, [listId, market, tripBudgetInput, updateList]);
 
   // Loading state (only show if we don't have any data - cached or fresh)
   if (list === undefined || (items === undefined && itemsLoading)) {
@@ -491,7 +495,7 @@ function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
               >
                 {list.tripBudgetPence === undefined
                   ? "Set trip budget"
-                  : `Budget ${formatCurrencyFromPence(list.tripBudgetPence)}`}
+                  : `Budget ${formatMoney(list.tripBudgetPence, market)}`}
               </Button>
               <Button
                 variant="ghost"
@@ -548,13 +552,13 @@ function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
           <GlassSheetHeader
             title="Trip budget"
             description="Set a calm spending guide for this shop. Leave it empty to remove the budget."
-            icon={<PoundSterling size={21} color="#C94A4A" strokeWidth={2} />}
+            icon={<CurrencyIcon size={21} color="#C94A4A" strokeWidth={2} />}
             onClose={() => budgetSheetRef.current?.dismiss()}
             closeAccessibilityLabel="Close trip budget"
             closeDisabled={isSavingTripBudget}
           />
           <AmountInput
-            label="Budget in pounds"
+            label={`Budget in ${MARKETS[market.marketCountryCode].currencyUnits.major}`}
             value={tripBudgetInput}
             onChangeText={(value) => {
               setTripBudgetInput(value);
