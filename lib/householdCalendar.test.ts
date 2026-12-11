@@ -134,6 +134,35 @@ describe("which month an instant belongs to", () => {
     expect(getYearMonthInTimeZone(instant, "Europe/London")).toEqual({ year: 2027, month: 1 });
   });
 
+  it("reads midnight shown as 24:00 as the start of that day", () => {
+    // Asked for a 0-23 clock, an engine could still show 00:30 as "24:30" on
+    // the same date, as the 1-24 clock does.
+    const formatToParts = Intl.DateTimeFormat.prototype.formatToParts;
+    const spy = jest
+      .spyOn(Intl.DateTimeFormat.prototype, "formatToParts")
+      .mockImplementation(function (this: Intl.DateTimeFormat, date?: Date | number) {
+        return formatToParts
+          .call(this, date)
+          .map((part) =>
+            part.type === "hour" && Number(part.value) === 0 ? { ...part, value: "24" } : part,
+          );
+      });
+    try {
+      // 00:30 on 28 February 2027 in Los Angeles.
+      const instant = Date.parse("2027-02-28T08:30:00Z");
+      expect(getYearMonthInTimeZone(instant, "America/Los_Angeles")).toEqual({
+        year: 2027,
+        month: 1,
+      });
+      expect(getMonthRangeInTimeZone(2027, 2, "America/Los_Angeles")).toEqual({
+        start: Date.parse("2027-03-01T08:00:00Z"),
+        endExclusive: Date.parse("2027-04-01T07:00:00Z"),
+      });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("counts a month's start in that month and its end in the next", () => {
     const { start, endExclusive } = getMonthRangeInTimeZone(2027, 2, "America/New_York");
     expect(getYearMonthInTimeZone(start, "America/New_York")).toEqual({ year: 2027, month: 2 });

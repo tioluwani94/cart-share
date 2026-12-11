@@ -21,14 +21,16 @@ const wallClockFormatters = new Map<string, Intl.DateTimeFormat>();
 function wallClockFormatter(timeZone: string): Intl.DateTimeFormat {
   let formatter = wallClockFormatters.get(timeZone);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat("en-US", {
+    // en-GB, as the app's other zone helpers use: its own clock is 0-23, so
+    // the reading holds even on an engine that ignored `hourCycle`.
+    formatter = new Intl.DateTimeFormat("en-GB", {
       timeZone,
       year: "numeric",
-      month: "numeric",
-      day: "numeric",
-      hour: "numeric",
-      minute: "numeric",
-      second: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
       hourCycle: "h23",
     });
     wallClockFormatters.set(timeZone, formatter);
@@ -36,19 +38,32 @@ function wallClockFormatter(timeZone: string): Intl.DateTimeFormat {
   return formatter;
 }
 
-/** The zone's clock reading at an instant, expressed as if it were UTC. */
-function wallClock(timestamp: number, timeZone: string): number {
+/** The zone's calendar date and clock at an instant; `month` is 1-12. */
+function readZone(timestamp: number, timeZone: string) {
   const parts = wallClockFormatter(timeZone).formatToParts(timestamp);
   const value = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find((part) => part.type === type)?.value);
-  // Date.UTC also rolls a "24:00" reading over to the next day.
+  return {
+    year: value("year"),
+    month: value("month"),
+    day: value("day"),
+    // A 1-24 clock shows 00:30 as 24:30 on the same date: that is hour 0.
+    hour: value("hour") % 24,
+    minute: value("minute"),
+    second: value("second"),
+  };
+}
+
+/** The zone's clock reading at an instant, expressed as if it were UTC. */
+function wallClock(timestamp: number, timeZone: string): number {
+  const reading = readZone(timestamp, timeZone);
   return Date.UTC(
-    value("year"),
-    value("month") - 1,
-    value("day"),
-    value("hour"),
-    value("minute"),
-    value("second"),
+    reading.year,
+    reading.month - 1,
+    reading.day,
+    reading.hour,
+    reading.minute,
+    reading.second,
   );
 }
 
@@ -91,8 +106,9 @@ export function getYearMonthInTimeZone(
   timestamp: number,
   timeZone: string,
 ): YearMonth {
-  const reading = new Date(wallClock(timestamp, timeZone));
-  return { year: reading.getUTCFullYear(), month: reading.getUTCMonth() };
+  // The date alone decides the month, whatever the clock reads.
+  const { year, month } = readZone(timestamp, timeZone);
+  return { year, month: month - 1 };
 }
 
 /** The `count` months ending with `latest`, oldest first, with their spans. */
