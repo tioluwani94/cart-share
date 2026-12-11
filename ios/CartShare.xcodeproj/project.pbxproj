@@ -14,6 +14,7 @@
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
 		FEF4F5AEDCA6A1E1254D488E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 787DE7313C813C6D26909AF6 /* PrivacyInfo.xcprivacy */; };
+		26E8FB8FBF4449DDBE74F054 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABD34424C784468BABBBA27A /* SceneDelegate.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +31,7 @@
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = CartShare/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* CartShare-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "CartShare-Bridging-Header.h"; path = "CartShare/CartShare-Bridging-Header.h"; sourceTree = "<group>"; };
+		ABD34424C784468BABBBA27A /* SceneDelegate.swift */ = {isa = PBXFileReference; name = "SceneDelegate.swift"; path = "CartShare/SceneDelegate.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -54,6 +56,7 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
 				787DE7313C813C6D26909AF6 /* PrivacyInfo.xcprivacy */,
+				ABD34424C784468BABBBA27A /* SceneDelegate.swift */,
 			);
 			name = CartShare;
 			sourceTree = "<group>";
@@ -352,6 +355,7 @@
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
 				55F57FF3C434E23793CF0F69 /* ExpoModulesProvider.swift in Sources */,
+				26E8FB8FBF4449DDBE74F054 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
