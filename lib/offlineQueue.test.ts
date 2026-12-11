@@ -516,3 +516,115 @@ describe("offline queue", () => {
     expect(adapter.completeShop).toHaveBeenCalledWith(completion.args);
   });
 });
+
+describe("a price in another currency", () => {
+  it("replays the item without it, records a notice for that item and carries on in order", async () => {
+    const listId = "list_1" as Id<"lists">;
+    const addMilk = operation(
+      {
+        type: "items.add",
+        args: {
+          listId,
+          clientId: "client_milk",
+          name: "Milk",
+          estimatedPricePence: 349,
+        },
+      },
+      1,
+    );
+    const repriceRice = operation(
+      {
+        type: "items.update",
+        args: {
+          listId,
+          itemId: "item_rice" as Id<"items">,
+          estimatedPricePence: 199,
+        },
+      },
+      2,
+    );
+    const addTea = operation(
+      {
+        type: "items.add",
+        args: { listId, clientId: "client_tea", name: "Tea" },
+      },
+      3,
+    );
+    const calls: string[] = [];
+    const adapter = {
+      addItem: jest.fn(async (args: { name: string }) => {
+        calls.push(args.name);
+        return args.name === "Milk"
+          ? { itemId: "item_milk", priceDropped: true }
+          : { itemId: "item_tea" };
+      }),
+      setCompleted: jest.fn(),
+      updateItem: jest.fn(async () => {
+        calls.push("Rice");
+        return { success: true, priceDropped: true };
+      }),
+      removeItem: jest.fn(),
+      decideRestock: jest.fn(),
+      completeShop: jest.fn(),
+      recalculateReminders: jest.fn(),
+    };
+
+    const result = await replayOfflineOperations(
+      [addMilk, repriceRice, addTea],
+      (entry) => executeOfflineOperation(entry, adapter),
+    );
+
+    expect(calls).toEqual(["Milk", "Rice", "Tea"]);
+    expect(result).toEqual({
+      success: 3,
+      failed: 0,
+      remaining: [],
+      conflicts: [
+        expect.objectContaining({
+          id: addMilk.id,
+          scope,
+          type: "items.price_currency_changed",
+          listId,
+          clientId: "client_milk",
+        }),
+        expect.objectContaining({
+          id: repriceRice.id,
+          scope,
+          type: "items.price_currency_changed",
+          listId,
+          itemId: "item_rice",
+        }),
+      ],
+    });
+  });
+
+  it("records nothing when the server keeps the price", async () => {
+    const add = operation(
+      {
+        type: "items.add",
+        args: {
+          listId: "list_1" as Id<"lists">,
+          clientId: "client_milk",
+          name: "Milk",
+          estimatedPricePence: 349,
+          expectedCurrencyCode: "USD",
+        },
+      },
+      1,
+    );
+
+    const result = await replayOfflineOperations([add], async () =>
+      executeOfflineOperation(add, {
+        addItem: jest.fn(async () => ({ itemId: "item_milk" })),
+        setCompleted: jest.fn(),
+        updateItem: jest.fn(),
+        removeItem: jest.fn(),
+        decideRestock: jest.fn(),
+        completeShop: jest.fn(),
+        recalculateReminders: jest.fn(),
+      }),
+    );
+
+    expect(result).toEqual({ success: 1, failed: 0, remaining: [], conflicts: [] });
+  });
+});

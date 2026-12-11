@@ -25,6 +25,7 @@ import {
   minorUnitsToInput,
   parseMoneyInput,
 } from "@/lib/formatters";
+import { amountCurrencyField } from "@/lib/markets";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { themeColors } from "@/lib/theme";
 
@@ -326,7 +327,11 @@ export const EditItemSheet = forwardRef<GlassBottomSheetRef, EditItemSheetProps>
         if (onUpdate) {
           await onUpdate(item.id, updates);
         } else {
-          await updateItemMutation({ itemId: item.id, ...updates });
+          await updateItemMutation({
+            itemId: item.id,
+            ...updates,
+            ...amountCurrencyField(estimatedPricePence, market.currencyCode),
+          });
         }
 
         // Success!

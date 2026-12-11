@@ -1,4 +1,5 @@
 import { FinishShopSheet } from "@/components/lists/FinishShopSheet";
+import { PriceCurrencyNotice } from "@/components/lists/PriceCurrencyNotice";
 import { ShoppingListSummary } from "@/components/lists/ShoppingListSummary";
 import { canFinishShoppingList } from "@/lib/shoppingList";
 import emptyBasketArtwork from "@/assets/empty-states/empty-basket.png";
@@ -31,7 +32,8 @@ import {
   minorUnitsToInput,
   parseMoneyInput,
 } from "@/lib/formatters";
-import { MARKETS } from "@/lib/markets";
+import { currencyRefusalMessage } from "@/lib/currencyRefusal";
+import { amountCurrencyField, MARKETS } from "@/lib/markets";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { CurrencyIcon } from "@/components/ui/CurrencyIcon";
 import { keyboardDismissScrollProps } from "@/lib/keyboard";
@@ -121,6 +123,7 @@ function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
     hasSyncError,
     isProcessing,
     retrySync,
+    priceNotice,
   } = useShoppingList(listId, list?.householdId);
 
   const archiveList = useMutation(api.lists.archive);
@@ -322,11 +325,19 @@ function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
     setTripBudgetError("");
     setIsSavingTripBudget(true);
     try {
-      await updateList({ listId, tripBudgetPence: budgetPence });
+      await updateList({
+        listId,
+        tripBudgetPence: budgetPence,
+        // The currency it was typed in; none means pounds (D6).
+        ...amountCurrencyField(budgetPence, market.currencyCode),
+      });
       budgetSheetRef.current?.dismiss();
     } catch (error) {
       console.error("Failed to update trip budget:", error);
-      setTripBudgetError("Couldn't save the budget. Please try again.");
+      setTripBudgetError(
+        currencyRefusalMessage(error) ??
+          "Couldn't save the budget. Please try again.",
+      );
     } finally {
       setIsSavingTripBudget(false);
     }
@@ -518,6 +529,7 @@ function ShoppingListDetail({ listId }: { listId: Id<"lists"> }) {
                 </Text>
               </View>
             )}
+            <PriceCurrencyNotice message={priceNotice} />
           </View>
         }
         ListEmptyComponent={

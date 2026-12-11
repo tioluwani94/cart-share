@@ -1,5 +1,10 @@
 import type { Id } from "./_generated/dataModel";
-import { completeOffline, create, getByHousehold } from "./sessions";
+import {
+  completeOffline,
+  create,
+  getByHousehold,
+  getMonthlySessionCount,
+} from "./sessions";
 
 type CreateSessionHandler = (
   ctx: unknown,
@@ -1054,5 +1059,110 @@ describe("sessions.completeOffline", () => {
       }),
     ).rejects.toThrow("Duplicate completion item reference");
     expect(insert).not.toHaveBeenCalled();
+  });
+});
+
+describe("a shop finished offline just before midnight", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it("counts towards the month it was finished in Phoenix, though it syncs after midnight", async () => {
+    // 23:50 on 31 March in Phoenix (UTC-7 all year); the phone syncs at 00:30
+    // on 1 April.
+    const finishedAt = Date.parse("2027-04-01T06:50:00Z");
+    jest.spyOn(Date, "now").mockReturnValue(Date.parse("2027-04-01T07:30:00Z"));
+    const tables: Record<string, Record<string, unknown>[]> = {
+      users: [{ _id: "user_1", clerkId: "clerk_1" }],
+      households: [
+        {
+          _id: "household_1",
+          activeListId: "list_1",
+          marketCountryCode: "US",
+          currencyCode: "USD",
+          locale: "en-US",
+          planningTimeZone: "America/Phoenix",
+        },
+      ],
+      householdMembers: [
+        { _id: "member_1", householdId: "household_1", userId: "user_1" },
+      ],
+      lists: [{ _id: "list_1", householdId: "household_1", isArchived: false }],
+      shoppingSessions: [],
+    };
+    const rows = () => Object.values(tables).flat();
+    const query = (table: string) => {
+      const conditions: [string, string, number | string][] = [];
+      const range: Record<string, unknown> = {};
+      for (const op of ["eq", "gt", "gte", "lt", "lte"]) {
+        range[op] = (field: string, value: number | string) => {
+          conditions.push([op, field, value]);
+          return range;
+        };
+      }
+      const matching = () =>
+        (tables[table] ?? []).filter((row) =>
+          conditions.every(([op, field, value]) => {
+            const stored = row[field] as number | string;
+            if (op === "eq") return stored === value;
+            if (op === "gt") return stored > value;
+            if (op === "gte") return stored >= value;
+            if (op === "lt") return stored < value;
+            return stored <= value;
+          }),
+        );
+      const chain = {
+        withIndex: (_index: string, build?: (q: typeof range) => unknown) => {
+          build?.(range);
+          return chain;
+        },
+        order: () => chain,
+        unique: async () => matching()[0] ?? null,
+        first: async () => matching()[0] ?? null,
+        collect: async () => matching(),
+        take: async (count: number) => matching().slice(0, count),
+      };
+      return chain;
+    };
+    const ctx = {
+      auth: { getUserIdentity: async () => ({ subject: "clerk_1" }) },
+      db: {
+        get: async (id: string) => rows().find((row) => row._id === id) ?? null,
+        query,
+        insert: async (table: string, doc: Record<string, unknown>) => {
+          const _id = `${table}_${(tables[table] ??= []).length + 1}`;
+          tables[table].push({ _id, ...doc });
+          return _id;
+        },
+        patch: async (id: string, changes: Record<string, unknown>) => {
+          Object.assign(rows().find((row) => row._id === id)!, changes);
+        },
+      },
+    };
+
+    await completeOfflineShop(ctx, {
+      householdId: "household_1" as Id<"households">,
+      listId: "list_1" as Id<"lists">,
+      operationId: "shop_completion_1",
+      sessionDate: finishedAt,
+      items: [],
+    });
+
+    expect(tables.shoppingSessions).toEqual([
+      expect.objectContaining({ sessionDate: finishedAt }),
+    ]);
+    const count = (
+      getMonthlySessionCount as unknown as {
+        _handler: (
+          ctx: unknown,
+          args: { householdId: string; year: number; month: number },
+        ) => Promise<{ count: number }>;
+      }
+    )._handler;
+    // Months count from 0, so 2 is March.
+    expect(
+      await count(ctx, { householdId: "household_1", year: 2027, month: 2 }),
+    ).toEqual({ count: 1 });
+    expect(
+      await count(ctx, { householdId: "household_1", year: 2027, month: 3 }),
+    ).toEqual({ count: 0 });
   });
 });

@@ -3,8 +3,16 @@ import TestRenderer, { act, type ReactTestRenderer } from "react-test-renderer";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useShoppingList } from "./useShoppingList";
 import { OfflineQueueProvider } from "./useScopedOfflineQueue";
-import { storage } from "./storage";
+import { setItem, storage } from "./storage";
 import type { ItemWithUser } from "./useCachedQuery";
+import { formatMoney } from "./formatters";
+import { getOfflineQueueStorageKey } from "./offlineQueue";
+import {
+  buildHouseholdMarketValue,
+  HouseholdMarketContext,
+  useHouseholdMarket,
+  type HouseholdMarketValue,
+} from "./useHouseholdMarket";
 
 let mockOnline = true;
 let mockSyncStatus = "idle";
@@ -461,4 +469,251 @@ it("retries a failed request automatically at a bounded interval, preserving the
   expect(mockSetCompleted).toHaveBeenCalledTimes(2);
   expect(current.queueLength).toBe(0);
   expect(current.items?.[0].isCompleted).toBe(true);
+});
+
+describe("prices and the household's currency", () => {
+  const NEW_YORK = buildHouseholdMarketValue({
+    marketCountryCode: "US",
+    currencyCode: "USD",
+    locale: "en-US",
+    planningTimeZone: "America/New_York",
+  });
+  const LOS_ANGELES = buildHouseholdMarketValue({
+    marketCountryCode: "US",
+    currencyCode: "USD",
+    locale: "en-US",
+    planningTimeZone: "America/Los_Angeles",
+  });
+  let market: HouseholdMarketValue | null = null;
+  let shownPrice!: (minorUnits: number | undefined) => string | null;
+
+  function MarketConsumer() {
+    current = useShoppingList(listId, householdId);
+    const householdMarket = useHouseholdMarket();
+    shownPrice = (minorUnits) =>
+      minorUnits === undefined ? null : formatMoney(minorUnits, householdMarket);
+    return null;
+  }
+  function MarketScreen() {
+    const queue = (
+      <OfflineQueueProvider scope={scope}>
+        <MarketConsumer />
+      </OfflineQueueProvider>
+    );
+    return market ? (
+      <HouseholdMarketContext.Provider value={market}>
+        {queue}
+      </HouseholdMarketContext.Provider>
+    ) : (
+      queue
+    );
+  }
+  async function show(online: boolean) {
+    await act(async () => {
+      mockOnline = online;
+      tree.update(<MarketScreen />);
+    });
+  }
+  const milk = () => current.items!.find((entry) => entry.name === "Milk")!;
+  /** The server saves the next item it is sent, but not its price. */
+  function serverDropsNextPrice() {
+    mockAdd.mockImplementationOnce(async (args) => {
+      const { estimatedPricePence: _dropped, ...saved } = args;
+      mockServerItems = [
+        ...mockServerItems,
+        { ...item(`server_${args.clientId}`, args.name), ...saved },
+      ];
+      return { itemId: `server_${args.clientId}`, priceDropped: true };
+    });
+  }
+
+  beforeEach(() => {
+    market = null;
+  });
+
+  it("sends dollars with a price added or changed in a U.S. household", async () => {
+    market = NEW_YORK;
+    await show(false);
+
+    await act(async () => current.addItem("Milk", { estimatedPricePence: 349 }));
+    await act(async () =>
+      current.updateItem("rice" as Id<"items">, { estimatedPricePence: 199 }),
+    );
+    await act(async () =>
+      current.updateItem("fish" as Id<"items">, { estimatedPricePence: null }),
+    );
+    await act(async () => current.addItem("Tea"));
+
+    expect(current.queue.map((operation) => operation.args)).toEqual([
+      expect.objectContaining({
+        name: "Milk",
+        estimatedPricePence: 349,
+        expectedCurrencyCode: "USD",
+      }),
+      expect.objectContaining({
+        itemId: "rice",
+        estimatedPricePence: 199,
+        expectedCurrencyCode: "USD",
+      }),
+      expect.not.objectContaining({ expectedCurrencyCode: expect.anything() }),
+      expect.not.objectContaining({ expectedCurrencyCode: expect.anything() }),
+    ]);
+  });
+
+  it("queues a UK price exactly as older builds did", async () => {
+    await show(false);
+
+    await act(async () => current.addItem("Milk", { estimatedPricePence: 125 }));
+    await act(async () =>
+      current.updateItem("rice" as Id<"items">, { estimatedPricePence: 199 }),
+    );
+
+    expect(current.queue.map((operation) => operation.args)).toEqual([
+      {
+        listId,
+        clientId: expect.any(String),
+        name: "Milk",
+        estimatedPricePence: 125,
+      },
+      { listId, itemId: "rice", estimatedPricePence: 199 },
+    ]);
+  });
+
+  it("shows a price added offline in a U.S. household in dollars while pending and after replay", async () => {
+    market = NEW_YORK;
+    await show(false);
+
+    await act(async () => current.addItem("Milk", { estimatedPricePence: 349 }));
+    expect(current.isPendingSync(milk()._id)).toBe(true);
+    expect(shownPrice(milk().estimatedPricePence)).toBe("$3.49");
+
+    await show(true);
+    expect(mockAdd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "Milk",
+        estimatedPricePence: 349,
+        expectedCurrencyCode: "USD",
+      }),
+    );
+    expect(current.queueLength).toBe(0);
+    expect(shownPrice(milk().estimatedPricePence)).toBe("$3.49");
+    expect(current.priceNotice).toBeNull();
+  });
+
+  it("replays a price queued by an older build as it was stored", async () => {
+    setItem(getOfflineQueueStorageKey(scope), [
+      {
+        id: "operation_legacy",
+        scope,
+        queuedAt: 1,
+        retryCount: 0,
+        type: "items.add",
+        args: {
+          listId,
+          clientId: "client_legacy",
+          name: "Bread",
+          estimatedPricePence: 120,
+        },
+      },
+    ]);
+
+    await show(true);
+
+    expect(mockAdd).toHaveBeenCalledWith({
+      listId,
+      clientId: "client_legacy",
+      name: "Bread",
+      estimatedPricePence: 120,
+    });
+    expect(current.queueLength).toBe(0);
+  });
+
+  it("saves an item without a price typed in another currency, names it, and carries on", async () => {
+    serverDropsNextPrice();
+    await show(false);
+    await act(async () => current.addItem("Milk", { estimatedPricePence: 349 }));
+    await act(async () => current.addItem("Tea"));
+
+    await show(true);
+
+    expect(mockAdd).toHaveBeenCalledTimes(2);
+    expect(current.queueLength).toBe(0);
+    expect(milk().estimatedPricePence).toBeUndefined();
+    expect(current.priceNotice).toBe(
+      "Milk was saved without its price, which was entered in a different currency. Add the price again.",
+    );
+    expect(current.hasSyncError).toBe(false);
+    expect(mockFinishSyncing).not.toHaveBeenCalled();
+  });
+
+  it("names every item saved without its price", async () => {
+    serverDropsNextPrice();
+    serverDropsNextPrice();
+    await show(false);
+    await act(async () => current.addItem("Milk", { estimatedPricePence: 349 }));
+    await act(async () => current.addItem("Eggs", { estimatedPricePence: 299 }));
+
+    await show(true);
+
+    expect(current.priceNotice).toBe(
+      "Some prices were entered in a different currency, so these items were saved without them: Milk, Eggs. Add the prices again.",
+    );
+  });
+
+  it("clears the notice once that item is edited", async () => {
+    serverDropsNextPrice();
+    await show(false);
+    await act(async () => current.addItem("Milk", { estimatedPricePence: 349 }));
+    await show(true);
+    expect(current.priceNotices).toHaveLength(1);
+
+    await act(async () => current.updateItem(milk()._id, { notes: "Semi-skimmed" }));
+
+    expect(current.priceNotices).toEqual([]);
+    expect(current.priceNotice).toBeNull();
+  });
+
+  it("clears the notice once that item is removed", async () => {
+    serverDropsNextPrice();
+    await show(false);
+    await act(async () => current.addItem("Milk", { estimatedPricePence: 349 }));
+    await show(true);
+    expect(current.priceNotices).toHaveLength(1);
+
+    await act(async () => current.removeItem(milk()._id));
+
+    expect(current.priceNotices).toEqual([]);
+  });
+
+  it("stops showing the notice once the item has a price again", async () => {
+    serverDropsNextPrice();
+    await show(false);
+    await act(async () => current.addItem("Milk", { estimatedPricePence: 349 }));
+    await show(true);
+    expect(current.priceNotice).toEqual(expect.any(String));
+
+    // A partner adds the price on their phone.
+    mockServerItems = mockServerItems.map((entry) =>
+      entry.name === "Milk" ? { ...entry, estimatedPricePence: 299 } : entry,
+    );
+    await show(true);
+
+    expect(current.priceNotice).toBeNull();
+  });
+
+  it("keeps queued work when the household's zone changes", async () => {
+    market = NEW_YORK;
+    await show(false);
+    await act(async () => current.addItem("Milk", { estimatedPricePence: 349 }));
+
+    market = LOS_ANGELES;
+    await show(false);
+    expect(current.queueLength).toBe(1);
+
+    await show(true);
+    expect(mockAdd).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Milk", expectedCurrencyCode: "USD" }),
+    );
+    expect(current.queueLength).toBe(0);
+  });
 });

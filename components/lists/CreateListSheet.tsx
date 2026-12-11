@@ -16,7 +16,9 @@ import { ListPlus } from "lucide-react-native";
 import { forwardRef, useCallback, useMemo, useRef, useState } from "react";
 import { Keyboard, Text, View } from "react-native";
 import { CATEGORIES, CategoryChip } from "./CategoryChip";
+import { currencyRefusalMessage } from "@/lib/currencyRefusal";
 import { minorUnitsToInput, parseMoneyInput } from "@/lib/formatters";
+import { amountCurrencyField } from "@/lib/markets";
 import { useAnalytics } from "@/lib/AnalyticsContext";
 import { themeColors } from "@/lib/theme";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
@@ -108,6 +110,8 @@ export const CreateListSheet = forwardRef<
         name: listName.trim(),
         category: selectedCategory ?? undefined,
         tripBudgetPence: tripBudgetPence ?? undefined,
+        // The currency it was typed in; none means pounds (D6).
+        ...amountCurrencyField(tripBudgetPence, market.currencyCode),
         setAsNextShop: setAsNextShop || undefined,
         onlyIfNoActiveList: setAsNextShop || undefined,
       });
@@ -137,7 +141,12 @@ export const CreateListSheet = forwardRef<
       }
     } catch (err) {
       console.error("Failed to create list:", err);
-      setError("Something went wrong. Please try again!");
+      const refusal = currencyRefusalMessage(err);
+      if (refusal) {
+        setTripBudgetError(refusal);
+      } else {
+        setError("Something went wrong. Please try again!");
+      }
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       creatingRef.current = false;

@@ -39,6 +39,8 @@ import {
   minorUnitsToInput,
   parseMoneyInput,
 } from "@/lib/formatters";
+import { currencyRefusalMessage } from "@/lib/currencyRefusal";
+import { amountCurrencyField } from "@/lib/markets";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import {
   getCurrentDeviceId,
@@ -327,12 +329,17 @@ export default function SettingsScreen() {
     try {
       await saveMonthlyBudget({
         monthlyBudgetPence: budgetPence ?? undefined,
+        // The currency it was typed in; none means pounds (D6).
+        ...amountCurrencyField(budgetPence, market.currencyCode),
       });
       budgetSheetRef.current?.dismiss();
       showToast({ message: "Budget saved", tone: "success" });
     } catch (error) {
       console.error("Failed to save monthly budget:", error);
-      setBudgetError("Couldn't save the budget. Please try again.");
+      setBudgetError(
+        currencyRefusalMessage(error) ??
+          "Couldn't save the budget. Please try again.",
+      );
     } finally {
       setIsSavingBudget(false);
     }

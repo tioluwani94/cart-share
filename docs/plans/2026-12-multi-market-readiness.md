@@ -659,24 +659,40 @@ GB copy is unchanged.
 Budgets, trip budgets and receipt totals are never queued; they are written
 online only.
 
-**Changes (D6):**
+**Changes (D6), as built in phase 5:**
 
-1. Queued operations that carry a price also carry `expectedCurrencyCode`: the
-   household currency on screen when the price was typed.
-2. When the queue loads (`getStoredQueue`), legacy operations that have a price
-   but no currency are treated as `"GBP"`, the only currency when they were
-   written.
+A missing currency means pounds. A write names `expectedCurrencyCode` only when
+it carries an amount typed while the screen showed a currency other than
+pounds, so every UK write, online or queued, is exactly what older builds send.
+The first draft sent `"GBP"` too. Three UK tests check exact arguments, and
+sending nothing for pounds keeps them, and UK phones, unaffected by the order
+in which the server and a new build ship. Build 15 and earlier never name a
+currency, so in a non-GB household their prices would be dropped and their
+budgets refused; they can only create GB households, and the join gate
+(phase 1) keeps them out of others.
+
+1. Queued operations that carry a price name the household currency shown when
+   the price was typed, unless it is pounds (`amountCurrencyField` in
+   `lib/markets.ts`).
+2. Legacy queued operations need no rewriting: they name no currency, which the
+   server reads as pounds, the only currency when they were written.
 3. `items.add` and `items.update` accept an optional `expectedCurrencyCode`.
    - On a mismatch, they save the item **without** the price and return
      `priceDropped: true`.
-   - Replay records a new notice, `items.price_currency_changed`, shown like the
-     existing conflict notice, and the queue carries on.
-4. Online money writes also send `expectedCurrencyCode`: `setMonthlyBudget`,
-   `lists.create`, the `lists.update` trip budget, and `sessions.create` when it
-   carries a receipt total (built by `buildReceiptSessionInput` in
-   `lib/receiptFlow.ts`). On a mismatch the server refuses with a readable
-   message and the screen refreshes. Finishing a shop online
-   (`completeShop`, `lib/useOfflineItems.ts:297-330`) sends no money.
+   - Replay records a notice, `items.price_currency_changed`, and the queue
+     carries on. The notice is not a sync failure.
+   - The list and Shop screens name the items in an alert under the list's
+     summary: "Milk was saved without its price, which was entered in a
+     different currency. Add the price again." Several items share one
+     sentence. The notice clears when the item is edited, removed or priced.
+4. Online money writes name their currency the same way: `setMonthlyBudget`,
+   `lists.create`, the `lists.update` trip budget, `sessions.create` with a
+   receipt total (built by `buildReceiptSessionInput` in `lib/receiptFlow.ts`),
+   and the item sheet's direct save. On a mismatch the server refuses before
+   writing, with a `ConvexError`: "This amount was entered in a different
+   currency. Check it and save again." The screen shows it in place of its
+   usual error. Clearing an amount needs no currency, and finishing a shop
+   online (`completeShop`) sends no money.
 5. A market or zone change never changes the queue scope, so no queued work is
    dropped.
 6. MMKV caches:
@@ -724,9 +740,9 @@ were checked.
 | `lib/notificationSchedule.ts` | both functions | correct | No change; add the §8.1 tests | 7 |
 | `lib/useCachedQuery.ts` | `HouseholdDetail` (87-98) | no market fields | Add four optional fields | 1 |
 | `lib/offlineQueue.ts` | `ItemDetails`/`ItemUpdates` (14-25), `OfflineConflict` (48-55), `executeOfflineOperation` (173-208) | price without currency | `expectedCurrencyCode`; new notice type | 5 |
-| `lib/useScopedOfflineQueue.ts` | `getStoredQueue` (32-35), `executeOperation` (127-155) | none | Treat legacy prices as GBP; record `priceDropped` notices | 5 |
-| `lib/useOfflineItems.ts` | `addItem` (116-171), `updateItem` (230-270) | none | Stamp the currency when a price is present | 5 |
-| `lib/receiptFlow.ts` | `buildReceiptSessionInput` (35-57) | total without currency | Add `expectedCurrencyCode` when a total is present | 5 |
+| `lib/useScopedOfflineQueue.ts` | `getStoredQueue` (32-35), `executeOperation` (127-155) | none | Pass each operation's outcome to replay; a price notice is not a sync failure | 5 |
+| `lib/useOfflineItems.ts` | `addItem` (116-171), `updateItem` (230-270) | none | Name the currency with a price unless it is pounds; keep this list's price notices and clear one when its item is edited or removed | 5 |
+| `lib/receiptFlow.ts` | `buildReceiptSessionInput` (35-57) | total without currency | Add `expectedCurrencyCode` when a total is present, unless it is pounds | 5 |
 | `lib/regularSuggestions.ts` | `starterProducts` (13-20) | "Toilet roll" | Starter names per market | 6 |
 | `lib/pantryCatalogue.ts` | artwork aliases (19-64) | UK aliases | Add U.S. aliases, e.g. "toilet paper", "paper towels" | 6 |
 | `lib/restockEngine.ts` | sort (97) | `localeCompare(…, "en-GB")` | No change (identical for English) | none |
@@ -975,9 +991,13 @@ Keep every UK assertion and add market cases alongside:
   - a mismatched `expectedCurrencyCode` saves the item without its price and
     returns `priceDropped`;
   - a matching code saves the price;
-  - a missing code saves it too (old builds).
-- **`setMonthlyBudget` and the `lists.update` trip budget:** a mismatch is
-  refused and nothing is written.
+  - a missing code means pounds: a GB household's price is saved (old builds),
+    a U.S. household's is dropped;
+  - clearing a price needs no code.
+- **`setMonthlyBudget`, `lists.create`, the `lists.update` trip budget and
+  `sessions.create` with a total:** a mismatch is refused and nothing is
+  written; a missing code is accepted for a GB household; removing an amount
+  needs no code.
 - **`countMissingMarketFields`:** counts households missing any of the four
   fields and writes nothing.
 - **`backfillMarketDefaults`, only if D5 changes:**
@@ -990,17 +1010,22 @@ Keep every UK assertion and add market cases alongside:
 
 ### 8.3 Offline replay tests
 
-- `lib/offlineQueue.test.ts`:
-  - stamps the household currency on queued prices;
-  - treats a legacy queued price as GBP;
-  - after a currency change, replays without the price, records a notice and
-    continues in order;
-  - keeps queued work when the household zone changes.
+- `lib/offlineQueue.test.ts`: a price the server drops records a notice and
+  replay continues in order; a kept price records nothing.
 - `convex/sessions.test.ts`: a shop finished offline at 23:50 on 31 March in
   Phoenix (`sessionDate` 2027-04-01T06:50Z) and replayed after midnight counts
   towards March.
-- `lib/useShoppingList.offline.test.tsx`: a price added offline in a USD
-  household shows `$` while pending and after replay.
+- `lib/useShoppingList.offline.test.tsx`:
+  - a U.S. household's queued prices name dollars; a cleared price and an item
+    without one name none;
+  - a UK price is queued exactly as older builds queued it;
+  - a legacy queued price replays as it was stored;
+  - a price added offline in a USD household shows `$3.49` while pending and
+    after replay;
+  - a dropped price: the item is saved without it and named in the notice, the
+    queue carries on, and no sync failure is shown;
+  - the notice clears when the item is edited, removed or priced;
+  - queued work is kept when the household zone changes.
 
 ### 8.4 Component tests
 
@@ -1128,7 +1153,7 @@ a test above.
 | --- | --- | --- | --- |
 | R1 | A non-UK household is stored or shown as GB: `create` writes nothing and `completeSetup` overwrites | High: wrong currency and months | Do phase 1 first; the resolver flags legacy defaults; tests in §8.2 |
 | R2 | Build 15 and earlier always format GBP | High for a U.S. household's partner | Additive API; join gate; enable markets only in builds that support them |
-| R3 | A currency change mixes amounts | Medium | Lock currency once money is recorded (D3); queue stamping (phase 5) |
+| R3 | A currency change mixes amounts | Medium | Lock currency once money is recorded (D3); amounts name the currency they were typed in (phase 5) |
 | R4 | A U.S. or Canadian receipt yields the subtotal or a partial payment | High: damages trust | The after-the-tax rule; `null` when unsure, including an unreadable tax amount; "including tax" confirmation; real fixtures before launch |
 | R5 | Planned totals exclude sales tax, so trips look over plan | Medium | "Before tax" labels (D8) |
 | R6 | iOS formatting differs from Node ICU in Jest ("Sep"/"Sept", "p.m.") | Low to medium | Device matrix (§8.5); tests avoid fragile strings |

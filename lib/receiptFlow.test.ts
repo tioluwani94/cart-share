@@ -66,3 +66,43 @@ describe("receipt capture flow", () => {
     });
   });
 });
+
+describe("the currency sent with a trip's total", () => {
+  const householdId = "household_123" as Id<"households">;
+
+  it("names dollars with a U.S. total", () => {
+    expect(
+      buildReceiptSessionInput({
+        householdId,
+        storeName: "",
+        totalPence: 4567,
+        currencyCode: "USD",
+      }),
+    ).toEqual({
+      householdId,
+      totalAmount: 4567,
+      expectedCurrencyCode: "USD",
+    });
+  });
+
+  it("sends a pound total exactly as before", () => {
+    expect(
+      buildReceiptSessionInput({
+        householdId,
+        storeName: "",
+        totalPence: 4567,
+        currencyCode: "GBP",
+      }),
+    ).not.toHaveProperty("expectedCurrencyCode");
+  });
+
+  it("names no currency for a trip saved without a total", () => {
+    expect(
+      buildReceiptSessionInput({
+        householdId,
+        storeName: "",
+        currencyCode: "USD",
+      }),
+    ).not.toHaveProperty("expectedCurrencyCode");
+  });
+});

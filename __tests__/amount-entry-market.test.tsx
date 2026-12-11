@@ -1,3 +1,4 @@
+import { ConvexError } from "convex/values";
 import fs from "node:fs";
 import path from "node:path";
 import React, { createRef } from "react";
@@ -12,6 +13,7 @@ import { CreateListSheet } from "@/components/lists/CreateListSheet";
 import { EditItemSheet } from "@/components/lists/EditItemSheet";
 import { ManualEntry } from "@/components/receipt-confirm/ManualEntry";
 import { AmountInput } from "@/components/ui/AmountInput";
+import { CURRENCY_MISMATCH_MESSAGE } from "@/lib/currencyRefusal";
 import { parseMoneyInput } from "@/lib/formatters";
 import {
   buildHouseholdMarketValue,
@@ -470,5 +472,94 @@ describe("amount entry across the app", () => {
       ),
     );
     expect(missingMarket).toEqual([]);
+  });
+});
+
+describe("saving amounts in the household's currency", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    mockCreateList.mockReset().mockResolvedValue({ listId: "list_1" });
+    mockUpdateItem.mockReset().mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    act(() => jest.runOnlyPendingTimers());
+    jest.useRealTimers();
+  });
+
+  async function createShoppingList(market: HouseholdMarketValue | undefined, budget: string) {
+    const tree = render(<CreateListSheet />, market);
+    type(tree, "List name", "Weekly shop");
+    if (budget) type(tree, "Trip budget (optional)", budget);
+    await press(tree, "Create shopping list");
+    return tree;
+  }
+
+  it("names dollars with a new U.S. list's trip budget", async () => {
+    await createShoppingList(US_HOUSEHOLD, "12.50");
+    expect(mockCreateList).toHaveBeenCalledWith(
+      expect.objectContaining({ tripBudgetPence: 1250, expectedCurrencyCode: "USD" }),
+    );
+  });
+
+  it("creates a UK list with a budget exactly as before", async () => {
+    await createShoppingList(undefined, "12.50");
+    expect(mockCreateList).toHaveBeenCalledWith(
+      expect.objectContaining({ tripBudgetPence: 1250 }),
+    );
+    expect(mockCreateList.mock.calls[0][0]).not.toHaveProperty("expectedCurrencyCode");
+  });
+
+  it("names no currency for a U.S. list without a budget", async () => {
+    await createShoppingList(US_HOUSEHOLD, "");
+    expect(mockCreateList).toHaveBeenCalledTimes(1);
+    expect(mockCreateList.mock.calls[0][0]).not.toHaveProperty("expectedCurrencyCode");
+  });
+
+  it("shows the server's reason under the trip budget when it refuses", async () => {
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      mockCreateList.mockRejectedValue(new ConvexError(CURRENCY_MISMATCH_MESSAGE));
+      const tree = await createShoppingList(US_HOUSEHOLD, "12.50");
+      // The amount field draws the real Input, which shows its error as text.
+      expect(instancesOf(tree, Text).map((node) => node.props.children)).toContain(
+        CURRENCY_MISMATCH_MESSAGE,
+      );
+      expect(field(tree, "Trip budget (optional)").props.accessibilityHint).toBe(
+        CURRENCY_MISMATCH_MESSAGE,
+      );
+      expect(field(tree, "List name").props.error).toBe("");
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
+  it("names dollars when the item sheet saves a price itself", async () => {
+    const tree = render(
+      <EditItemSheet onClose={jest.fn()} item={{ id: "item_1" as Id<"items">, name: "Olive oil" }} />,
+      US_HOUSEHOLD,
+    );
+    type(tree, "Estimated price (optional)", "2.50");
+    await press(tree, "Save changes");
+    expect(mockUpdateItem).toHaveBeenCalledWith(
+      expect.objectContaining({
+        itemId: "item_1",
+        estimatedPricePence: 250,
+        expectedCurrencyCode: "USD",
+      }),
+    );
+  });
+
+  it("names the currency when a list's trip budget is changed", () => {
+    // No test renders the list screen, so check its one trip budget write.
+    const source = fs.readFileSync(path.join("app", "list", "[id].tsx"), "utf8");
+    const budgetWrites = callArguments(source, "updateList").filter((args) =>
+      args.some((arg) => arg.includes("tripBudgetPence")),
+    );
+    expect(budgetWrites).toHaveLength(1);
+    expect(budgetWrites[0].join(", ")).toContain(
+      "...amountCurrencyField(budgetPence, market.currencyCode)",
+    );
+    expect(source).toContain("currencyRefusalMessage(error)");
   });
 });

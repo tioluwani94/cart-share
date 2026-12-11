@@ -1,5 +1,6 @@
 import { ShoppingListSummary } from "@/components/lists/ShoppingListSummary";
 import { FinishShopSheet } from "@/components/lists/FinishShopSheet";
+import { PriceCurrencyNotice } from "@/components/lists/PriceCurrencyNotice";
 import emptyBasketArtwork from "@/assets/empty-states/empty-basket.png";
 import {
   AddItemInput,
@@ -159,6 +160,7 @@ function ActiveShop({
     completedCount,
     totalItems: totalCount,
     plannedTotalPence,
+    priceNotice,
   } = useShoppingList(list._id, householdId);
   const finishSheetRef = useRef<GlassBottomSheetRef>(null);
   const editSheetRef = useRef<GlassBottomSheetRef>(null);
@@ -419,6 +421,7 @@ function ActiveShop({
             </Text>
           </View>
         )}
+        <PriceCurrencyNotice message={priceNotice} />
       </CollapsingLargeTitleRegion>
 
       {shoppingMode === "online" && (

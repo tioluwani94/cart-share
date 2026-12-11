@@ -10,6 +10,9 @@ import {
   missingMarketFields,
   newHouseholdMarketArgs,
   resolveHouseholdMarket,
+  amountCurrencyField,
+  currencyToSend,
+  currencyTypedIn,
 } from "./markets";
 
 const MARKET_CODES = Object.keys(MARKETS) as MarketCode[];
@@ -387,5 +390,48 @@ describe("missingMarketFields", () => {
         planningTimeZone: "America/Phoenix",
       }),
     ).toEqual(["currencyCode"]);
+  });
+});
+
+describe("the currency sent with an amount", () => {
+  it("sends no currency for pounds, as UK screens and older builds always have", () => {
+    expect(currencyToSend("GBP")).toBeUndefined();
+  });
+
+  it("names every other currency", () => {
+    expect(currencyToSend("USD")).toBe("USD");
+    expect(currencyToSend("EUR")).toBe("EUR");
+    expect(currencyToSend("CAD")).toBe("CAD");
+  });
+
+  it("reads an amount sent without a currency as pounds", () => {
+    expect(currencyTypedIn(undefined)).toBe("GBP");
+    expect(currencyTypedIn("USD")).toBe("USD");
+  });
+
+  it("round-trips every market's currency", () => {
+    for (const code of MARKET_CODES) {
+      const { currencyCode } = MARKETS[code];
+      expect(currencyTypedIn(currencyToSend(currencyCode))).toBe(currencyCode);
+    }
+  });
+});
+
+describe("the currency field sent with an amount", () => {
+  it("names dollars with an amount typed in a U.S. household", () => {
+    expect(amountCurrencyField(1250, "USD")).toEqual({ expectedCurrencyCode: "USD" });
+  });
+
+  it("names the currency with a zero amount too", () => {
+    expect(amountCurrencyField(0, "USD")).toEqual({ expectedCurrencyCode: "USD" });
+  });
+
+  it("adds nothing for pounds, so a UK write is unchanged", () => {
+    expect(amountCurrencyField(1250, "GBP")).toStrictEqual({});
+  });
+
+  it("adds nothing when no amount is sent, or one is cleared", () => {
+    expect(amountCurrencyField(undefined, "USD")).toStrictEqual({});
+    expect(amountCurrencyField(null, "USD")).toStrictEqual({});
   });
 });

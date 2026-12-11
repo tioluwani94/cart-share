@@ -3,11 +3,18 @@ import { useCallback, useMemo } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import { createOfflineId, type OfflineScope } from "./offlineQueue";
+import { amountCurrencyField } from "./markets";
+import {
+  createOfflineId,
+  priceNoticeMatchesItem,
+  type OfflineScope,
+  type PriceCurrencyNotice,
+} from "./offlineQueue";
 import {
   createShopCompletionSnapshot,
   getShopCompletionMode,
 } from "./shoppingList";
+import { useHouseholdMarket } from "./useHouseholdMarket";
 import { useScopedOfflineQueue } from "./useScopedOfflineQueue";
 import { usePendingSyncFeedback } from "./usePendingSyncFeedback";
 import {
@@ -73,12 +80,26 @@ export function useOfflineItems(
   const {
     addToQueue,
     queue,
+    conflicts,
+    dismissConflict,
     isProcessing,
     hasSyncError,
     isOnline,
     processQueue,
   } = useScopedOfflineQueue(scope);
   const showSyncStatus = usePendingSyncFeedback(queue, isOnline);
+  // A price is queued with the currency it was typed in, so replay can't
+  // store it as another currency's money (D6). None means pounds.
+  const { currencyCode } = useHouseholdMarket();
+  const priceNotices = useMemo(
+    () =>
+      conflicts.filter(
+        (conflict): conflict is PriceCurrencyNotice =>
+          conflict.type === "items.price_currency_changed" &&
+          conflict.listId === listId,
+      ),
+    [conflicts, listId],
+  );
 
   const createSession = useMutation(api.sessions.create);
 
@@ -108,6 +129,20 @@ export function useOfflineItems(
       return { listId, itemId };
     },
     [listId],
+  );
+
+  /** Acting on an item answers any notice that its price was left out. */
+  const dismissPriceNotices = useCallback(
+    (itemId: Id<"items">) => {
+      const cachedItem = (
+        getItem<OptimisticItem[]>(getItemsCacheKey(listId)) ?? []
+      ).find((candidate) => candidate._id === itemId);
+      const item = { _id: itemId, clientId: cachedItem?.clientId };
+      priceNotices
+        .filter((notice) => priceNoticeMatchesItem(notice, item))
+        .forEach((notice) => dismissConflict(notice.id));
+    },
+    [dismissConflict, listId, priceNotices],
   );
 
   /**
@@ -159,6 +194,7 @@ export function useOfflineItems(
           clientId,
           name: trimmedName,
           ...options,
+          ...amountCurrencyField(options?.estimatedPricePence, currencyCode),
         },
       });
 
@@ -167,7 +203,7 @@ export function useOfflineItems(
       // Update cache with optimistic item
       updateCachedItems((items) => [...items, optimisticItem]);
     },
-    [listId, addToQueue, updateCachedItems],
+    [listId, addToQueue, currencyCode, updateCachedItems],
   );
 
   /**
@@ -215,13 +251,14 @@ export function useOfflineItems(
         type: "items.remove",
         args: getItemReference(itemId),
       });
+      dismissPriceNotices(itemId);
 
       // Update cache optimistically - remove the item
       updateCachedItems((items) =>
         items.filter((item) => item._id !== itemId),
       );
     },
-    [addToQueue, getItemReference, updateCachedItems],
+    [addToQueue, dismissPriceNotices, getItemReference, updateCachedItems],
   );
 
   /**
@@ -242,8 +279,13 @@ export function useOfflineItems(
       // Save locally before the shared coordinator attempts delivery.
       const mutationId = addToQueue({
         type: "items.update",
-        args: { ...getItemReference(itemId), ...updates },
+        args: {
+          ...getItemReference(itemId),
+          ...updates,
+          ...amountCurrencyField(updates.estimatedPricePence, currencyCode),
+        },
       });
+      dismissPriceNotices(itemId);
 
       // Update cache optimistically
       updateCachedItems((items) =>
@@ -266,7 +308,13 @@ export function useOfflineItems(
         }),
       );
     },
-    [addToQueue, getItemReference, updateCachedItems],
+    [
+      addToQueue,
+      currencyCode,
+      dismissPriceNotices,
+      getItemReference,
+      updateCachedItems,
+    ],
   );
 
   /**
@@ -356,6 +404,8 @@ export function useOfflineItems(
     hasSyncError,
     hasQueuedCompletion,
     retrySync: processQueue,
+    /** This list's items saved without a price typed in another currency. */
+    priceNotices,
 
     // Queue info
     queueLength: queue.length,

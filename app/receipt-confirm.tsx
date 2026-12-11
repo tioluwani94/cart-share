@@ -23,6 +23,7 @@ import {
   minorUnitsToInput,
   parseMoneyInput,
 } from "@/lib/formatters";
+import { currencyRefusalMessage } from "@/lib/currencyRefusal";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import {
   buildReceiptSessionInput,
@@ -275,6 +276,7 @@ export default function ReceiptConfirmScreen() {
           receiptUploadId: receiptForSession,
           paidBy: paymentSource,
           storeName: storeForSession ?? "",
+          currencyCode: market.currencyCode,
         }),
       );
 
@@ -303,7 +305,8 @@ export default function ReceiptConfirmScreen() {
       if (!mounted.current) return;
       console.error("Error creating session:", error);
       setErrorMessage(
-        "We couldn't save this trip. Your shopping list is still available.",
+        currencyRefusalMessage(error) ??
+          "We couldn't save this trip. Your shopping list is still available.",
       );
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setScreenState(fallbackState);

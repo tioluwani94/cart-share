@@ -281,3 +281,38 @@ export function newHouseholdMarketArgs(
     ? { marketCountryCode, planningTimeZone: device.timeZone }
     : { marketCountryCode };
 }
+
+/**
+ * Money writes and queued item prices name the currency the amount was typed
+ * in, so the server can refuse one typed while the screen showed another
+ * currency (D6). Before markets every amount was in pounds, so an amount sent
+ * without a currency means pounds: UK screens send none, exactly as older
+ * builds do, and every other currency is named.
+ */
+const UNNAMED_CURRENCY_CODE: CurrencyCode =
+  MARKETS[DEFAULT_MARKET_CODE].currencyCode;
+
+/** The currency to send with an amount typed while `currencyCode` was shown. */
+export function currencyToSend(
+  currencyCode: CurrencyCode,
+): CurrencyCode | undefined {
+  return currencyCode === UNNAMED_CURRENCY_CODE ? undefined : currencyCode;
+}
+
+/** The currency an amount was typed in, from the currency sent with it. */
+export function currencyTypedIn(sent: string | undefined): string {
+  return sent ?? UNNAMED_CURRENCY_CODE;
+}
+
+/**
+ * The field to spread into a write that may carry an amount: the currency it
+ * was typed in, or nothing when no amount is sent or the currency is pounds.
+ * Clearing an amount needs no currency.
+ */
+export function amountCurrencyField(
+  amount: number | null | undefined,
+  currencyCode: CurrencyCode,
+): { expectedCurrencyCode?: CurrencyCode } {
+  const sent = typeof amount === "number" ? currencyToSend(currencyCode) : undefined;
+  return sent ? { expectedCurrencyCode: sent } : {};
+}
