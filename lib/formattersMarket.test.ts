@@ -9,6 +9,8 @@ import {
   formatTimeZoneName,
   minorUnitsToInput,
   parseMoneyInput,
+  parseQuantityInput,
+  quantityToInput,
   switchMoneyInputDecimalMark,
 } from "./formatters";
 import { MARKETS, type MarketCode } from "./markets";
@@ -113,6 +115,26 @@ describe("amount entry", () => {
       const shown = formatMoneyInput(minorUnitsToInput(123456, options), options);
       expect(parseMoneyInput(shown, options)).toBe(123456);
     }
+  });
+});
+
+describe("quantity entry", () => {
+  it("reads a decimal comma typed on a comma-decimal iPhone", () => {
+    expect(parseQuantityInput("1,5", COMMA)).toBe(1.5);
+    expect(parseQuantityInput(" 2 ", COMMA)).toBe(2);
+    expect(parseQuantityInput("1.5", COMMA)).toBe(1.5);
+    expect(parseQuantityInput("1,5,5", COMMA)).toBeNaN();
+  });
+
+  it("reads quantities on a decimal-point iPhone as before", () => {
+    expect(parseQuantityInput("1.5")).toBe(1.5);
+    expect(parseQuantityInput("1,5")).toBeNaN();
+  });
+
+  it("prefills a quantity with the iPhone's decimal mark", () => {
+    expect(quantityToInput(1.5, COMMA)).toBe("1,5");
+    expect(quantityToInput(2, COMMA)).toBe("2");
+    expect(quantityToInput(1.5)).toBe("1.5");
   });
 });
 

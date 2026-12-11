@@ -170,6 +170,29 @@ export function switchMoneyInputDecimalMark(
   return value.split(to).join("").replace(from, to);
 }
 
+/**
+ * Reads a typed quantity, accepting "1,5" on a comma-decimal iPhone. Like
+ * Number(), it gives NaN for text that isn't a number.
+ */
+export function parseQuantityInput(
+  value: string,
+  options?: MoneyInputOptions,
+): number {
+  const text = value.trim();
+  return Number(
+    inputDecimalSeparator(options) === "," ? text.replace(",", ".") : text,
+  );
+}
+
+/** A saved quantity for editing, e.g. 1.5 → "1,5" on a comma-decimal iPhone. */
+export function quantityToInput(
+  quantity: number,
+  options?: MoneyInputOptions,
+): string {
+  const text = String(quantity);
+  return inputDecimalSeparator(options) === "," ? text.replace(".", ",") : text;
+}
+
 /** @deprecated GB only; use `formatMoney` with the household market. */
 export function formatCurrencyFromPence(pence: number): string {
   return formatMoney(pence, LEGACY_MARKET);
