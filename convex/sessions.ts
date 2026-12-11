@@ -14,7 +14,7 @@ import {
 import { resolveHouseholdMarket } from "../lib/markets";
 import { recordCompletedShop } from "./restocks";
 import type { Doc, Id } from "./_generated/dataModel";
-import type { MutationCtx } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
 
 async function finishList(
@@ -479,19 +479,47 @@ export const getByDateRange = query({
 
 /**
  * The month a query reports on: the one the app sent, or, for builds that
- * send none, the household's current month.
+ * send none, the household's current month by the server's clock.
  */
 function requestedOrCurrentMonth(
   args: { year?: number; month?: number },
   timeZone: string,
-): YearMonth {
+): { month: YearMonth; fromServerClock: boolean } {
   if (args.year === undefined && args.month === undefined) {
-    return getYearMonthInTimeZone(Date.now(), timeZone);
+    return {
+      month: getYearMonthInTimeZone(Date.now(), timeZone),
+      fromServerClock: true,
+    };
   }
   if (args.year === undefined || args.month === undefined) {
     throw new Error("Send the year and month together");
   }
-  return { year: args.year, month: args.month };
+  return { month: { year: args.year, month: args.month }, fromServerClock: false };
+}
+
+/**
+ * The household's trips from `start` until `endExclusive`, by the date index.
+ * For a month from the server's clock, it reads on to the newest trip: Convex
+ * re-runs a query when what it read changes, not when time passes, so a trip
+ * in a new month must still re-run the query and move it on.
+ */
+async function tripsBetween(
+  ctx: QueryCtx,
+  householdId: Id<"households">,
+  start: number,
+  endExclusive: number,
+  readOn: boolean,
+): Promise<Doc<"shoppingSessions">[]> {
+  const trips = await ctx.db
+    .query("shoppingSessions")
+    .withIndex("by_household_and_date", (q) => {
+      const fromStart = q
+        .eq("householdId", householdId)
+        .gte("sessionDate", start);
+      return readOn ? fromStart : fromStart.lt("sessionDate", endExclusive);
+    })
+    .collect();
+  return trips.filter((trip) => trip.sessionDate < endExclusive);
 }
 
 /**
@@ -540,15 +568,13 @@ export const getMonthlyTotal = query({
       planningTimeZone,
     );
 
-    const monthSessions = await ctx.db
-      .query("shoppingSessions")
-      .withIndex("by_household_and_date", (q) =>
-        q
-          .eq("householdId", args.householdId)
-          .gte("sessionDate", start)
-          .lt("sessionDate", endExclusive),
-      )
-      .collect();
+    const monthSessions = await tripsBetween(
+      ctx,
+      args.householdId,
+      start,
+      endExclusive,
+      false,
+    );
 
     const totalPence = monthSessions.reduce(
       (sum, session) => sum + (session.totalAmount ?? 0),
@@ -610,22 +636,23 @@ export const getMonthlySessionCount = query({
 
     const household = await ctx.db.get(args.householdId);
     const { planningTimeZone } = resolveHouseholdMarket(household);
-    const { year, month } = requestedOrCurrentMonth(args, planningTimeZone);
+    const { month: shown, fromServerClock } = requestedOrCurrentMonth(
+      args,
+      planningTimeZone,
+    );
     const { start, endExclusive } = getMonthRangeInTimeZone(
-      year,
-      month,
+      shown.year,
+      shown.month,
       planningTimeZone,
     );
 
-    const monthSessions = await ctx.db
-      .query("shoppingSessions")
-      .withIndex("by_household_and_date", (q) =>
-        q
-          .eq("householdId", args.householdId)
-          .gte("sessionDate", start)
-          .lt("sessionDate", endExclusive),
-      )
-      .collect();
+    const monthSessions = await tripsBetween(
+      ctx,
+      args.householdId,
+      start,
+      endExclusive,
+      fromServerClock,
+    );
 
     return { count: monthSessions.length };
   },
@@ -672,22 +699,20 @@ export const getMonthlySpendingHistory = query({
 
     const household = await ctx.db.get(args.householdId);
     const { locale, planningTimeZone } = resolveHouseholdMarket(household);
-    const months = getRecentMonthsInTimeZone(
-      requestedOrCurrentMonth(args, planningTimeZone),
-      6,
+    const { month: latest, fromServerClock } = requestedOrCurrentMonth(
+      args,
       planningTimeZone,
     );
+    const months = getRecentMonthsInTimeZone(latest, 6, planningTimeZone);
 
     // One read for the six months, then each trip goes in its month.
-    const sessions = await ctx.db
-      .query("shoppingSessions")
-      .withIndex("by_household_and_date", (q) =>
-        q
-          .eq("householdId", args.householdId)
-          .gte("sessionDate", months[0].start)
-          .lt("sessionDate", months[months.length - 1].endExclusive),
-      )
-      .collect();
+    const sessions = await tripsBetween(
+      ctx,
+      args.householdId,
+      months[0].start,
+      months[months.length - 1].endExclusive,
+      fromServerClock,
+    );
 
     const monthlyData = months.map(({ month, year, start, endExclusive }) => {
       const monthSessions = sessions.filter(

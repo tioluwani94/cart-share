@@ -30,7 +30,11 @@ const NEW_YORK = {
 /** A household with one member, its trips as [ISO time, amount in minor units]. */
 function fixture(household: Record<string, unknown>, trips: [string, number][]) {
   const tables: Record<string, any[]> = {
-    users: [{ _id: "u1", clerkId: "c1" }],
+    // u2 has an account but isn't a member of this household.
+    users: [
+      { _id: "u1", clerkId: "c1" },
+      { _id: "u2", clerkId: "c2" },
+    ],
     households: [{ _id: "h1", ...household }],
     householdMembers: [{ _id: "m1", userId: "u1", householdId: "h1" }],
     shoppingSessions: trips.map(([at, totalAmount], index) => ({
@@ -145,13 +149,19 @@ describe("monthly totals in the household's zone", () => {
       },
     ]);
   });
+});
 
-  it("still refuses someone outside the household", async () => {
+describe("who can read a household's months", () => {
+  it.each([
+    ["the monthly total", getMonthlyTotal, { year: 2027, month: 1 }],
+    ["the trip count", getMonthlySessionCount, {}],
+    ["the spending history", getMonthlySpendingHistory, {}],
+  ])("refuses %s to someone outside the household", async (_name, query, args) => {
     const { ctx } = fixture(PHOENIX, []);
-    ctx.auth.getUserIdentity = async () => ({ subject: "stranger" });
-    await expect(
-      handler(getMonthlyTotal)(ctx, { householdId: "h1", year: 2027, month: 1 }),
-    ).rejects.toThrow();
+    ctx.auth.getUserIdentity = async () => ({ subject: "c2" });
+    await expect(handler(query)(ctx, { householdId: "h1", ...args })).rejects.toThrow(
+      "You are not a member of this household",
+    );
   });
 });
 
@@ -239,6 +249,32 @@ describe("the six-month spending history", () => {
     expect(history[5].totalPence).toBe(700);
   });
 
+  it("reads on from the window's start when the month comes from the server's clock", async () => {
+    // Convex re-runs a query when what it read changes, not when time
+    // passes. A trip after the window must still re-run it, so the window
+    // moves on to the new month.
+    jest.spyOn(Date, "now").mockReturnValue(Date.parse("2027-03-01T06:30:00Z"));
+    const { ctx, sessionReads } = fixture(PHOENIX, [
+      ["2027-03-01T06:30:00Z", 700],
+      // 01:00 on 1 March in Phoenix, after the window.
+      ["2027-03-01T08:00:00Z", 900],
+    ]);
+
+    const history = await handler(getMonthlySpendingHistory)(ctx, { householdId: "h1" });
+
+    expect(sessionReads()).toEqual([
+      {
+        table: "shoppingSessions",
+        index: "by_household_and_date",
+        ops: [
+          ["eq", "householdId", "h1"],
+          ["gte", "sessionDate", Date.parse("2026-09-01T07:00:00Z")],
+        ],
+      },
+    ]);
+    expect(history.map((entry: any) => entry.totalPence)).toEqual([0, 0, 0, 0, 0, 700]);
+  });
+
   it("refuses a year sent without a month", async () => {
     const { ctx } = fixture(PHOENIX, []);
     await expect(
@@ -278,5 +314,23 @@ describe("the monthly trip count", () => {
     expect(await handler(getMonthlySessionCount)(ctx, { householdId: "h1" })).toEqual({
       count: 1,
     });
+  });
+
+  it("reads on from the month's start when the month comes from the server's clock", async () => {
+    jest.spyOn(Date, "now").mockReturnValue(Date.parse("2027-03-01T06:45:00Z"));
+    const { ctx, sessionReads } = fixture(PHOENIX, []);
+
+    await handler(getMonthlySessionCount)(ctx, { householdId: "h1" });
+
+    expect(sessionReads()).toEqual([
+      {
+        table: "shoppingSessions",
+        index: "by_household_and_date",
+        ops: [
+          ["eq", "householdId", "h1"],
+          ["gte", "sessionDate", Date.parse("2027-02-01T07:00:00Z")],
+        ],
+      },
+    ]);
   });
 });
