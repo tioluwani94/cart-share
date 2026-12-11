@@ -156,6 +156,20 @@ Also answered on 10 December 2026:
 - **Pantry quantity** (phase 2 review). The Pantry "Usual quantity" field
   also reads the iPhone's decimal mark, so "1,5" is accepted on a
   comma-decimal iPhone. Approved as part of the comma-decimal fix.
+- **UK chart month names** (phase 3 device check, 11 December 2026). On iOS
+  the Spending chart names September "Sep" for a UK household, as its trip
+  dates do, where the server said "Sept". Kept, with no code change.
+- **Receipts** (phase 4, 11 December 2026). Approved:
+  - The U.S. and Canada copy in §5.5. The Plan tab's Next shop card also
+    says "planned before tax" (D8), and a trip card notes "plan before tax"
+    beside its plan comparison.
+  - Countries without receipt reading show "Receipt reading isn't available
+    in your country yet." above the total field.
+  - A U.S. total read from a card line (`check: "careful"`) adds "Read from
+    the card payment. Check it's the full total." GB ignores `check`.
+  - GB and U.S. households have receipts read. Canada, Australia, New
+    Zealand and Ireland get `unsupportedMarket` until their real receipts
+    pass. U.S. households exist only in internal and TestFlight testing.
 
 ## 3. Constraints and approval gates
 
@@ -420,8 +434,9 @@ export function isValidTimeZone(timeZone: string): boolean;
 
 New functions in `lib/formatters.ts`, as built in phase 2. The old GBP
 wrappers stay only for the unedited UK tests, and a test keeps app code off
-them. `formatMonthLabel` came with the Spending tab's months in phase 3; for
-en-GB it gives the labels the server gave before.
+them. `formatMonthLabel` came with the Spending tab's months in phase 3. In
+Jest (Node's ICU) en-GB gives the labels the server gave before, but iOS 26.5
+names September "Sep" where the server said "Sept" (§8.5).
 
 ```ts
 export interface MoneyContext { locale: string; currencyCode: CurrencyCode }
@@ -1049,6 +1064,9 @@ physical iPhone.
   as trip dates already were, rather than taking the server's label. With
   September in view on a UK household, record whether iOS shows "Sept", as
   the server did, or "Sep".
+  - **Result, 11 December 2026:** iOS 26.5 shows "Sep" for en-GB, matching
+    its trip dates ("15 Sep 2026"); the server and Jest say "Sept". The owner
+    chose to keep "Sep", so there is no code change (§2).
 
 ### 8.6 Two-device sync (manual; two iPhones, or an iPhone and a simulator)
 
