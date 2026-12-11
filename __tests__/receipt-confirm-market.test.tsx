@@ -135,15 +135,21 @@ jest.mock("@/components/receipt-confirm/ScanSuccess", () => {
       check,
       extractedTotal,
       handleConfirm,
+      handleNotQuite,
+      totalSource,
     }: {
       check?: string;
       extractedTotal: number | null;
       handleConfirm: () => void | Promise<void>;
+      handleNotQuite: () => void;
+      totalSource?: string;
     }) => (
       <View testID="scan-success">
         <Text testID="scan-total">{String(extractedTotal)}</Text>
         <Text testID="scan-check">{check ?? "none"}</Text>
+        <Text testID="scan-source">{totalSource ?? "none"}</Text>
         <Pressable accessibilityLabel="Save trip" onPress={handleConfirm} />
+        <Pressable accessibilityLabel="Edit total" onPress={handleNotQuite} />
       </View>
     ),
   };
@@ -318,6 +324,41 @@ describe("a read receipt total", () => {
     const tree = await scanReceipt();
 
     expect(textOf(tree, "scan-check")).toBe("normal");
+  });
+});
+
+describe("where the confirmed total came from", () => {
+  const readTotal = {
+    success: true,
+    extractedTotal: 4567,
+    currencyCode: "GBP",
+    check: "normal",
+  };
+
+  it("says a total read from the receipt was read", async () => {
+    mockProcessReceipt.mockResolvedValue(readTotal);
+
+    const tree = await scanReceipt();
+
+    expect(textOf(tree, "scan-source")).toBe("receipt");
+  });
+
+  it("says a total typed over the read one was typed", async () => {
+    mockProcessReceipt.mockResolvedValue(readTotal);
+    const tree = await scanReceipt();
+
+    act(() => {
+      handlerOf(tree, "Edit total", "onPress")();
+    });
+    act(() => {
+      handlerOf(tree, "Manual amount", "onChangeText")("45.60");
+    });
+    act(() => {
+      handlerOf(tree, "Continue", "onPress")();
+    });
+
+    expect(textOf(tree, "scan-total")).toBe("4560");
+    expect(textOf(tree, "scan-source")).toBe("manual");
   });
 });
 

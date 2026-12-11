@@ -15,7 +15,7 @@ jest.mock("@/components/ui", () => {
 });
 jest.mock("lucide-react-native", () => {
   const { View } = jest.requireActual("react-native");
-  return { Camera: View, Check: View, PoundSterling: View, Receipt: View };
+  return { Camera: View, Check: View, PoundSterling: View, ReceiptText: View };
 });
 
 describe("FinishShopSheet", () => {
@@ -88,6 +88,19 @@ describe("FinishShopSheet", () => {
     await act(async () => (skip.props.onPress as () => void)());
     expect(defaults.onFinishWithoutReceipt).toHaveBeenCalledTimes(1);
     expect(mockPush).not.toHaveBeenCalled();
+    act(() => renderer.unmount());
+  });
+  it("shows a shop that couldn't be saved in alert red that's legible on the sheet", () => {
+    const message = "We couldn't save this shop. Your list is still available.";
+    let renderer!: ReactTestRenderer;
+    act(() => {
+      renderer = TestRenderer.create(
+        <FinishShopSheet {...defaults} finishError={message} />,
+      );
+    });
+    const notice = renderer.root.findByProps({ children: message });
+    expect(notice.props.className).toContain("text-red-700");
+    expect(notice.props.className).not.toContain("text-red-600");
     act(() => renderer.unmount());
   });
 });

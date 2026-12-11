@@ -161,4 +161,31 @@ describe("ScanSuccess", () => {
       }),
     ).toBeDefined();
   });
+
+  it("doesn't say a typed total was found on the receipt", () => {
+    let renderer!: ReactTestRenderer;
+
+    act(() => {
+      renderer = TestRenderer.create(
+        <ScanSuccess
+          extractedTotal={4560}
+          totalSource="manual"
+          handleConfirm={jest.fn()}
+          handleNotQuite={jest.fn()}
+          paidBy="joint"
+          onPaidByChange={jest.fn()}
+          paymentOptions={[{ value: "joint", label: "Joint account" }]}
+          storeName=""
+          onStoreNameChange={jest.fn()}
+        />,
+      );
+    });
+
+    expect(
+      renderer.root.findAllByProps({ children: "Receipt total found" }),
+    ).toHaveLength(0);
+    expect(
+      renderer.root.findByProps({ children: "Your shop total" }),
+    ).toBeDefined();
+  });
 });
