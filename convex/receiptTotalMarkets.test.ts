@@ -180,10 +180,81 @@ describe("U.S. receipts", () => {
 
   it("never takes a total that comes before the tax", () => {
     expect(read("SUBTOTAL 45.32\nTOTAL 45.32\nTAX 3.17")).toBeNull();
+    expect(read("TOTAL 45.32\nTAX 3.17")).toBeNull();
+    expect(read("SUBTOTAL 45.32\nTOTAL 45.32\nTAX")).toBeNull();
+  });
+
+  it("reads the total when a tax summary is printed after the payment", () => {
+    const receipt = `
+      SUBTOTAL          40.00
+      TAX                3.80
+      ****  TOTAL       43.80
+      AMOUNT: $43.80
+      VISA              43.80
+      CHANGE             0.00
+      A 9.5% TAX         3.80
+      TOTAL TAX          3.80
+      TOTAL NUMBER OF ITEMS SOLD = 7
+    `;
+
+    expect(read(receipt)).toEqual({ totalMinorUnits: 4380, check: "normal" });
+    expect(
+      read("SUBTOTAL 45.32\nTAX 3.17\nTOTAL 48.49\nTAX SUMMARY\nSTATE TAX 2.50\nCOUNTY TAX 0.67"),
+    ).toEqual({ totalMinorUnits: 4849, check: "normal" });
+  });
+
+  it("keeps the first total after the tax when a summary repeats tax and total", () => {
+    expect(
+      read("SUBTOTAL 45.32\nTAX 3.17\nTOTAL 48.49\nVISA 48.49\nTAX 3.17\nTOTAL 48.49"),
+    ).toEqual({ totalMinorUnits: 4849, check: "normal" });
+  });
+
+  it("takes the total after the tax, not a pre-tax total after an earlier bag tax", () => {
+    expect(
+      read("CHECKOUT BAG TAX 0.10\nTOTAL 45.42\nSALES TAX 3.17\nBALANCE DUE 48.59\nVISA 48.59\nA 7.25% TAX 3.17"),
+    ).toEqual({ totalMinorUnits: 4859, check: "normal" });
+  });
+
+  it("returns nothing when the only tax is printed after every total", () => {
+    expect(read("SUBTOTAL 45.32\nTOTAL 48.49\nVISA 48.49\nA 7.25% TAX 3.17")).toBeNull();
   });
 
   it("returns nothing when the total equals the subtotal while tax is charged", () => {
     expect(read("SUBTOTAL 45.32\nTAX 3.17\nTOTAL 45.32")).toBeNull();
+  });
+
+  it("returns nothing when the total equals the subtotal and the tax amount can't be read", () => {
+    expect(read("SUBTOTAL 45.32\nTAX\nTOTAL 45.32")).toBeNull();
+    expect(read("SUBTOTAL 45.32\nSALES TAX\nTOTAL 45.32")).toBeNull();
+    expect(read("SUBTOTAL 45.32\nTAX 1 7.250 %\nTOTAL 45.32\nVISA TEND 45.32")).toBeNull();
+    expect(read("SUBTOTAL 45.32\nT = ID TAX 6.00000\nTOTAL 45.32")).toBeNull();
+  });
+
+  it("still reads a total above the subtotal when the tax amount can't be read", () => {
+    expect(read("SUBTOTAL 45.32\nTAX\nTOTAL 48.49")).toEqual({
+      totalMinorUnits: 4849,
+      check: "normal",
+    });
+  });
+
+  it("does not treat tax IDs, exemptions, inclusions or headings as a charged tax", () => {
+    for (const line of [
+      "SALES TAX ID 12-3456789",
+      "TAX PERMIT 1234567",
+      "TAX EXEMPT",
+      "SNAP ITEMS TAX FREE",
+      "PRICES INCLUDE TAX",
+      "TAX NO. 123456789",
+    ]) {
+      expect(read(`SUBTOTAL 23.10\n${line}\nTOTAL 23.10`)).toEqual({
+        totalMinorUnits: 2310,
+        check: "normal",
+      });
+    }
+    expect(read("SUBTOTAL 23.10\nTAX 0.00\nTOTAL 23.10\nTAX SUMMARY\nSALES TAX")).toEqual({
+      totalMinorUnits: 2310,
+      check: "normal",
+    });
   });
 
   it("accepts a total equal to the subtotal when the tax is zero", () => {
@@ -284,6 +355,18 @@ describe("Canadian receipts", () => {
     expect(
       parseReceiptTotal("SUBTOTAL $45.32\nHST 13% $5.89\nTOTAL $51.21", "CA"),
     ).toEqual({ totalMinorUnits: 5121, check: "normal" });
+  });
+
+  it("reads a zero-rated grocery total under a GST/HST registration line", () => {
+    for (const line of [
+      "GST/HST REG # 123456789 RT0001",
+      "GST/HST REGISTRATION NUMBER: 123456789RT0001",
+      "HST# 123456789RT0001",
+    ]) {
+      expect(
+        parseReceiptTotal(`${line}\nSUBTOTAL $23.10\nTOTAL $23.10\nDEBIT $23.10`, "CA"),
+      ).toEqual({ totalMinorUnits: 2310, check: "normal" });
+    }
   });
 
   it("ignores a GST registration number printed after the total", () => {

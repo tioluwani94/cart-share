@@ -584,13 +584,21 @@ tender labels and `taxAddedAtRegister`.
 
 **U.S. and Canada rule:**
 
-- Find the last tax line: TAX, SALES TAX, GST, HST, PST or QST.
+- Find the last tax line above the last total: TAX, SALES TAX, GST, HST, PST
+  or QST. Tax printed below every total, such as a per-rate summary after the
+  payment, repeats tax already charged, so it doesn't move this line.
+- A tax line counts even when its amount can't be read. A line that names a
+  tax only for a registration number, a tax ID, an exemption, an inclusion or
+  a heading, with no amount, doesn't count, though it still rules out the
+  card-line fallback below.
 - Take the first total line after it: TOTAL, TOTAL DUE, BALANCE, BALANCE DUE,
   AMOUNT DUE or GRAND TOTAL. Allow decoration such as leading asterisks and an
   optional `$`.
-- If a subtotal and a tax line exist but no total follows, return `null` and
-  send the user to manual entry. **Never return the subtotal.**
-- If a candidate equals the subtotal while tax is non-zero, return `null`.
+- If a subtotal and a tax line exist but no total follows, or every total comes
+  before the tax, return `null` and send the user to manual entry. **Never
+  return the subtotal.**
+- If a candidate equals the subtotal while tax is non-zero, or while a tax
+  amount above it can't be read, return `null`.
 - Ignore CHANGE, CASH TEND, savings lines, TOTAL TAX and TOTAL SAVINGS.
 - Use card and tender lines only when the receipt has no tax line and no total
   line, because tenders can be partial payments.
@@ -603,7 +611,10 @@ tender labels and `taxAddedAtRegister`.
 - It reads the household's market through the existing authorised internal
   query (`internal.storage.getAuthorizedUploadForProcessing`, extended to return
   it) and picks the adapter.
-- It adds `currencyCode` and `check` to its result.
+- It adds `currencyCode` and `check` to its result. The app shows a read
+  total only when that currency is the household's own; otherwise it opens
+  the "We couldn't read the total" screen, so a total never shows another
+  currency's sign.
 - For a market without a tested adapter it returns `unsupportedMarket: true`
   instead of applying UK rules. The app then says receipt reading isn't
   available in that country yet and opens manual entry. This is what Next Shop
@@ -924,7 +935,10 @@ Keep every UK assertion and add market cases alongside:
   - a tax-free receipt gives the TOTAL line;
   - with split payment, the TOTAL wins over the card line;
   - `CHANGE DUE 0.00` is ignored;
-  - a total equal to the subtotal while tax is non-zero gives `null`.
+  - a total equal to the subtotal while tax is non-zero gives `null`;
+  - a tax summary printed after the payment doesn't hide the total;
+  - a total before the tax, or equal to the subtotal under an unreadable tax
+    amount, gives `null`; registration and tax-ID lines don't count as tax.
 - Canada: GST plus PST, and HST.
 - Ireland: `€`.
 - Australia and New Zealand: "GST INCLUDED" lines are ignored.
@@ -1115,7 +1129,7 @@ a test above.
 | R1 | A non-UK household is stored or shown as GB: `create` writes nothing and `completeSetup` overwrites | High: wrong currency and months | Do phase 1 first; the resolver flags legacy defaults; tests in §8.2 |
 | R2 | Build 15 and earlier always format GBP | High for a U.S. household's partner | Additive API; join gate; enable markets only in builds that support them |
 | R3 | A currency change mixes amounts | Medium | Lock currency once money is recorded (D3); queue stamping (phase 5) |
-| R4 | A U.S. or Canadian receipt yields the subtotal or a partial payment | High: damages trust | The after-the-last-tax rule; `null` when unsure; "including tax" confirmation; real fixtures before launch |
+| R4 | A U.S. or Canadian receipt yields the subtotal or a partial payment | High: damages trust | The after-the-tax rule; `null` when unsure, including an unreadable tax amount; "including tax" confirmation; real fixtures before launch |
 | R5 | Planned totals exclude sales tax, so trips look over plan | Medium | "Before tax" labels (D8) |
 | R6 | iOS formatting differs from Node ICU in Jest ("Sep"/"Sept", "p.m.") | Low to medium | Device matrix (§8.5); tests avoid fragile strings |
 | R7 | Time-zone rules change, and server, iPhone and Node data differ | Low | Month maths on the server only; all-zone property tests; keep Expo and iOS current |

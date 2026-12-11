@@ -117,7 +117,16 @@ export default function ReceiptConfirmScreen() {
           setScreenState("manual_entry");
           return;
         }
-        if (result.success && result.extractedTotal !== null) {
+        // A total read for another household currency would show the wrong
+        // sign, so ask for it instead. Older servers don't say.
+        const inHouseholdCurrency =
+          result.currencyCode === undefined ||
+          result.currencyCode === market.currencyCode;
+        if (
+          result.success &&
+          result.extractedTotal !== null &&
+          inHouseholdCurrency
+        ) {
           // Success! Found the total
           setExtractedTotal(result.extractedTotal);
           setTotalCheck(result.check ?? "normal");
@@ -140,7 +149,7 @@ export default function ReceiptConfirmScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       }
     },
-    [processReceipt],
+    [market.currencyCode, processReceipt],
   );
 
   // Upload the receipt image
