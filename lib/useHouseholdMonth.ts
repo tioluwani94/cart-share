@@ -8,6 +8,7 @@ import {
 import { useHouseholdMarket } from "./useHouseholdMarket";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const RETRY_MS = 60 * 1000;
 
 interface ZoneMonth {
   timeZone: string;
@@ -39,16 +40,15 @@ export function useHouseholdMonth(): YearMonth {
           : { timeZone: planningTimeZone, month },
       );
       // Just after the next month starts; at most a day, so a long month
-      // never overflows a timer.
-      const { endExclusive } = getMonthRangeInTimeZone(
-        month.year,
-        month.month,
-        planningTimeZone,
-      );
+      // never overflows a timer. An end that is unknown or already past
+      // can't be right, so check again in a minute rather than at once.
+      const wait =
+        getMonthRangeInTimeZone(month.year, month.month, planningTimeZone)
+          .endExclusive - now;
       clearTimeout(timer);
       timer = setTimeout(
         refresh,
-        Math.min(Math.max(endExclusive - now, 0) + 1000, DAY_MS),
+        wait > 0 ? Math.min(wait + 1000, DAY_MS) : RETRY_MS,
       );
     };
 

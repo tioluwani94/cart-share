@@ -1,6 +1,7 @@
 import React from "react";
 import { AppState, type AppStateStatus } from "react-native";
 import TestRenderer, { act, type ReactTestRenderer } from "react-test-renderer";
+import * as calendar from "./householdCalendar";
 import type { YearMonth } from "./householdCalendar";
 import {
   buildHouseholdMarketValue,
@@ -96,6 +97,22 @@ describe("the household's current month", () => {
     act(() => jest.advanceTimersByTime(2 * 60_000));
     expect(latest()).toEqual({ year: 2027, month: 3 });
     expect(jest.getTimerCount()).toBe(1);
+  });
+
+  it("waits a minute, not a moment, if the month's end can't be worked out", () => {
+    jest.useFakeTimers({ now: Date.parse("2027-03-10T12:00:00Z") });
+    const monthRange = jest
+      .spyOn(calendar, "getMonthRangeInTimeZone")
+      .mockReturnValue({ start: Number.NaN, endExclusive: Number.NaN });
+    render();
+    const checks = monthRange.mock.calls.length;
+
+    act(() => jest.advanceTimersByTime(59_000));
+    expect(monthRange.mock.calls.length).toBe(checks);
+
+    act(() => jest.advanceTimersByTime(2_000));
+    expect(monthRange.mock.calls.length).toBe(checks + 1);
+    expect(latest()).toEqual({ year: 2027, month: 2 });
   });
 
   it("checks again when the app comes back to the foreground", () => {
