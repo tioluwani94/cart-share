@@ -92,7 +92,8 @@ function taxIncludedAdapter(marker: string): ReceiptAdapter {
   };
 }
 
-type LineKind = "subtotal" | "tax" | "total" | "tender";
+/** "taxNote" names a tax without charging one, such as a registration number. */
+type LineKind = "subtotal" | "tax" | "taxNote" | "total" | "tender";
 
 interface ReceiptLine {
   kind: LineKind;
@@ -111,11 +112,19 @@ const IGNORED_LINE =
   /^[\s*]*(?:CHANGE\b|CASH\s+TEND|TOTAL\s+(?:TAX(?:ES)?|SAVINGS?)\b)|\bSAV(?:INGS?|ED)\b/i;
 const SUBTOTAL_LINE = /^[\s*]*SUB[\s-]*TOTAL\b/i;
 const TAX_LINE = /\b(?:TAX(?:ES)?|GST|HST|PST|QST)\b/i;
+/**
+ * IDs, exemptions, inclusions and headings: notes when no amount is printed.
+ * "ID TAX" is Idaho's tax, so an ID followed by TAX is not a tax ID.
+ */
+const TAX_NOTE =
+  /\b(?:REG(?:ISTRATION|ISTERED)?|NO|NUMBER|ID(?!\s*TAX)|PERMIT|EXEMPT(?:ION)?|FREE|INCL(?:UDE[SD]?|USIVE)?|SUMMARY)\b|(?:^|[^\d.])\d{7}/i;
 
 /**
  * Where sales tax is added at the register (U.S., Canada): the first total
- * after the last tax line, never the subtotal. Card lines are used only when
- * the receipt printed no tax and no total, because tenders can be partial.
+ * after the tax lines above the last total, never the subtotal. Tax printed
+ * below every total only summarises it, and a tax whose amount can't be read
+ * may still have been charged. Card lines are used only when the receipt
+ * printed no tax and no total, because tenders can be partial.
  */
 function taxAddedAdapter(marker: string): ReceiptAdapter {
   const currency = `(?:${escapeForRegExp(marker)}\\s*)?`;
@@ -150,7 +159,13 @@ function taxAddedAdapter(marker: string): ReceiptAdapter {
     }
     const total = totalLine.exec(line);
     if (total) return { kind: "total", amount: labelledAmount(total) };
-    if (TAX_LINE.test(line)) return { kind: "tax", amount: lastAmountIn(line) };
+    if (TAX_LINE.test(line)) {
+      const amount = lastAmountIn(line);
+      return {
+        kind: amount === null && TAX_NOTE.test(line) ? "taxNote" : "tax",
+        amount,
+      };
+    }
     const tender = tenderLine.exec(line);
     if (tender) return { kind: "tender", amount: labelledAmount(tender) };
     return null;
@@ -178,18 +193,28 @@ function taxAddedAdapter(marker: string): ReceiptAdapter {
       return [{ ...read, index, amount: read.amount ?? borrowed }];
     });
 
-    const taxLines = receipt
-      .filter((line) => line.kind === "tax")
-      .filter(hasAmount);
-    const lastTaxIndex = taxLines[taxLines.length - 1]?.index ?? -1;
-    const total = receipt
-      .filter((line) => line.kind === "total" && line.index > lastTaxIndex)
+    // A tax line's amount may be unreadable (null): it still counts.
+    const taxLines = receipt.filter((line) => line.kind === "tax");
+    const totals = receipt
+      .filter((line) => line.kind === "total")
       .filter(hasAmount)
-      .find((line) => line.amount > 0);
+      .filter((line) => line.amount > 0);
+    const lastTotalIndex = totals[totals.length - 1]?.index ?? -1;
+    // Tax printed below every total, such as a summary, repeats tax above it.
+    const taxAboveTotal = taxLines.filter(
+      (line) => line.index < lastTotalIndex,
+    );
+    const anchor = taxAboveTotal[taxAboveTotal.length - 1]?.index ?? -1;
+    const total =
+      taxLines.length > 0 && taxAboveTotal.length === 0
+        ? undefined // Every total was printed before the tax.
+        : totals.find((line) => line.index > anchor);
 
     if (total) {
       if (total.amount > MAX_PLAUSIBLE_GROCERY_TOTAL_MINOR_UNITS) return null;
-      const taxCharged = taxLines.some((line) => line.amount > 0);
+      const taxCharged =
+        taxLines.some((line) => line.amount !== null && line.amount > 0) ||
+        taxAboveTotal.some((line) => line.amount === null);
       const equalsSubtotal = receipt.some(
         (line) => line.kind === "subtotal" && line.amount === total.amount,
       );
@@ -198,7 +223,9 @@ function taxAddedAdapter(marker: string): ReceiptAdapter {
         : { totalMinorUnits: total.amount, check: "normal" };
     }
 
-    if (receipt.some((line) => line.kind === "tax" || line.kind === "total")) {
+    if (
+      receipt.some((line) => ["tax", "taxNote", "total"].includes(line.kind))
+    ) {
       return null;
     }
     const tender = receipt
