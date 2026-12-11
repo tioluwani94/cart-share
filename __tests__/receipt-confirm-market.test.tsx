@@ -2,6 +2,18 @@ import React from "react";
 import TestRenderer, { act, type ReactTestRenderer } from "react-test-renderer";
 
 import ReceiptConfirmScreen from "@/app/receipt-confirm";
+import {
+  buildHouseholdMarketValue,
+  HouseholdMarketContext,
+  type HouseholdMarketValue,
+} from "@/lib/useHouseholdMarket";
+
+const UNITED_STATES = buildHouseholdMarketValue({
+  marketCountryCode: "US",
+  currencyCode: "USD",
+  locale: "en-US",
+  planningTimeZone: "America/New_York",
+});
 
 const mockProcessReceipt = jest.fn();
 const mockCreateSession = jest.fn();
@@ -194,9 +206,18 @@ async function settle() {
   });
 }
 
-async function scanReceipt() {
+/** Without a market the screen keeps the legacy GB household's. */
+async function scanReceipt(market?: HouseholdMarketValue) {
   act(() => {
-    renderer = TestRenderer.create(<ReceiptConfirmScreen />);
+    renderer = TestRenderer.create(
+      market ? (
+        <HouseholdMarketContext.Provider value={market}>
+          <ReceiptConfirmScreen />
+        </HouseholdMarketContext.Provider>
+      ) : (
+        <ReceiptConfirmScreen />
+      ),
+    );
   });
   await settle();
   return renderer!;
@@ -256,10 +277,37 @@ describe("a read receipt total", () => {
       check: "careful",
     });
 
-    const tree = await scanReceipt();
+    const tree = await scanReceipt(UNITED_STATES);
 
     expect(textOf(tree, "scan-total")).toBe("4849");
     expect(textOf(tree, "scan-check")).toBe("careful");
+  });
+
+  it("shows a total read in the household's currency", async () => {
+    mockProcessReceipt.mockResolvedValue({
+      success: true,
+      extractedTotal: 4567,
+      currencyCode: "GBP",
+      check: "normal",
+    });
+
+    const tree = await scanReceipt();
+
+    expect(textOf(tree, "scan-total")).toBe("4567");
+  });
+
+  it("asks for the total instead of showing one read in another currency", async () => {
+    mockProcessReceipt.mockResolvedValue({
+      success: true,
+      extractedTotal: 4849,
+      currencyCode: "GBP",
+      check: "normal",
+    });
+
+    const tree = await scanReceipt(UNITED_STATES);
+
+    expect(shown(tree, "scan-success")).toBe(false);
+    expect(shown(tree, "ocr-error")).toBe(true);
   });
 
   it("treats a total from an older server as normal", async () => {
