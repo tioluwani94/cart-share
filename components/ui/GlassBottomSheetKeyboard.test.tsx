@@ -3,7 +3,14 @@ import TestRenderer, {
   act,
   type ReactTestRenderer,
 } from "react-test-renderer";
-import { Keyboard } from "react-native";
+import {
+  DeviceEventEmitter,
+  Dimensions,
+  Keyboard,
+  TextInput,
+  type KeyboardEvent,
+} from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { AmountInput } from "./AmountInput";
 import {
@@ -13,7 +20,22 @@ import {
 } from "./GlassBottomSheet";
 import { Input } from "./Input";
 
-const mockScrollFocusedInput = jest.fn();
+const mockBottomSheetModalProps = jest.fn();
+const mockScrollTo = jest.fn();
+// The sheet's scroll view while the keyboard is open: a 432 pt viewport over
+// 610 pt of content, as on a 6.3-inch iPhone.
+const mockContentView = {
+  measure: (
+    callback: (
+      x: number,
+      y: number,
+      width: number,
+      height: number,
+      pageX: number,
+      pageY: number,
+    ) => void,
+  ) => callback(0, 0, 354, 610, 24, 110),
+};
 
 jest.mock("@gorhom/bottom-sheet", () => {
   const mockReact = jest.requireActual<typeof import("react")>("react");
@@ -25,11 +47,12 @@ jest.mock("@gorhom/bottom-sheet", () => {
     BottomSheetBackdrop: MockView,
     BottomSheetModal: mockReact.forwardRef(
       (
-        { children }: { children?: React.ReactNode },
+        props: { children?: React.ReactNode },
         _ref: React.ForwardedRef<unknown>,
-      ) => (
-        <MockView>{children}</MockView>
-      ),
+      ) => {
+        mockBottomSheetModalProps(props);
+        return <MockView>{props.children}</MockView>;
+      },
     ),
     BottomSheetScrollView: mockReact.forwardRef(
       (
@@ -37,10 +60,18 @@ jest.mock("@gorhom/bottom-sheet", () => {
         ref: React.ForwardedRef<unknown>,
       ) => {
         mockReact.useImperativeHandle(ref, () => ({
-          getScrollResponder: () => ({
-            scrollResponderScrollNativeHandleToKeyboard:
-              mockScrollFocusedInput,
-          }),
+          getInnerViewRef: () => mockContentView,
+          measure: (
+            callback: (
+              x: number,
+              y: number,
+              width: number,
+              height: number,
+              pageX: number,
+              pageY: number,
+            ) => void,
+          ) => callback(0, 0, 402, 432, 0, 86),
+          scrollTo: mockScrollTo,
         }));
 
         return (
@@ -108,8 +139,11 @@ jest.mock("./useReduceTransparency", () => ({
 
 describe("GlassBottomSheet keyboard handling", () => {
   beforeEach(() => {
-    mockScrollFocusedInput.mockClear();
+    mockBottomSheetModalProps.mockClear();
+    mockScrollTo.mockClear();
   });
+
+  afterEach(() => jest.restoreAllMocks());
 
   it("automatically registers shared inputs with Gorhom keyboard handling", () => {
     let renderer: ReactTestRenderer;
@@ -195,32 +229,119 @@ describe("GlassBottomSheet keyboard handling", () => {
     dismissSpy.mockRestore();
   });
 
-  it("reveals a focused field inside the keyboard-sized sheet viewport", () => {
-    let renderer: ReactTestRenderer;
+  it("keeps a raised sheet below the status bar without changing its resting height", () => {
+    const windowHeight = Dimensions.get("window").height;
 
     act(() => {
-      renderer = TestRenderer.create(
-        <GlassBottomSheet>
-          <GlassBottomSheetScrollView>
-            <Input label="Notes" multiline numberOfLines={3} />
-          </GlassBottomSheetScrollView>
-        </GlassBottomSheet>,
+      TestRenderer.create(
+        <SafeAreaInsetsContext.Provider
+          value={{ top: 62, right: 0, bottom: 34, left: 0 }}
+        >
+          <GlassBottomSheet snapPoints={["72%"]}>
+            <GlassBottomSheetView>
+              <Input label="Name" />
+            </GlassBottomSheetView>
+          </GlassBottomSheet>
+        </SafeAreaInsetsContext.Provider>,
       );
     });
 
-    const input = renderer!.root.findByProps({
-      testID: "gorhom-bottom-sheet-text-input",
-    });
-    const inputProps = input.props as {
-      onFocus: (event: { nativeEvent: { target: number } }) => void;
-    };
-
-    act(() =>
-      inputProps.onFocus({
-        nativeEvent: { target: 42 },
+    expect(mockBottomSheetModalProps).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        topInset: 62,
+        snapPoints: [(72 * windowHeight) / 100],
       }),
     );
+  });
 
-    expect(mockScrollFocusedInput).toHaveBeenCalledWith(42, 24, true);
+  describe("with a field focused", () => {
+    const keyboardShown: KeyboardEvent = {
+      duration: 250,
+      easing: "keyboard",
+      endCoordinates: { screenX: 0, screenY: 518, width: 402, height: 356 },
+      startCoordinates: { screenX: 0, screenY: 874, width: 402, height: 0 },
+      isEventFromThisApp: true,
+    };
+
+    const renderers: ReactTestRenderer[] = [];
+
+    afterEach(() => {
+      act(() => renderers.splice(0).forEach((item) => item.unmount()));
+    });
+
+    function renderSheetWithFocusedField() {
+      let renderer: ReactTestRenderer;
+      // The focused field sits 236 pt down the sheet's content.
+      jest.spyOn(TextInput.State, "currentlyFocusedInput").mockReturnValue({
+        measureLayout: (
+          _relativeTo: unknown,
+          onSuccess: (
+            left: number,
+            top: number,
+            width: number,
+            height: number,
+          ) => void,
+        ) => onSuccess(0, 236, 354, 52),
+      } as unknown as ReturnType<typeof TextInput.State.currentlyFocusedInput>);
+
+      act(() => {
+        renderer = TestRenderer.create(
+          <GlassBottomSheet>
+            <GlassBottomSheetScrollView>
+              <Input label="Trip budget" />
+            </GlassBottomSheetScrollView>
+          </GlassBottomSheet>,
+        );
+      });
+
+      renderers.push(renderer!);
+      const input = renderer!.root.findByProps({
+        testID: "gorhom-bottom-sheet-text-input",
+      });
+      return input.props as {
+        onFocus: (event: { nativeEvent: { target: number } }) => void;
+      };
+    }
+
+    it("brings the field and the sheet's actions above the keyboard once it opens", async () => {
+      jest.spyOn(Keyboard, "isVisible").mockReturnValue(false);
+      const input = renderSheetWithFocusedField();
+
+      act(() => input.onFocus({ nativeEvent: { target: 42 } }));
+      expect(mockScrollTo).not.toHaveBeenCalled();
+
+      await act(async () => {
+        DeviceEventEmitter.emit("keyboardDidShow", keyboardShown);
+      });
+
+      expect(mockScrollTo).toHaveBeenCalledWith({
+        x: 0,
+        y: 178,
+        animated: true,
+      });
+    });
+
+    it("reveals a field focused while the keyboard is already open", async () => {
+      jest.spyOn(Keyboard, "isVisible").mockReturnValue(true);
+      const input = renderSheetWithFocusedField();
+
+      await act(async () => input.onFocus({ nativeEvent: { target: 42 } }));
+
+      expect(mockScrollTo).toHaveBeenCalledWith({
+        x: 0,
+        y: 178,
+        animated: true,
+      });
+    });
+
+    it("stays put when the keyboard belongs to a field outside the sheet", async () => {
+      renderSheetWithFocusedField();
+
+      await act(async () => {
+        DeviceEventEmitter.emit("keyboardDidShow", keyboardShown);
+      });
+
+      expect(mockScrollTo).not.toHaveBeenCalled();
+    });
   });
 });

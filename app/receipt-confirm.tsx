@@ -21,6 +21,7 @@ import type { ReceiptTotalCheck } from "@/convex/receiptTotal";
 import { useAnalytics } from "@/lib/AnalyticsContext";
 import { getItemCountBucket } from "@/lib/analytics";
 import { keyboardDismissScrollProps } from "@/lib/keyboard";
+import { useKeyboardReveal } from "@/lib/keyboardReveal";
 import {
   formatMoneyInput,
   minorUnitsToInput,
@@ -103,6 +104,10 @@ export default function ReceiptConfirmScreen() {
   );
 
   const inputRef = useRef<TextInput>(null);
+  const scrollViewRef = useRef<ScrollView>(null);
+  // Keep the total and its Continue and Skip buttons clear of the keyboard
+  // and its Done bar, below the floating header.
+  useKeyboardReveal(scrollViewRef, { topInset: pageHeaderHeight });
   const market = useHouseholdMarket();
 
   // Process OCR
@@ -564,6 +569,7 @@ export default function ReceiptConfirmScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
+          ref={scrollViewRef}
           {...keyboardDismissScrollProps}
           className="flex-1"
           contentContainerClassName="flex-grow justify-center px-6 pb-10"

@@ -27,3 +27,22 @@ export function getGlassSheetMaterial({
     backdropOpacity: 0.34,
   };
 }
+
+/**
+ * Gives percentage snap points ("72%") a fixed height measured against the
+ * whole window, the way the sheet sizes them when it can use the full
+ * screen. A sheet with a top inset then keeps the same resting height.
+ * Fixed heights pass through; animated or missing snap points are left to
+ * the sheet.
+ */
+export function resolvePercentSnapPoints<SnapPoints>(
+  snapPoints: SnapPoints,
+  windowHeight: number,
+): SnapPoints {
+  if (!Array.isArray(snapPoints)) return snapPoints;
+  return snapPoints.map((snapPoint: unknown) =>
+    typeof snapPoint === "string"
+      ? (Number(snapPoint.split("%")[0]) * windowHeight) / 100
+      : snapPoint,
+  ) as SnapPoints;
+}
