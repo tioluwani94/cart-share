@@ -16,9 +16,9 @@
  * synchronous, so Jest can't cut the hook short however long it takes.
  */
 
-// What the app imports from react-native. A missing name only means that
-// module loads during the first test again.
-const APP_REACT_NATIVE_EXPORTS = [
+// What the app imports from react-native. jest.setup.test.ts fails when the
+// app's imports and this list drift apart.
+export const APP_REACT_NATIVE_EXPORTS = [
   "AccessibilityInfo",
   "ActivityIndicator",
   "Alert",
@@ -38,6 +38,7 @@ const APP_REACT_NATIVE_EXPORTS = [
   "Text",
   "TextInput",
   "View",
+  "findNodeHandle",
   "useWindowDimensions",
 ] as const satisfies readonly (keyof typeof import("react-native"))[];
 
@@ -47,5 +48,6 @@ beforeAll(() => {
     jest.requireActual<typeof import("react-native")>("react-native");
   // Reading an export runs its getter, which requires the module.
   for (const name of APP_REACT_NATIVE_EXPORTS) Reflect.get(reactNative, name);
+  // The renderer loads on the first findNodeHandle call, not when it's read.
   reactNative.findNodeHandle(null);
 });
