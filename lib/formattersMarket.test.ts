@@ -4,6 +4,8 @@ import {
   formatDate,
   formatMoney,
   formatMoneyInput,
+  formatMonthLabel,
+  formatMonthShort,
   formatQuietHours,
   formatTimeOfDay,
   formatTimeZoneName,
@@ -135,6 +137,23 @@ describe("quantity entry", () => {
     expect(quantityToInput(1.5, COMMA)).toBe("1,5");
     expect(quantityToInput(2, COMMA)).toBe("2");
     expect(quantityToInput(1.5)).toBe("1.5");
+  });
+});
+
+describe("month labels", () => {
+  it("names a month in the household's language", () => {
+    expect(formatMonthLabel(2027, 1, { locale: "en-US", style: "long" })).toBe("February");
+    expect(formatMonthLabel(2027, 1, { locale: "en-US", style: "short" })).toBe("Feb");
+    expect(formatMonthLabel(2027, 1, { locale: "en-GB", style: "long" })).toBe("February");
+    expect(formatMonthLabel(2026, 11, { locale: "en-GB", style: "short" })).toBe("Dec");
+  });
+
+  it("gives the same UK chart labels as the server did", () => {
+    for (let month = 0; month < 12; month += 1) {
+      expect(formatMonthLabel(2026, month, { locale: "en-GB", style: "short" })).toBe(
+        formatMonthShort(Date.UTC(2026, month, 15)),
+      );
+    }
   });
 });
 
