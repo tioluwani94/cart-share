@@ -18,6 +18,8 @@ interface ManualEntryProps {
   setManualAmount: (value: string) => void;
   handleSkip: () => void;
   errorMessage?: string;
+  /** A neutral note above the form, such as why the receipt wasn't read */
+  notice?: string;
 }
 
 export const ManualEntry = (props: ManualEntryProps) => {
@@ -28,9 +30,12 @@ export const ManualEntry = (props: ManualEntryProps) => {
     manualAmount,
     setManualAmount,
     errorMessage,
+    notice,
   } = props;
   const market = useHouseholdMarket();
-  const { major, minor } = MARKETS[market.marketCountryCode].currencyUnits;
+  const { currencyUnits, taxAddedAtRegister } =
+    MARKETS[market.marketCountryCode];
+  const { major, minor } = currencyUnits;
 
   return (
     <Animated.View entering={RECEIPT_STATE_ENTER} className="w-full items-center">
@@ -43,8 +48,16 @@ export const ManualEntry = (props: ManualEntryProps) => {
       </View>
 
       <Text className="text-center text-3xl font-heading tracking-tight text-ink">
-        Enter what you spent
+        {taxAddedAtRegister
+          ? "Enter the total you paid, including tax"
+          : "Enter what you spent"}
       </Text>
+
+      {notice ? (
+        <Text className="mt-3 max-w-sm text-center text-[17px] leading-6 text-ink">
+          {notice}
+        </Text>
+      ) : null}
 
       <Text className="mb-8 mt-3 max-w-sm text-center text-[17px] leading-6 text-ink-secondary">
         Add the shop total now. Store and payment details come next.

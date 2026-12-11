@@ -14,7 +14,9 @@ import {
   getReceiptCaptureRoute,
 } from "@/lib/receiptFlow";
 import { CurrencyIcon } from "@/components/ui/CurrencyIcon";
+import { MARKETS } from "@/lib/markets";
 import { themeColors } from "@/lib/theme";
+import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 
 interface FinishShopSheetProps {
   listId: Id<"lists">;
@@ -49,6 +51,9 @@ export const FinishShopSheet = forwardRef<
   ref,
 ) {
   const router = useRouter();
+  const market = useHouseholdMarket();
+  // U.S. and Canadian shelf prices exclude sales tax, so the paid total must include it.
+  const { taxAddedAtRegister } = MARKETS[market.marketCountryCode];
   return (
     <GlassBottomSheet ref={ref} snapPoints={["72%"]} dismissible={!isFinishing}>
       <GlassBottomSheetScrollView
@@ -104,7 +109,9 @@ export const FinishShopSheet = forwardRef<
           <View className="ml-3 flex-1">
             <Text className="text-base font-bold text-white">Scan receipt</Text>
             <Text className="mt-0.5 text-sm text-white/80">
-              Check the total before saving
+              {taxAddedAtRegister
+                ? "Check the total, including tax"
+                : "Check the total before saving"}
             </Text>
           </View>
         </Pressable>

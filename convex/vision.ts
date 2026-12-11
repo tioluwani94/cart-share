@@ -1,6 +1,10 @@
 import { action } from "./_generated/server";
 import { v } from "convex/values";
-import { extractReceiptTotalPence } from "./receiptTotal";
+import {
+  parseReceiptTotal,
+  readsReceiptsFor,
+  type ReceiptTotalCheck,
+} from "./receiptTotal";
 import { internal } from "./_generated/api";
 
 /**
@@ -8,8 +12,15 @@ import { internal } from "./_generated/api";
  */
 interface ProcessReceiptResult {
   success: boolean;
-  extractedTotal: number | null; // Total in pence
+  /** Minor units of the household currency: pence or cents. */
+  extractedTotal: number | null;
   error?: string;
+  /** The household's currency, which `extractedTotal` is counted in. */
+  currencyCode?: string;
+  /** How the total was found; given only with a total. */
+  check?: ReceiptTotalCheck;
+  /** The household's market has no tested receipt rules yet. */
+  unsupportedMarket?: true;
 }
 
 /**
@@ -31,6 +42,18 @@ export const processReceipt = action({
     if (!receiptUpload.storageId) {
       throw new Error("Receipt upload is not complete");
     }
+    const { marketCountryCode, currencyCode } = receiptUpload;
+
+    // Never read another market's receipt with UK rules.
+    if (!readsReceiptsFor(marketCountryCode)) {
+      return {
+        success: false,
+        extractedTotal: null,
+        unsupportedMarket: true,
+        currencyCode,
+        error: "Receipt reading isn't available in your country yet.",
+      };
+    }
 
     // Get the API key from environment variables
     const apiKey = process.env.GOOGLE_CLOUD_VISION_API_KEY;
@@ -39,6 +62,7 @@ export const processReceipt = action({
       return {
         success: false,
         extractedTotal: null,
+        currencyCode,
         error: "OCR service not configured",
       };
     }
@@ -50,6 +74,7 @@ export const processReceipt = action({
       return {
         success: false,
         extractedTotal: null,
+        currencyCode,
         error: "Could not retrieve image",
       };
     }
@@ -90,6 +115,7 @@ export const processReceipt = action({
         return {
           success: false,
           extractedTotal: null,
+          currencyCode,
           error: "OCR service error",
         };
       }
@@ -103,6 +129,7 @@ export const processReceipt = action({
         return {
           success: false,
           extractedTotal: null,
+          currencyCode,
           error: apiError.message || "OCR processing failed",
         };
       }
@@ -114,6 +141,7 @@ export const processReceipt = action({
         return {
           success: false,
           extractedTotal: null,
+          currencyCode,
           error: "No text found in image",
         };
       }
@@ -122,20 +150,23 @@ export const processReceipt = action({
       const rawText = textAnnotations[0].description || "";
       console.log("Extracted text length:", rawText.length);
 
-      // Extract the total amount
-      const extractedTotal = extractReceiptTotalPence(rawText);
+      // Extract the total amount with the household market's rules
+      const receiptTotal = parseReceiptTotal(rawText, marketCountryCode);
 
-      if (extractedTotal !== null) {
-        console.log("Extracted total (pence):", extractedTotal);
+      if (receiptTotal !== null) {
+        console.log("Extracted total (minor units):", receiptTotal.totalMinorUnits);
         return {
           success: true,
-          extractedTotal,
+          extractedTotal: receiptTotal.totalMinorUnits,
+          currencyCode,
+          check: receiptTotal.check,
         };
       } else {
         console.log("Could not extract total from text");
         return {
           success: true, // OCR worked, just couldn't find total
           extractedTotal: null,
+          currencyCode,
           error: "Could not identify total amount",
         };
       }
@@ -144,6 +175,7 @@ export const processReceipt = action({
       return {
         success: false,
         extractedTotal: null,
+        currencyCode,
         error: error instanceof Error ? error.message : "Unknown error",
       };
     }

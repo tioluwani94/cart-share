@@ -1,0 +1,272 @@
+import React from "react";
+import TestRenderer, { act, type ReactTestRenderer } from "react-test-renderer";
+
+import ReceiptConfirmScreen from "@/app/receipt-confirm";
+
+const mockProcessReceipt = jest.fn();
+const mockCreateSession = jest.fn();
+const mockGenerateUploadUrl = jest.fn(async () => ({
+  uploadUrl: "https://upload.test/receipt",
+  receiptUploadId: "receipt_1",
+}));
+const mockCompleteUpload = jest.fn(async () => undefined);
+const mockDeleteReceipt = jest.fn(async () => undefined);
+
+jest.mock("@/convex/_generated/api", () => ({
+  api: {
+    households: { getCurrentHousehold: "currentHousehold" },
+    items: { getByList: "itemsByList" },
+    sessions: { create: "createSession" },
+    storage: {
+      completeUpload: "completeUpload",
+      deleteFile: "deleteReceipt",
+      generateUploadUrl: "generateUploadUrl",
+    },
+    vision: { processReceipt: "processReceipt" },
+  },
+}));
+
+jest.mock("convex/react", () => ({
+  useAction: () => mockProcessReceipt,
+  useMutation: (mutation: string) => {
+    if (mutation === "createSession") return mockCreateSession;
+    if (mutation === "generateUploadUrl") return mockGenerateUploadUrl;
+    if (mutation === "completeUpload") return mockCompleteUpload;
+    if (mutation === "deleteReceipt") return mockDeleteReceipt;
+    return jest.fn();
+  },
+  useQuery: (query: string) => {
+    if (query === "currentHousehold") return { _id: "household_1", members: [] };
+    if (query === "itemsByList") return [{ _id: "item_1" }];
+    return undefined;
+  },
+}));
+
+jest.mock("@/lib/AnalyticsContext", () => ({
+  useAnalytics: () => ({ track: jest.fn() }),
+}));
+
+jest.mock("expo-router", () => ({
+  router: { back: jest.fn(), replace: jest.fn() },
+  useLocalSearchParams: () => ({
+    photoUri: "file:///receipt.jpg",
+    listId: "list_1",
+  }),
+}));
+
+jest.mock("expo-haptics", () => ({
+  NotificationFeedbackType: {
+    Error: "error",
+    Success: "success",
+    Warning: "warning",
+  },
+  notificationAsync: jest.fn(),
+}));
+
+jest.mock("@/components/ui", () => {
+  const { Pressable, Text, View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return {
+    Button: ({
+      children,
+      onPress,
+    }: React.PropsWithChildren<{ onPress?: () => void }>) => (
+      <Pressable onPress={onPress}>
+        <Text>{children}</Text>
+      </Pressable>
+    ),
+    PageHeader: ({ title }: { title: string }) => (
+      <View>
+        <Text testID="page-title">{title}</Text>
+      </View>
+    ),
+    usePageHeaderHeight: () => 103,
+    useToast: () => ({ showToast: jest.fn() }),
+  };
+});
+
+jest.mock("@/components/receipt-confirm/ManualEntry", () => {
+  const { Pressable, Text, TextInput, View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return {
+    ManualEntry: ({
+      handleManualSubmit,
+      manualAmount,
+      notice,
+      setManualAmount,
+    }: {
+      handleManualSubmit: () => void;
+      manualAmount: string;
+      notice?: string;
+      setManualAmount: (value: string) => void;
+    }) => (
+      <View testID="manual-entry">
+        {notice ? <Text testID="entry-notice">{notice}</Text> : null}
+        <TextInput
+          accessibilityLabel="Manual amount"
+          value={manualAmount}
+          onChangeText={setManualAmount}
+        />
+        <Pressable accessibilityLabel="Continue" onPress={handleManualSubmit} />
+      </View>
+    ),
+  };
+});
+
+jest.mock("@/components/receipt-confirm/ScanSuccess", () => {
+  const { Pressable, Text, View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return {
+    ScanSuccess: ({
+      check,
+      extractedTotal,
+      handleConfirm,
+    }: {
+      check?: string;
+      extractedTotal: number | null;
+      handleConfirm: () => void | Promise<void>;
+    }) => (
+      <View testID="scan-success">
+        <Text testID="scan-total">{String(extractedTotal)}</Text>
+        <Text testID="scan-check">{check ?? "none"}</Text>
+        <Pressable accessibilityLabel="Save trip" onPress={handleConfirm} />
+      </View>
+    ),
+  };
+});
+
+jest.mock("@/components/receipt-confirm/OcrError", () => {
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return { OcrError: () => <View testID="ocr-error" /> };
+});
+jest.mock("@/components/receipt-confirm/ProcessingReceipt", () => {
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return { ProcessingReceipt: () => <View /> };
+});
+jest.mock("@/components/receipt-confirm/SavingSession", () => {
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return { SavingSession: () => <View /> };
+});
+jest.mock("@/components/receipt-confirm/ScanningOverlay", () => {
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return { ScanningOverlay: () => <View /> };
+});
+jest.mock("@/components/receipt-confirm/UploadError", () => {
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return { UploadError: () => <View /> };
+});
+jest.mock("@/components/receipt-confirm/UploadingReceipt", () => {
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return { UploadingReceipt: () => <View /> };
+});
+
+const originalFetch = global.fetch;
+let renderer: ReactTestRenderer | undefined;
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  mockProcessReceipt.mockReset();
+  mockCreateSession.mockReset().mockResolvedValue({ sessionId: "session_1" });
+  global.fetch = jest.fn(async (url: string) =>
+    url === "file:///receipt.jpg"
+      ? { blob: async () => ({ type: "image/jpeg" }) }
+      : { ok: true, json: async () => ({ storageId: "storage_1" }) },
+  ) as unknown as typeof fetch;
+});
+
+afterEach(() => {
+  act(() => renderer?.unmount());
+  renderer = undefined;
+  global.fetch = originalFetch;
+  jest.clearAllTimers();
+  jest.useRealTimers();
+});
+
+async function settle() {
+  await act(async () => {
+    for (let step = 0; step < 20; step += 1) await Promise.resolve();
+  });
+}
+
+async function scanReceipt() {
+  act(() => {
+    renderer = TestRenderer.create(<ReceiptConfirmScreen />);
+  });
+  await settle();
+  return renderer!;
+}
+
+const shown = (tree: ReactTestRenderer, testID: string) =>
+  tree.root.findAllByProps({ testID }).length > 0;
+const textOf = (tree: ReactTestRenderer, testID: string) =>
+  tree.root.findByProps({ testID }).props.children as string;
+const handlerOf = (tree: ReactTestRenderer, accessibilityLabel: string, name: string) =>
+  tree.root.findByProps({ accessibilityLabel }).props[name] as (
+    ...args: unknown[]
+  ) => unknown;
+
+describe("a receipt from a country without receipt reading", () => {
+  it("opens total entry with a note and keeps the photo with the trip", async () => {
+    mockProcessReceipt.mockResolvedValue({
+      success: false,
+      extractedTotal: null,
+      unsupportedMarket: true,
+      currencyCode: "CAD",
+      error: "Receipt reading isn't available in your country yet.",
+    });
+
+    const tree = await scanReceipt();
+
+    expect(shown(tree, "ocr-error")).toBe(false);
+    expect(textOf(tree, "page-title")).toBe("Enter total");
+    expect(textOf(tree, "entry-notice")).toBe(
+      "Receipt reading isn't available in your country yet.",
+    );
+
+    act(() => {
+      handlerOf(tree, "Manual amount", "onChangeText")("12.34");
+    });
+    act(() => {
+      handlerOf(tree, "Continue", "onPress")();
+    });
+    expect(textOf(tree, "scan-total")).toBe("1234");
+    expect(textOf(tree, "scan-check")).toBe("normal");
+
+    await act(async () => {
+      await handlerOf(tree, "Save trip", "onPress")();
+    });
+    expect(mockCreateSession).toHaveBeenCalledWith(
+      expect.objectContaining({ totalAmount: 1234, receiptUploadId: "receipt_1" }),
+    );
+  });
+});
+
+describe("a read receipt total", () => {
+  it("passes on how the total was found", async () => {
+    mockProcessReceipt.mockResolvedValue({
+      success: true,
+      extractedTotal: 4849,
+      currencyCode: "USD",
+      check: "careful",
+    });
+
+    const tree = await scanReceipt();
+
+    expect(textOf(tree, "scan-total")).toBe("4849");
+    expect(textOf(tree, "scan-check")).toBe("careful");
+  });
+
+  it("treats a total from an older server as normal", async () => {
+    mockProcessReceipt.mockResolvedValue({ success: true, extractedTotal: 4567 });
+
+    const tree = await scanReceipt();
+
+    expect(textOf(tree, "scan-check")).toBe("normal");
+  });
+});
