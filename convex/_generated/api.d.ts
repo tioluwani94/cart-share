@@ -15,6 +15,7 @@ import type * as households from "../households.js";
 import type * as http from "../http.js";
 import type * as items from "../items.js";
 import type * as lists from "../lists.js";
+import type * as moneyCurrency from "../moneyCurrency.js";
 import type * as notifications from "../notifications.js";
 import type * as receiptTotal from "../receiptTotal.js";
 import type * as restocks from "../restocks.js";
@@ -37,6 +38,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   items: typeof items;
   lists: typeof lists;
+  moneyCurrency: typeof moneyCurrency;
   notifications: typeof notifications;
   receiptTotal: typeof receiptTotal;
   restocks: typeof restocks;
