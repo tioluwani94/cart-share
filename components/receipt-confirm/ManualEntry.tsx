@@ -5,7 +5,7 @@ import { MARKETS } from "@/lib/markets";
 import { themeColors } from "@/lib/theme";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { Text, type TextInput, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { EntranceFade } from "@/components/ui/EntranceFade";
 import { RECEIPT_STATE_ENTER } from "./receiptStateMotion";
 
 interface ManualEntryProps {
@@ -38,7 +38,7 @@ export const ManualEntry = (props: ManualEntryProps) => {
   const { major, minor } = currencyUnits;
 
   return (
-    <Animated.View entering={RECEIPT_STATE_ENTER} className="w-full items-center">
+    <EntranceFade entering={RECEIPT_STATE_ENTER} className="w-full items-center">
       <View className="mb-5 h-16 w-16 items-center justify-center rounded-2xl bg-coral-soft">
         <CurrencyIcon
           size={29}
@@ -98,6 +98,6 @@ export const ManualEntry = (props: ManualEntryProps) => {
       >
         Skip for now
       </Button>
-    </Animated.View>
+    </EntranceFade>
   );
 };

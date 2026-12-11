@@ -8,7 +8,7 @@ import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { themeColors } from "@/lib/theme";
 import { CheckCircle2 } from "lucide-react-native";
 import { Image, Pressable, Text, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { EntranceFade } from "@/components/ui/EntranceFade";
 import { RECEIPT_STATE_ENTER } from "./receiptStateMotion";
 
 /** Whether the total was read from the receipt photo or typed by hand. */
@@ -59,7 +59,7 @@ export const ScanSuccess = (props: ScanSuccessProps) => {
     MARKETS[market.marketCountryCode].taxAddedAtRegister;
 
   return (
-    <Animated.View entering={RECEIPT_STATE_ENTER} className="w-full items-center">
+    <EntranceFade entering={RECEIPT_STATE_ENTER} className="w-full items-center">
       <View className="mb-5 h-16 w-16 items-center justify-center rounded-2xl bg-teal-soft">
         <CheckCircle2 size={31} color={themeColors.teal} strokeWidth={2.25} />
       </View>
@@ -184,6 +184,6 @@ export const ScanSuccess = (props: ScanSuccessProps) => {
       >
         Edit total
       </Button>
-    </Animated.View>
+    </EntranceFade>
   );
 };

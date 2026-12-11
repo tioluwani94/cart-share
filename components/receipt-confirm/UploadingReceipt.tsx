@@ -1,6 +1,6 @@
 import { themeColors } from "@/lib/theme";
 import { ActivityIndicator, Image, Text, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { EntranceFade } from "@/components/ui/EntranceFade";
 import { RECEIPT_STATE_ENTER } from "./receiptStateMotion";
 
 interface UploadingReceiptProps {
@@ -10,7 +10,7 @@ interface UploadingReceiptProps {
 
 export const UploadingReceipt = ({ photoUri }: UploadingReceiptProps) => {
   return (
-    <Animated.View entering={RECEIPT_STATE_ENTER} className="items-center">
+    <EntranceFade entering={RECEIPT_STATE_ENTER} className="items-center">
       {photoUri && (
         <View className="mb-8 h-32 w-32 overflow-hidden rounded-2xl border border-separator bg-surface">
           <Image
@@ -30,6 +30,6 @@ export const UploadingReceipt = ({ photoUri }: UploadingReceiptProps) => {
       <Text className="mt-6 text-center text-[17px] leading-6 text-ink-secondary">
         Uploading your receipt…
       </Text>
-    </Animated.View>
+    </EntranceFade>
   );
 };

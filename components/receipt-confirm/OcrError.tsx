@@ -2,7 +2,7 @@ import { Button } from "@/components/ui";
 import { ScreenState } from "@/types";
 import { ReceiptText } from "lucide-react-native";
 import { Image, Text, TextInput, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { EntranceFade } from "@/components/ui/EntranceFade";
 import { RECEIPT_STATE_ENTER } from "./receiptStateMotion";
 
 interface OcrErrorProps {
@@ -29,7 +29,7 @@ export const OcrError = (props: OcrErrorProps) => {
   } = props;
 
   return (
-    <Animated.View entering={RECEIPT_STATE_ENTER} className="w-full items-center">
+    <EntranceFade entering={RECEIPT_STATE_ENTER} className="w-full items-center">
       <View className="mb-5 h-16 w-16 items-center justify-center rounded-2xl bg-coral-soft">
         <ReceiptText size={30} color="#D14D4D" strokeWidth={2} />
       </View>
@@ -84,6 +84,6 @@ export const OcrError = (props: OcrErrorProps) => {
       >
         Skip for now
       </Button>
-    </Animated.View>
+    </EntranceFade>
   );
 };

@@ -2,12 +2,12 @@ import { AnimatedDot } from "@/components/receipt-confirm/AnimatedDot";
 import { themeColors } from "@/lib/theme";
 import { ShoppingCart } from "lucide-react-native";
 import { Text, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { EntranceFade } from "@/components/ui/EntranceFade";
 import { RECEIPT_STATE_ENTER } from "./receiptStateMotion";
 
 export const SavingSession = () => {
   return (
-    <Animated.View entering={RECEIPT_STATE_ENTER} className="items-center">
+    <EntranceFade entering={RECEIPT_STATE_ENTER} className="items-center">
       <View className="mb-6 h-16 w-16 items-center justify-center rounded-2xl bg-teal-soft">
         <ShoppingCart size={30} color={themeColors.teal} strokeWidth={2} />
       </View>
@@ -21,6 +21,6 @@ export const SavingSession = () => {
           <AnimatedDot key={i} delay={i * 200} />
         ))}
       </View>
-    </Animated.View>
+    </EntranceFade>
   );
 };

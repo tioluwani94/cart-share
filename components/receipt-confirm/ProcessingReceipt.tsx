@@ -1,6 +1,6 @@
 import { PropsWithChildren } from "react";
 import { Image, Text, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { EntranceFade } from "@/components/ui/EntranceFade";
 import { AnimatedDot } from "./AnimatedDot";
 import { RECEIPT_STATE_ENTER } from "./receiptStateMotion";
 
@@ -13,7 +13,7 @@ export const ProcessingReceipt = ({
   children,
 }: ProcessingReceiptProps) => {
   return (
-    <Animated.View entering={RECEIPT_STATE_ENTER} className="items-center">
+    <EntranceFade entering={RECEIPT_STATE_ENTER} className="items-center">
       {photoUri && (
         <View className="relative mb-8 h-56 w-44 overflow-hidden rounded-2xl border border-separator bg-surface">
           <Image
@@ -38,6 +38,6 @@ export const ProcessingReceipt = ({
           <AnimatedDot key={i} delay={i * 200} />
         ))}
       </View>
-    </Animated.View>
+    </EntranceFade>
   );
 };
