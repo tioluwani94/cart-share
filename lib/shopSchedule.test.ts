@@ -41,4 +41,32 @@ describe("shopping calendar", () => {
     expect(moveShopCalendarMonth("2026-12", 1)).toBe("2027-01");
     expect(moveShopCalendarMonth("2027-01", -1)).toBe("2026-12");
   });
+
+  it("starts the week on Sunday when the iPhone or market says so (plan §8.1)", () => {
+    // 1 August 2027 is a Sunday.
+    expect(shopCalendarMonth("2027-08", 1).cells[0]).toBe("2027-08-01");
+    expect(shopCalendarMonth("2027-08").cells.slice(0, 7)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      "2027-08-01",
+    ]);
+  });
+
+  it.each([
+    ["America/New_York", "2027-03-14", "02:30"],
+    ["Australia/Sydney", "2027-10-03", "02:15"],
+    ["Australia/Lord_Howe", "2027-10-03", "02:15"],
+  ])("refuses a shop time that %s's clocks skip, %s at %s", (timeZone, date, time) => {
+    expect(shopScheduleTimestamp(date, time, timeZone)).toBeNull();
+  });
+
+  it("takes the first of a time that clocks repeat", () => {
+    expect(shopScheduleTimestamp("2027-11-07", "01:30", "America/New_York")).toBe(
+      Date.UTC(2027, 10, 7, 5, 30),
+    );
+  });
 });
