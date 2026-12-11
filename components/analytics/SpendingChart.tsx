@@ -11,16 +11,27 @@ import Animated, {
   useReducedMotion,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
-import { formatChartMoney, formatMoney } from "@/lib/formatters";
+import {
+  formatChartMoney,
+  formatMoney,
+  formatMonthLabel,
+} from "@/lib/formatters";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { themeColors } from "@/lib/theme";
 
 // Create animated version of Rect
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
+/** A month's short name in the household's language, e.g. "Sep" in en-US. */
+function monthLabel(data: { year: number; month: number }, locale: string) {
+  return formatMonthLabel(data.year, data.month, { locale, style: "short" });
+}
+
 interface MonthData {
+  /** 0-based: 0 is January. */
   month: number;
   year: number;
+  /** The server's label, for older builds; this chart names months itself. */
   label: string;
   totalPence: number;
   totalPounds: number;
@@ -156,7 +167,7 @@ function Tooltip({
       <Pressable onPress={onClose}>
         <Text className="text-white font-bold text-sm">{formattedAmount}</Text>
         <Text className="text-warm-gray-400 text-xs mt-0.5">
-          {data.label} {data.year}
+          {monthLabel(data, market.locale)} {data.year}
           {data.sessionCount > 0 &&
             ` · ${data.sessionCount} trip${data.sessionCount === 1 ? "" : "s"}`}
         </Text>
@@ -178,6 +189,7 @@ export function SpendingChart({ data }: SpendingChartProps) {
   // Keep the real maximum legible while reserving a little breathing room
   // above it so a rounded bar never collides with the chart boundary.
   const actualMaxValue = Math.max(...data.map((d) => d.totalPence), 0);
+  const highestMonth = data.find((d) => d.totalPence === actualMaxValue);
   const maxValue = Math.max(actualMaxValue, 100); // A minimum of one major unit avoids division by zero.
   const chartDomainMax = maxValue * CHART_HEADROOM_FACTOR;
   const maxBarHeight = CHART_HEIGHT - PADDING_TOP - PADDING_BOTTOM;
@@ -206,7 +218,7 @@ export function SpendingChart({ data }: SpendingChartProps) {
       accessibilityLabel={`Spending chart showing ${data.length} months. ${
         data.filter((d) => d.totalPence > 0).length > 0
           ? `Highest spending was ${formatChartMoney(actualMaxValue, market)} in ${
-              data.find((d) => d.totalPence === actualMaxValue)?.label ?? ""
+              highestMonth ? monthLabel(highestMonth, market.locale) : ""
             }.`
           : "No spending data available."
       }`}
@@ -313,7 +325,7 @@ export function SpendingChart({ data }: SpendingChartProps) {
               textAlign: "center",
             }}
           >
-            {item.label}
+            {monthLabel(item, market.locale)}
           </Text>
         ))}
       </View>

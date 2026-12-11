@@ -156,6 +156,7 @@ export default function AnalyticsScreen() {
                 sessionCount={monthlyData.sessionCount}
                 monthlyBudgetPence={monthlyData.monthlyBudgetPence}
                 remainingPence={monthlyData.remainingPence}
+                month={currentMonth}
               />
               {spendingHistory && spendingHistory.length >= 2 && (
                 <View className="mt-5">

@@ -8,6 +8,7 @@ import {
 
 const mockQueryArgs = new Map<string, unknown>();
 let mockHousehold: Record<string, unknown> = {};
+let mockTotalMonth: unknown;
 
 jest.mock("@/convex/_generated/api", () => ({
   api: {
@@ -61,7 +62,12 @@ jest.mock("@/components/analytics/EmptyState", () => ({ AnalyticsEmptyState: () 
 jest.mock("@/components/analytics/MonthlyBudgetPrompt", () => ({
   MonthlyBudgetPrompt: () => null,
 }));
-jest.mock("@/components/analytics/TotalDisplay", () => ({ TotalDisplay: () => null }));
+jest.mock("@/components/analytics/TotalDisplay", () => ({
+  TotalDisplay: ({ month }: { month?: unknown }) => {
+    mockTotalMonth = month;
+    return null;
+  },
+}));
 jest.mock("@/components/ui", () => ({ EmptyStateCard: () => null, UserAvatar: () => null }));
 jest.mock("lucide-react-native", () => ({ ReceiptText: () => null }));
 
@@ -89,6 +95,7 @@ afterEach(() => {
   act(() => renderer?.unmount());
   renderer = undefined;
   mockQueryArgs.clear();
+  mockTotalMonth = undefined;
   jest.useRealTimers();
 });
 
@@ -101,6 +108,12 @@ describe("the Spending tab's month", () => {
     const february = { householdId: "h1", year: 2027, month: 1 };
     expect(mockQueryArgs.get("getMonthlyTotal")).toEqual(february);
     expect(mockQueryArgs.get("getMonthlySpendingHistory")).toEqual(february);
+  });
+
+  it("tells the total which month it shows", () => {
+    jest.useFakeTimers({ now: Date.parse("2027-03-01T05:00:00Z") });
+    renderSpendingTab(LOS_ANGELES);
+    expect(mockTotalMonth).toEqual({ year: 2027, month: 1 });
   });
 
   it("asks a UK household for London's month", () => {
