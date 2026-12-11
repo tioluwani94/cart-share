@@ -12,6 +12,7 @@ import {
   type YearMonth,
 } from "../lib/householdCalendar";
 import { resolveHouseholdMarket } from "../lib/markets";
+import { requireHouseholdCurrency } from "./moneyCurrency";
 import { recordCompletedShop } from "./restocks";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
@@ -54,6 +55,8 @@ export const create = mutation({
   args: {
     householdId: v.id("households"),
     totalAmount: v.optional(v.number()), // in pence (integer)
+    // The currency the total was typed in; none means pounds.
+    expectedCurrencyCode: v.optional(v.string()),
     storeName: v.optional(v.string()),
     listId: v.optional(v.id("lists")),
     receiptUploadId: v.optional(v.id("receiptUploads")),
@@ -86,6 +89,13 @@ export const create = mutation({
 
     if (!membership) {
       throw new Error("You are not a member of this household");
+    }
+
+    if (args.totalAmount !== undefined) {
+      requireHouseholdCurrency(
+        await ctx.db.get(args.householdId),
+        args.expectedCurrencyCode,
+      );
     }
 
     // If listId is provided, validate it belongs to the household

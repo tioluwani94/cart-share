@@ -17,12 +17,14 @@ import {
   getOfflineConflictStorageKey,
   getOfflineQueueStorageKey,
   getReplayOperations,
+  isUnappliedConflict,
   OfflineTerminalConflictError,
   replayOfflineOperations,
   scopesMatch,
   type NewOfflineOperation,
   type OfflineConflict,
   type OfflineOperation,
+  type OfflineOperationOutcome,
   type OfflineScope,
 } from "./offlineQueue";
 import { useNetworkStatus } from "./useNetworkStatus";
@@ -125,7 +127,7 @@ function useOfflineQueueController(scope: OfflineScope | null) {
   );
 
   const executeOperation = useCallback(
-    (operation: OfflineOperation): Promise<void> =>
+    (operation: OfflineOperation): Promise<OfflineOperationOutcome> =>
       executeOfflineOperation(operation, {
         addItem,
         setCompleted,
@@ -195,7 +197,7 @@ function useOfflineQueueController(scope: OfflineScope | null) {
     const replayResult = await replayOfflineOperations(
       replay,
       async (operation) => {
-        await executeOperation(operation);
+        const outcome = await executeOperation(operation);
         // Convex resolves a mutation after its query updates are available.
         // Retire this acknowledged intent now, so it cannot keep masking
         // partner updates while a later request in this batch is stalled.
@@ -206,6 +208,7 @@ function useOfflineQueueController(scope: OfflineScope | null) {
         if (scopeRef.current && scopesMatch(scopeRef.current, processingScope)) {
           setQueue(pending);
         }
+        return outcome;
       },
       () => {
         const activeScope = scopeRef.current;
@@ -224,6 +227,8 @@ function useOfflineQueueController(scope: OfflineScope | null) {
       clearTimeout(syncAnnouncementTimer.current);
       syncAnnouncementTimer.current = null;
     }
+    // A price notice is about work that was applied, so it isn't a failure.
+    const unappliedConflicts = replayConflicts.filter(isUnappliedConflict).length;
 
     const operationsQueuedDuringReplay = getStoredQueue(processingScope).filter(
       (operation) => !replayIds.has(operation.id),
@@ -243,10 +248,10 @@ function useOfflineQueueController(scope: OfflineScope | null) {
     if (scopeRef.current && scopesMatch(scopeRef.current, processingScope)) {
       setQueue(nextQueue);
       setConflicts(nextConflicts);
-      setHasSyncError(failed > 0 || replayConflicts.length > 0);
+      setHasSyncError(failed > 0 || unappliedConflicts > 0);
       setIsProcessing(false);
-      if (failed > 0 || replayConflicts.length > 0) {
-        finishSyncing?.({ success, failed: failed + replayConflicts.length });
+      if (failed > 0 || unappliedConflicts > 0) {
+        finishSyncing?.({ success, failed: failed + unappliedConflicts });
       } else if (announcedSync) {
         if (nextQueue.length > 0) startSyncing?.(nextQueue.length);
         else finishSyncing?.({ success, failed });

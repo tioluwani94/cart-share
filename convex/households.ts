@@ -10,6 +10,7 @@ import {
   missingMarketFields,
   resolveHouseholdMarket,
 } from "../lib/markets";
+import { requireHouseholdCurrency } from "./moneyCurrency";
 
 /**
  * Generate a unique 6-character alphanumeric invite code.
@@ -177,8 +178,12 @@ export const getCurrentHousehold = query({
 
 /** Set or clear the shared monthly grocery budget in pence. */
 export const setMonthlyBudget = mutation({
-  args: { monthlyBudgetPence: v.optional(v.number()) },
-  handler: async (ctx, { monthlyBudgetPence }) => {
+  args: {
+    monthlyBudgetPence: v.optional(v.number()),
+    // The currency the budget was typed in; none means pounds.
+    expectedCurrencyCode: v.optional(v.string()),
+  },
+  handler: async (ctx, { monthlyBudgetPence, expectedCurrencyCode }) => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
 
@@ -195,6 +200,14 @@ export const setMonthlyBudget = mutation({
       .withIndex("by_user", (q) => q.eq("userId", user._id))
       .first();
     if (!membership) throw new Error("You do not belong to a household");
+
+    // Removing a budget needs no currency.
+    if (monthlyBudgetPence !== undefined) {
+      requireHouseholdCurrency(
+        await ctx.db.get(membership.householdId),
+        expectedCurrencyCode,
+      );
+    }
 
     await ctx.db.patch(membership.householdId, {
       monthlyBudgetPence:

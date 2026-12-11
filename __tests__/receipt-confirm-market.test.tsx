@@ -1,7 +1,9 @@
+import { ConvexError } from "convex/values";
 import React from "react";
 import TestRenderer, { act, type ReactTestRenderer } from "react-test-renderer";
 
 import ReceiptConfirmScreen from "@/app/receipt-confirm";
+import { CURRENCY_MISMATCH_MESSAGE } from "@/lib/currencyRefusal";
 import {
   buildHouseholdMarketValue,
   HouseholdMarketContext,
@@ -316,5 +318,59 @@ describe("a read receipt total", () => {
     const tree = await scanReceipt();
 
     expect(textOf(tree, "scan-check")).toBe("normal");
+  });
+});
+
+describe("saving a trip's total", () => {
+  const readTotal = {
+    success: true,
+    extractedTotal: 4849,
+    currencyCode: "USD",
+    check: "normal",
+  };
+
+  it("names dollars with a U.S. household's total", async () => {
+    mockProcessReceipt.mockResolvedValue(readTotal);
+    const tree = await scanReceipt(UNITED_STATES);
+
+    await act(async () => {
+      await handlerOf(tree, "Save trip", "onPress")();
+    });
+
+    expect(mockCreateSession).toHaveBeenCalledWith(
+      expect.objectContaining({ totalAmount: 4849, expectedCurrencyCode: "USD" }),
+    );
+  });
+
+  it("sends a UK household's total exactly as before", async () => {
+    mockProcessReceipt.mockResolvedValue({ ...readTotal, currencyCode: "GBP" });
+    const tree = await scanReceipt();
+
+    await act(async () => {
+      await handlerOf(tree, "Save trip", "onPress")();
+    });
+
+    expect(mockCreateSession).toHaveBeenCalledWith(
+      expect.objectContaining({ totalAmount: 4849 }),
+    );
+    expect(mockCreateSession.mock.calls[0][0]).not.toHaveProperty(
+      "expectedCurrencyCode",
+    );
+  });
+
+  it("shows the server's reason when it refuses a total in another currency", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    mockProcessReceipt.mockResolvedValue(readTotal);
+    mockCreateSession.mockRejectedValue(new ConvexError(CURRENCY_MISMATCH_MESSAGE));
+    const tree = await scanReceipt(UNITED_STATES);
+
+    await act(async () => {
+      await handlerOf(tree, "Save trip", "onPress")();
+    });
+
+    expect(
+      tree.root.findAllByProps({ errorMessage: CURRENCY_MISMATCH_MESSAGE }),
+    ).not.toHaveLength(0);
+    expect(shown(tree, "scan-success")).toBe(true);
   });
 });

@@ -1,4 +1,5 @@
 import type { Id } from "@/convex/_generated/dataModel";
+import type { CurrencyCode } from "./markets";
 
 export interface OfflineScope {
   clerkUserId: string;
@@ -18,6 +19,11 @@ interface ItemDetails {
   notes?: string;
   category?: string;
   estimatedPricePence?: number;
+  /**
+   * The currency a price was typed in, sent with the price. None means pounds,
+   * which is also how prices queued by older builds replay (D6).
+   */
+  expectedCurrencyCode?: CurrencyCode;
 }
 
 type ItemUpdates = Omit<ItemDetails, "estimatedPricePence"> & {
@@ -45,7 +51,8 @@ type RestockDecisionArgs = {
     }
 );
 
-export interface OfflineConflict {
+/** A queued restock Add that was not applied, because the Next shop changed. */
+export interface RestockConflict {
   id: string;
   scope: OfflineScope;
   occurredAt: number;
@@ -54,9 +61,42 @@ export interface OfflineConflict {
   intendedListId?: Id<"lists">;
 }
 
+/**
+ * A queued item write that was applied without its price, because the price
+ * was typed in another currency. The item is referenced as its write was.
+ */
+export interface PriceCurrencyNotice {
+  id: string;
+  scope: OfflineScope;
+  occurredAt: number;
+  type: "items.price_currency_changed";
+  listId: Id<"lists">;
+  itemId?: Id<"items">;
+  clientId?: string;
+}
+
+/** What replay leaves for the person to see; stored per scope. */
+export type OfflineConflict = RestockConflict | PriceCurrencyNotice;
+
+/** Whether a conflict's operation was not applied, which counts as a failed sync. */
+export function isUnappliedConflict(conflict: OfflineConflict): boolean {
+  return conflict.type === "restocks.active_list_changed";
+}
+
+/** Whether a price notice is about this item, however its write referred to it. */
+export function priceNoticeMatchesItem(
+  notice: PriceCurrencyNotice,
+  item: { _id: string; clientId?: string },
+): boolean {
+  return (
+    (notice.clientId !== undefined && notice.clientId === item.clientId) ||
+    (notice.itemId !== undefined && notice.itemId === item._id)
+  );
+}
+
 export class OfflineTerminalConflictError extends Error {
   constructor(
-    readonly conflictType: OfflineConflict["type"],
+    readonly conflictType: RestockConflict["type"],
   ) {
     super(conflictType);
     this.name = "OfflineTerminalConflictError";
@@ -170,23 +210,36 @@ export interface OfflineOperationAdapter {
   recalculateReminders(): Promise<unknown>;
 }
 
+/** What an applied operation changed from what was queued. */
+export interface OfflineOperationOutcome {
+  /** The item was saved, but without a price typed in another currency. */
+  priceDropped?: true;
+}
+
+function itemWriteOutcome(result: unknown): OfflineOperationOutcome {
+  return typeof result === "object" &&
+    result !== null &&
+    "priceDropped" in result &&
+    result.priceDropped === true
+    ? { priceDropped: true }
+    : {};
+}
+
 export async function executeOfflineOperation(
   operation: OfflineOperation,
   adapter: OfflineOperationAdapter,
-): Promise<void> {
+): Promise<OfflineOperationOutcome> {
   switch (operation.type) {
     case "items.add":
-      await adapter.addItem(operation.args);
-      return;
+      return itemWriteOutcome(await adapter.addItem(operation.args));
     case "items.setCompleted":
       await adapter.setCompleted(operation.args);
-      return;
+      return {};
     case "items.update":
-      await adapter.updateItem(operation.args);
-      return;
+      return itemWriteOutcome(await adapter.updateItem(operation.args));
     case "items.remove":
       await adapter.removeItem(operation.args);
-      return;
+      return {};
     case "restocks.decide":
       if (
         operation.args.decision === "add" &&
@@ -200,10 +253,11 @@ export async function executeOfflineOperation(
       }
       await adapter.decideRestock(operation.args);
       await adapter.recalculateReminders();
-      return;
+      return {};
     case "sessions.complete":
       await adapter.completeShop(operation.args);
       await adapter.recalculateReminders();
+      return {};
   }
 }
 
@@ -272,7 +326,9 @@ export function getReplayOperations(
 
 export async function replayOfflineOperations(
   operations: OfflineOperation[],
-  execute: (operation: OfflineOperation) => Promise<void>,
+  execute: (
+    operation: OfflineOperation,
+  ) => Promise<OfflineOperationOutcome | void>,
   shouldContinue: () => boolean = () => true,
 ): Promise<{
   success: number;
@@ -295,8 +351,27 @@ export async function replayOfflineOperations(
     }
 
     try {
-      await execute(operation);
+      const outcome = await execute(operation);
       success += 1;
+      if (
+        outcome?.priceDropped &&
+        (operation.type === "items.add" || operation.type === "items.update")
+      ) {
+        // Applied without the price: say so, and carry on with later work.
+        conflicts.push({
+          id: operation.id,
+          scope: operation.scope,
+          occurredAt: Date.now(),
+          type: "items.price_currency_changed",
+          listId: operation.args.listId,
+          ...("itemId" in operation.args && operation.args.itemId
+            ? { itemId: operation.args.itemId }
+            : {}),
+          ...(operation.args.clientId
+            ? { clientId: operation.args.clientId }
+            : {}),
+        });
+      }
     } catch (error) {
       if (
         error instanceof OfflineTerminalConflictError &&

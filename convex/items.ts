@@ -2,6 +2,7 @@ import { queueListActivity } from "./collaborationNotifications";
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx } from "./_generated/server";
+import { isInHouseholdCurrency } from "./moneyCurrency";
 
 type ItemReference = {
   itemId?: Id<"items">;
@@ -46,6 +47,34 @@ async function requireItemAccess(ctx: MutationCtx, item: Doc<"items">) {
   if (!membership) throw new Error("You do not have access to this item");
 
   return user;
+}
+
+/**
+ * A price typed while the screen showed another currency is left out rather
+ * than stored as this household's money (D6). Clearing a price needs no
+ * currency.
+ */
+async function isPriceInAnotherCurrency(
+  ctx: MutationCtx,
+  householdId: Id<"households">,
+  args: {
+    estimatedPricePence?: number | null;
+    expectedCurrencyCode?: string;
+  },
+): Promise<boolean> {
+  if (typeof args.estimatedPricePence !== "number") return false;
+  return !isInHouseholdCurrency(
+    await ctx.db.get(householdId),
+    args.expectedCurrencyCode,
+  );
+}
+
+/** Adds `priceDropped` only when true, so every other result keeps its shape. */
+function reportDroppedPrice<Result extends object>(
+  result: Result,
+  priceDropped: boolean,
+): Result | (Result & { priceDropped: true }) {
+  return priceDropped ? { ...result, priceDropped: true as const } : result;
 }
 
 /**
@@ -140,6 +169,8 @@ export const add = mutation({
     notes: v.optional(v.string()),
     category: v.optional(v.string()),
     estimatedPricePence: v.optional(v.number()),
+    // The currency the price was typed in; none means pounds.
+    expectedCurrencyCode: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     // Validate authentication
@@ -173,6 +204,12 @@ export const add = mutation({
       throw new Error("You do not have access to this list");
     }
 
+    const priceDropped = await isPriceInAnotherCurrency(
+      ctx,
+      list.householdId,
+      args,
+    );
+
     // Offline adds are idempotent. A retry with the same stable client ID
     // resolves to the item created by the first successful replay.
     if (args.clientId) {
@@ -182,7 +219,9 @@ export const add = mutation({
           q.eq("listId", args.listId).eq("clientId", args.clientId),
         )
         .unique();
-      if (existingItem) return { itemId: existingItem._id };
+      if (existingItem) {
+        return reportDroppedPrice({ itemId: existingItem._id }, priceDropped);
+      }
     }
 
     // Create the item
@@ -195,7 +234,7 @@ export const add = mutation({
       notes: args.notes,
       category: args.category,
       estimatedPricePence:
-        args.estimatedPricePence === undefined
+        args.estimatedPricePence === undefined || priceDropped
           ? undefined
           : Math.max(0, Math.round(args.estimatedPricePence)),
       isCompleted: false,
@@ -207,7 +246,7 @@ export const add = mutation({
     });
 
     await queueListActivity(ctx, args.listId, user._id);
-    return { itemId };
+    return reportDroppedPrice({ itemId }, priceDropped);
   },
 });
 
@@ -319,12 +358,17 @@ export const update = mutation({
     notes: v.optional(v.string()),
     category: v.optional(v.string()),
     estimatedPricePence: v.optional(v.union(v.number(), v.null())),
+    // The currency the price was typed in; none means pounds.
+    expectedCurrencyCode: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const item = await resolveItem(ctx, args);
     if (!item) throw new Error("Item not found");
     const user = await requireItemAccess(ctx, item);
     const now = Date.now();
+    const list = await ctx.db.get(item.listId);
+    const priceDropped =
+      list !== null && (await isPriceInAnotherCurrency(ctx, list.householdId, args));
 
     // Build update object
     const updates: {
@@ -359,7 +403,7 @@ export const update = mutation({
       updates.category = args.category;
     }
 
-    if (args.estimatedPricePence !== undefined) {
+    if (args.estimatedPricePence !== undefined && !priceDropped) {
       updates.estimatedPricePence =
         args.estimatedPricePence === null
           ? undefined
@@ -373,11 +417,11 @@ export const update = mutation({
       ([key, value]) =>
         key !== "updatedAt" && item[key as keyof typeof item] !== value,
     );
-    if (!changed) return { success: true };
+    if (!changed) return reportDroppedPrice({ success: true }, priceDropped);
     await ctx.db.patch(item._id, updates);
     await queueListActivity(ctx, item.listId, user._id);
 
-    return { success: true };
+    return reportDroppedPrice({ success: true }, priceDropped);
   },
 });
 

@@ -1,5 +1,6 @@
 import type { Id } from "@/convex/_generated/dataModel";
 import { useMemo } from "react";
+import { getPriceCurrencyNotice } from "./priceCurrencyNotice";
 import { summarizeShoppingList } from "./shoppingList";
 import { useCachedItems } from "./useCachedQuery";
 import { useOfflineItems } from "./useOfflineItems";
@@ -20,6 +21,10 @@ export function useShoppingList(
     isLoading,
   } = useCachedItems(listId, actions.queue);
   const summary = useMemo(() => summarizeShoppingList(items ?? []), [items]);
+  const priceNotice = useMemo(
+    () => getPriceCurrencyNotice(items ?? [], actions.priceNotices),
+    [actions.priceNotices, items],
+  );
 
   return {
     items,
@@ -27,5 +32,6 @@ export function useShoppingList(
     isLoading,
     ...summary,
     ...actions,
+    priceNotice,
   };
 }

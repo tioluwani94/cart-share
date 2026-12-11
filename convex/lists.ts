@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { shouldRejectNextShopClaim } from "../lib/shoppingList";
 import { mutation, query } from "./_generated/server";
+import { requireHouseholdCurrency } from "./moneyCurrency";
 
 /**
  * Get all non-archived lists for a household with item counts.
@@ -121,6 +122,8 @@ export const create = mutation({
     name: v.string(),
     category: v.optional(v.string()),
     tripBudgetPence: v.optional(v.number()),
+    // The currency the trip budget was typed in; none means pounds.
+    expectedCurrencyCode: v.optional(v.string()),
     setAsNextShop: v.optional(v.boolean()),
     onlyIfNoActiveList: v.optional(v.boolean()),
   },
@@ -150,6 +153,13 @@ export const create = mutation({
 
     if (!membership) {
       throw new Error("You are not a member of this household");
+    }
+
+    if (args.tripBudgetPence !== undefined) {
+      requireHouseholdCurrency(
+        await ctx.db.get(args.householdId),
+        args.expectedCurrencyCode,
+      );
     }
 
     if (args.setAsNextShop && args.onlyIfNoActiveList) {
@@ -370,6 +380,8 @@ export const update = mutation({
     name: v.optional(v.string()),
     category: v.optional(v.string()),
     tripBudgetPence: v.optional(v.union(v.number(), v.null())),
+    // The currency the trip budget was typed in; none means pounds.
+    expectedCurrencyCode: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     // Validate authentication
@@ -401,6 +413,14 @@ export const update = mutation({
 
     if (!membership) {
       throw new Error("You do not have access to this list");
+    }
+
+    // Removing a trip budget needs no currency.
+    if (typeof args.tripBudgetPence === "number") {
+      requireHouseholdCurrency(
+        await ctx.db.get(list.householdId),
+        args.expectedCurrencyCode,
+      );
     }
 
     // Build update object
