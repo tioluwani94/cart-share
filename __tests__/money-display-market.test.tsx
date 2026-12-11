@@ -214,7 +214,7 @@ describe("amounts in a U.S. household", () => {
         tripBudgetPence={5000}
       />
     );
-    expect(texts(render(summary(1234)))).toContain("$12.34 planned");
+    expect(texts(render(summary(1234)))).toContain("$12.34 planned before tax");
     act(() => renderer?.unmount());
     expect(texts(render(summary(0)))).toContain("$50.00 budget");
   });
@@ -281,7 +281,7 @@ describe("amounts in a U.S. household", () => {
     const shown = texts(tree);
     expect(shown).toContain("$45.67");
     expect(shown).toContain("Feb 28, 2027");
-    expect(shown).toContain("$5.00 over plan · $50.00 trip budget");
+    expect(shown).toContain("$5.00 over plan · plan before tax · $50.00 trip budget");
   });
 
   it("shows the receipt's date and total in the household's style", () => {

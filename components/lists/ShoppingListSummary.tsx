@@ -1,6 +1,7 @@
 import { Text, View } from "react-native";
 import { ProgressBar } from "@/components/ui";
 import { formatMoney } from "@/lib/formatters";
+import { MARKETS } from "@/lib/markets";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 
 /** The same hierarchy and progress language for active and secondary shops. */
@@ -22,6 +23,10 @@ export function ShoppingListSummary({
   tripBudgetPence?: number;
 }) {
   const market = useHouseholdMarket();
+  // U.S. and Canadian shelf prices exclude the sales tax added at the register.
+  const planned = MARKETS[market.marketCountryCode].taxAddedAtRegister
+    ? "planned before tax"
+    : "planned";
   return (
     <View>
       <View className="pr-14">
@@ -53,7 +58,7 @@ export function ShoppingListSummary({
         </Text>
         <Text className="text-sm font-semibold text-ink-secondary">
           {plannedTotalPence > 0
-            ? `${formatMoney(plannedTotalPence, market)} planned`
+            ? `${formatMoney(plannedTotalPence, market)} ${planned}`
             : tripBudgetPence !== undefined
               ? `${formatMoney(tripBudgetPence, market)} budget`
               : "Prices optional"}

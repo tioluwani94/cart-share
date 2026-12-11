@@ -1,6 +1,7 @@
 import { Id } from "@/convex/_generated/dataModel";
 import { calculatePlanVariance } from "@/lib/budget";
 import { formatFriendlyDate, formatMoney } from "@/lib/formatters";
+import { MARKETS } from "@/lib/markets";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { themeColors } from "@/lib/theme";
 import * as Haptics from "expo-haptics";
@@ -62,6 +63,10 @@ export function SessionHistoryCard({
               ? "under plan"
               : "over plan"
         }`
+      : null,
+    // U.S. and Canadian plans exclude the sales tax that the paid total includes.
+    variance && MARKETS[market.marketCountryCode].taxAddedAtRegister
+      ? "plan before tax"
       : null,
     tripBudgetPence !== undefined
       ? `${formatMoney(tripBudgetPence, market)} trip budget`

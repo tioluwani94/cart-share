@@ -14,6 +14,7 @@ import {
 } from "@/components/ui";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import type { ReceiptTotalCheck } from "@/convex/receiptTotal";
 import { useAnalytics } from "@/lib/AnalyticsContext";
 import { getItemCountBucket } from "@/lib/analytics";
 import { keyboardDismissScrollProps } from "@/lib/keyboard";
@@ -77,6 +78,8 @@ export default function ReceiptConfirmScreen() {
   const [receiptUploadId, setReceiptUploadId] =
     useState<Id<"receiptUploads"> | null>(null);
   const [extractedTotal, setExtractedTotal] = useState<number | null>(null); // Minor units of the household currency
+  const [totalCheck, setTotalCheck] = useState<ReceiptTotalCheck>("normal");
+  const [entryNotice, setEntryNotice] = useState<string | undefined>();
   const [manualAmount, setManualAmount] = useState("");
   const [paidBy, setPaidBy] = useState<"joint" | Id<"users">>("joint");
   const [storeName, setStoreName] = useState("");
@@ -108,9 +111,16 @@ export default function ReceiptConfirmScreen() {
         });
 
         if (!mounted.current) return;
+        if (result.unsupportedMarket) {
+          // Keep the photo and ask for the total instead of guessing it.
+          setEntryNotice("Receipt reading isn't available in your country yet.");
+          setScreenState("manual_entry");
+          return;
+        }
         if (result.success && result.extractedTotal !== null) {
           // Success! Found the total
           setExtractedTotal(result.extractedTotal);
+          setTotalCheck(result.check ?? "normal");
           setScreenState("success");
 
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -334,6 +344,7 @@ export default function ReceiptConfirmScreen() {
     }
 
     setExtractedTotal(totalPence);
+    setTotalCheck("normal");
     setScreenState("success");
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -430,6 +441,7 @@ export default function ReceiptConfirmScreen() {
           <ScanSuccess
             photoUri={photoUri}
             extractedTotal={extractedTotal}
+            check={totalCheck}
             handleConfirm={handleConfirm}
             handleNotQuite={handleNotQuite}
             paidBy={paidBy}
@@ -462,6 +474,7 @@ export default function ReceiptConfirmScreen() {
             handleManualSubmit={handleManualSubmit}
             handleSkip={handleSkipFinancialDetails}
             errorMessage={errorMessage}
+            notice={entryNotice}
           />
         );
 

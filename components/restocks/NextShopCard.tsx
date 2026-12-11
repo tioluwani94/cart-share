@@ -2,6 +2,7 @@ import { CalendarDays, Pencil } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 import { themeColors } from "@/lib/theme";
 import { formatMoney, timeOfDayFormatOptions } from "@/lib/formatters";
+import { MARKETS } from "@/lib/markets";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import type { ShoppingMode } from "@/lib/shoppingList";
 
@@ -35,9 +36,13 @@ export function NextShopCard({
     new Intl.DateTimeFormat(locale, { ...options, timeZone }).format(
       plannedFor!,
     );
+  // U.S. and Canadian shelf prices exclude the sales tax added at the register.
+  const planned = MARKETS[market.marketCountryCode].taxAddedAtRegister
+    ? "planned before tax"
+    : "planned";
   const amount =
     plannedTotalPence > 0
-      ? `${formatMoney(plannedTotalPence, market)} planned`
+      ? `${formatMoney(plannedTotalPence, market)} ${planned}`
       : tripBudgetPence !== undefined
         ? `${formatMoney(tripBudgetPence, market)} budget`
         : null;

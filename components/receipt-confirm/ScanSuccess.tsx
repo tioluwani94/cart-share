@@ -1,7 +1,9 @@
 import { Button, Input } from "@/components/ui";
 import type { Id } from "@/convex/_generated/dataModel";
+import type { ReceiptTotalCheck } from "@/convex/receiptTotal";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/formatters";
+import { MARKETS } from "@/lib/markets";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { themeColors } from "@/lib/theme";
 import { CheckCircle2 } from "lucide-react-native";
@@ -12,8 +14,10 @@ import { RECEIPT_STATE_ENTER } from "./receiptStateMotion";
 interface ScanSuccessProps {
   /** URI of the receipt photo to display */
   photoUri?: string;
-  /** Extracted total amount in pence */
+  /** Extracted total in minor units of the household currency */
   extractedTotal: number | null;
+  /** "careful" when the total was read from a card payment line */
+  check?: ReceiptTotalCheck;
   /** Handler for confirming the extracted total */
   handleConfirm: () => void;
   /** Handler for editing the extracted total */
@@ -33,6 +37,7 @@ export const ScanSuccess = (props: ScanSuccessProps) => {
   const {
     photoUri,
     extractedTotal,
+    check,
     handleConfirm,
     handleNotQuite,
     onPaidByChange,
@@ -43,6 +48,9 @@ export const ScanSuccess = (props: ScanSuccessProps) => {
     errorMessage,
   } = props;
   const market = useHouseholdMarket();
+  // U.S. and Canadian shelf prices exclude sales tax, so the paid total must include it.
+  const taxAddedAtRegister =
+    MARKETS[market.marketCountryCode].taxAddedAtRegister;
 
   return (
     <Animated.View entering={RECEIPT_STATE_ENTER} className="w-full items-center">
@@ -51,8 +59,20 @@ export const ScanSuccess = (props: ScanSuccessProps) => {
       </View>
 
       <Text className="text-center text-3xl font-heading tracking-tight text-ink">
-        Receipt total found
+        {taxAddedAtRegister ? "Check the total you paid" : "Receipt total found"}
       </Text>
+
+      {taxAddedAtRegister ? (
+        <Text className="mt-2 text-center text-[17px] leading-6 text-ink-secondary">
+          Including tax
+        </Text>
+      ) : null}
+
+      {taxAddedAtRegister && check === "careful" ? (
+        <Text className="mt-2 max-w-sm text-center text-[15px] leading-5 text-ink-secondary">
+          Read from the card payment. Check it's the full total.
+        </Text>
+      ) : null}
 
       {/* Large extracted total */}
       {extractedTotal !== null && (
