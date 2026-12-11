@@ -420,7 +420,8 @@ export function isValidTimeZone(timeZone: string): boolean;
 
 New functions in `lib/formatters.ts`, as built in phase 2. The old GBP
 wrappers stay only for the unedited UK tests, and a test keeps app code off
-them. `formatMonthLabel` comes with the Spending tab's months in phase 3.
+them. `formatMonthLabel` came with the Spending tab's months in phase 3; for
+en-GB it gives the labels the server gave before.
 
 ```ts
 export interface MoneyContext { locale: string; currencyCode: CurrencyCode }
@@ -500,6 +501,30 @@ also takes the market's clock: `Sunday 1:30 PM` for a U.S. household and
 - **Time-zone data skew:** Convex, iOS and Node each ship their own time-zone
   database. Month maths runs only on the server, so a rule change cannot split
   two partners' totals.
+
+**As built in phase 3:**
+
+- **Month start:** `getMonthRangeInTimeZone` starts a month at the earliest
+  instant that reads 00:00 on the 1st.
+  - If a clock change skips that midnight, the month starts when the clocks
+    jump. In Node 23.5's zone data this happens in Asuncion, October 2028.
+  - If a clock change repeats it, the month starts at the first of the two
+    midnights. This happens in Havana, November 2026.
+  - Tests cover both.
+- **Queries:** `getMonthlySessionCount` and `getMonthlySpendingHistory` take an
+  optional `year` and `month`. Builds that send neither get the household's
+  current month. A year without a month, or a month without a year, is
+  refused. The history query reads its six months in one index range.
+- **Client:** `useHouseholdMonth()` (`lib/useHouseholdMonth.ts`) gives the
+  household's current month.
+  - It checks again just after the next month starts in the household zone,
+    and whenever the app returns to the foreground.
+  - The timer waits at most a day, so a 31-day month never overflows it.
+  - Its value changes only when the month does.
+  - The Spending tab sends this month to `getMonthlyTotal` and
+    `getMonthlySpendingHistory`, and names it in `TotalDisplay`.
+- **`lib/ukCalendar.ts`** stays as a deprecated London wrapper, so its UK test
+  passes unedited. Nothing else calls it.
 
 ### 5.5 Receipts
 
@@ -647,7 +672,8 @@ were checked.
 | --- | --- | --- | --- | --- |
 | `lib/markets.ts` (new) | registry, `resolveHouseholdMarket`, `marketFromRegion`, `isValidTimeZone` | none | New (§5.2) | 1 |
 | `lib/householdCalendar.ts` (new) | `getMonthRangeInTimeZone`, `getYearMonthInTimeZone`, `getRecentMonthsInTimeZone` | none | Generalised from `ukCalendar`, with the midnight guard | 3 |
-| `lib/ukCalendar.ts` | `getUkMonthRange` (54-62), `getUkYearMonth` (64-70) | London only | Delete once its callers move | 3 |
+| `lib/ukCalendar.ts` | `getUkMonthRange` (54-62), `getUkYearMonth` (64-70) | London only | As built: kept as a deprecated wrapper over `householdCalendar` for its unedited test; no other caller | 3 |
+| `lib/useHouseholdMonth.ts` (new) | `useHouseholdMonth` | none | The household's current month; checked again at the next month's start and on foreground | 3 |
 | `lib/formatters.ts` | constants (1-3), `dateContext` (15-20), `formatCurrencyFromPence` (34-39), `formatChartCurrencyFromPence` (41-49), `formatCurrencyInput` (55-71), `parseCurrencyInputToPence` (73-81), date functions (83-168), `createMarketFormatters` (170-180) | GBP, en-GB and London defaults; commas stripped | §5.3 functions; defaults only through the resolver; comma-decimal support | 2 |
 | `lib/formatAmount.ts` | alias (1) | GBP alias | Delete | 2 |
 | `lib/useHouseholdMarket.tsx` (new) | `HouseholdMarketProvider`, `useHouseholdMarket` | none | Context from the cached household plus iPhone settings | 2 |
@@ -699,7 +725,7 @@ were checked.
 | `household-setup.tsx` | `HouseholdSetupScreen` (20, 36) | sends the name only | Send the iPhone's region and zone; show a market confirmation when more than one market is enabled | 1 (arguments), 6 (UI) |
 | `join-household.tsx` | `JoinHouseholdScreen` (22) | none | Send `supportsMarkets: true`; moved to phase 2, once the app can show a non-GB household | 2 |
 | `restock-setup.tsx` | `RestockSetupScreen` (107, 114, 165-173) | London fallback; analytics market "GB" | Use the household zone and market | 1 |
-| `(tabs)/analytics.tsx` | `AnalyticsScreen` (70-78) | the phone's month | Month in the household zone, passed to all three queries | 3 |
+| `(tabs)/analytics.tsx` | `AnalyticsScreen` (70-78) | the phone's month | Month in the household zone (`useHouseholdMonth`), passed to `getMonthlyTotal`, `getMonthlySpendingHistory` and `TotalDisplay`; the tab doesn't call `getMonthlySessionCount` | 3 |
 | `settings.tsx` | `formatReminderTime` (80-84); budget prefill (195, 295); budget display (652); quiet hours (852, 871) | 24-hour; `toFixed`; raw zone ID | `formatTimeOfDay`, `minorUnitsToInput`, `formatMoney`, place names. New rows: country and currency (read-only, or the owner's change per D3), household zone, my reminder zone | 2, 6 |
 | `list/[id].tsx` | `ShoppingListDetail` (45, 303, 311, 494, 551, 557) | £ icon; "Budget in pounds" | Currency icon; "Budget in" the currency's units (§2); `formatMoney`; `parseMoneyInput` | 2 |
 | `receipt-confirm.tsx` | `ReceiptConfirmScreen` (77, 103-110, 327, 345) | pence comments; `toFixed` | `parseMoneyInput`, `minorUnitsToInput`; pass `check` through | 2, 4 |
@@ -726,7 +752,7 @@ were checked.
 | `restocks/QuickCheckSection.tsx` | dates (269-272) | already pass the household locale and zone | No change; check in §8.5 | none |
 | `restocks/NextShopScheduleSheet.tsx` | `NextShopScheduleSheet` (137, 195) | headers M T W T F S S; zone ID | Headers from the first weekday; the zone's city (§2) | 2 |
 | `restocks/shopping-time-picker.tsx`, `restocks/shopping-time-picker.web.tsx` | `ShoppingTimePicker` (26, 46-48; web 24) | "Time (24-hour)"; `locale="en-GB"` | The iPhone's clock; "Time" on a 12-hour clock, "Time (24-hour)" on a 24-hour one (§2); the web picker is unchanged | 2 |
-| `analytics/TotalDisplay.tsx` | `TotalDisplay` (17, 27-33, 64-68) | London month; GBP | Month name in the household zone; `formatMoney` | 2, 3 |
+| `analytics/TotalDisplay.tsx` | `TotalDisplay` (17, 27-33, 64-68) | London month; GBP | Month name in the household zone and locale, from an optional `month` prop; `formatMoney` | 2, 3 |
 | `analytics/SessionHistoryCard.tsx` | `SessionHistoryCard` (39, 46, 56-65) | London date; GBP; variance | Household context; "before tax" note (D8) | 2, 4 |
 | `analytics/ReceiptImageViewer.tsx` | `ReceiptImageViewer` (131-133) | London date; GBP | Household context | 2 |
 | `analytics/SpendingChart.tsx` | `SpendingChart`, `Tooltip` (144, 181, 208, 287, 316) | GBP; label from the server | `formatChartMoney`; label made on the client | 2, 3 |
@@ -736,8 +762,9 @@ were checked.
 
 Keep every UK assertion and add market cases alongside:
 
-- `lib/formatters.test.ts`, `lib/ukCalendar.test.ts` (moves to
-  `householdCalendar.test.ts`), `lib/notificationSchedule.test.ts`,
+- `lib/formatters.test.ts`, `lib/ukCalendar.test.ts` (as built, it stays
+  unedited, and `householdCalendar.test.ts` repeats its London cases),
+  `lib/notificationSchedule.test.ts`,
   `lib/shopSchedule.test.ts`, `lib/budget.test.ts`, `lib/analytics.test.ts`,
   `lib/useRestockDecisionActions.test.tsx`, `lib/offlineQueue.test.ts`;
 - `convex/receiptTotal.test.ts`, `convex/sessions.test.ts`,
@@ -789,7 +816,9 @@ Keep every UK assertion and add market cases alongside:
   - one minute earlier is the previous day;
   - `endExclusive` equals the next month's start.
 
-  The whole check takes about 0.6 s in Node.
+  The whole check takes about 0.6 s in Node, and about 1.3 s in Jest.
+- *Starts a month whose midnight a clock change skips or repeats* (Asuncion,
+  October 2028; Havana, November 2026), on the 1st and no earlier.
 - *Keeps the London results:* `getMonthRangeInTimeZone(2026, 3, "Europe/London")`
   equals `{ start: Date.UTC(2026, 2, 31, 23), endExclusive: Date.UTC(2026, 3, 30, 23) }`.
 - *Fixed vectors* (computed with Node 23.5, ICU 76.1, tzdata 2024b):
@@ -944,6 +973,16 @@ Keep every UK assertion and add market cases alongside:
 - **Spending tab:** with the phone's clock at 2027-03-01T05:00Z and a
   Los Angeles household, the month shown is February.
 
+As built in phase 3:
+
+| File | Tests |
+| --- | --- |
+| `lib/householdCalendar.test.ts` | Month ranges |
+| `convex/sessionMonths.test.ts` | The three month queries |
+| `lib/useHouseholdMonth.test.tsx` | Rollover, foreground and value stability |
+| `__tests__/spending-month-market.test.tsx` | The tab's query arguments |
+| `__tests__/spending-month-labels.test.tsx` | Month names in `TotalDisplay` and the chart: U.S. "Sep", UK "Sept" |
+
 ### 8.5 Device and daylight-saving checks (manual)
 
 Hermes formats with iOS, not with the Node ICU that Jest uses, so check on a
@@ -986,6 +1025,9 @@ physical iPhone.
 - **Month ends:** record trips at 23:50 local time on the last day and at 00:10
   on the 1st, in New York, Phoenix, Honolulu, Sydney and Auckland. Each must
   land in the right month on both devices.
+- **Spending tab rollover:** leave the Spending tab open across midnight at a
+  month's end, and also background the app across it. Both times the tab must
+  show the new month without a relaunch.
 
 ### 8.6 Two-device sync (manual; two iPhones, or an iPhone and a simulator)
 
@@ -1055,7 +1097,7 @@ review cycles.
 | --- | --- | --- | --- | --- | --- |
 | 1 | Market model: resolver, `create`/`join` arguments, `completeSetup` fix, zone validation, read-only count | 3–4 | D2, D4, D5 | No | Yes |
 | 2 | Formatting: formatters, provider, 22 call sites, 5 amount fields, icons, copy, times, week start, push copy | 4–6 | 1 | Only the comma fix, zone names, and dates for the few UK households stored outside London (§2) | Yes; wording goes through V2 review |
-| 3 | Months: `householdCalendar`, three session queries on the index, the Spending tab's month | 2–3 | 1 | No | Yes |
+| 3 | Months: `householdCalendar`, three session queries on the index, the Spending tab's month | 2–3 | 1 | Only for the few UK households stored outside London, whose months follow that zone (§2). An iPhone abroad now sees London's month, as the heading already named it | Yes |
 | 4 | Receipts: GB refactor and U.S. adapter, `vision`, U.S. and Canada copy, fixtures | 3–4, plus receipt collection | 1, 2 | No | Yes |
 | 5 | Offline replay: currency stamping, server guard, notice | 2–3 | 1, 2, D6 | No | Yes |
 | 6 | Household-setup and Settings UI; U.S. content | 4–5 | 1–5, V2 designs | Not until a second market is enabled | No: design inside V2 |
