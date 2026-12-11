@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { resolveHouseholdMarket } from "../lib/markets";
 import type { Doc, Id } from "./_generated/dataModel";
 import {
   internalQuery,
@@ -139,7 +140,10 @@ export const deleteFile = mutation({
   },
 });
 
-/** Internal authorization lookup used by the OCR action. */
+/**
+ * Internal authorization lookup used by the OCR action. It also gives the
+ * household's market, so the receipt is read with that market's rules.
+ */
 export const getAuthorizedUploadForProcessing = internalQuery({
   args: {
     receiptUploadId: v.id("receiptUploads"),
@@ -147,6 +151,18 @@ export const getAuthorizedUploadForProcessing = internalQuery({
   },
   handler: async (ctx, { receiptUploadId, clerkId }) => {
     const user = await getUserByClerkId(ctx, clerkId);
-    return requireReceiptAccessForUser(ctx, receiptUploadId, user);
+    const receiptUpload = await requireReceiptAccessForUser(
+      ctx,
+      receiptUploadId,
+      user,
+    );
+    const { marketCountryCode, currencyCode } = resolveHouseholdMarket(
+      await ctx.db.get(receiptUpload.householdId),
+    );
+    return {
+      storageId: receiptUpload.storageId,
+      marketCountryCode,
+      currencyCode,
+    };
   },
 });
