@@ -148,6 +148,14 @@ Also answered on 10 December 2026:
 - **Zone names** (phase 2). Settings and the Next shop schedule sheet show the
   zone's city ("London", "New York") instead of its ID. The schedule sheet is
   a third UK-visible change, approved with the wording.
+- **Trip and receipt dates** (phase 2 review). They follow the household's
+  stored zone, like its Next shop times. Almost every UK household stores
+  Europe/London and sees no change. A UK household set up on an iPhone in
+  another zone stores that zone, so its trip and receipt dates move to it.
+  Its month totals follow in phase 3. Approved.
+- **Pantry quantity** (phase 2 review). The Pantry "Usual quantity" field
+  also reads the iPhone's decimal mark, so "1,5" is accepted on a
+  comma-decimal iPhone. Approved as part of the comma-decimal fix.
 
 ## 3. Constraints and approval gates
 
@@ -404,7 +412,9 @@ export function isValidTimeZone(timeZone: string): boolean;
   - accept the iPhone's decimal separator (`getLocales()[0].decimalSeparator`),
     so "12,50" means 12.50 on comma-decimal phones;
   - do not insert "," grouping while typing when the phone's decimal separator
-    is ",".
+    is ",";
+  - if the iPhone's number format changes while a field is open, rewrite the
+    typed text for the new mark, so "12.50" isn't read as 1250.
 - **Month labels:** the client formats them from `{ year, month }` in the
   household locale. The server keeps returning `label` for old builds.
 
@@ -694,6 +704,7 @@ were checked.
 | `list/[id].tsx` | `ShoppingListDetail` (45, 303, 311, 494, 551, 557) | £ icon; "Budget in pounds" | Currency icon; "Budget in" the currency's units (§2); `formatMoney`; `parseMoneyInput` | 2 |
 | `receipt-confirm.tsx` | `ReceiptConfirmScreen` (77, 103-110, 327, 345) | pence comments; `toFixed` | `parseMoneyInput`, `minorUnitsToInput`; pass `check` through | 2, 4 |
 | `notification-setup.tsx` | `NotificationSetupScreen` (196-197) | "20:00–08:00" | `formatTimeOfDay` | 2 |
+| `(tabs)/pantry.tsx` | `PantryScreen` quantity prefill and save (146-150, 172) | `Number()` rejects "1,5" | `quantityToInput`, `parseQuantityInput` with the iPhone's decimal mark (§2) | 2 |
 | `(tabs)/index.tsx`, `(tabs)/shop.tsx` | date props (index 305-306, 355-356; shop 102-103, 402-405) | already pass the household locale and zone | No change; check in §8.5 | none |
 
 ### 6.4 Components (`components/`)
@@ -945,6 +956,12 @@ physical iPhone.
     Week and Number Format.
 
   iOS simulators share the Mac's zone.
+- **Clock and number format:**
+  - with 24-Hour Time on and then off, check times (including the shop-time
+    spinner) on a UK iPhone ("18:00", then "6:00 pm") and for a U.S. household
+    ("18:00", then "6:00 PM");
+  - with an amount typed but not saved, change Number Format, return to the
+    app, and check that the amount is unchanged.
 - **Matrix:** check money, dates, times, week start and amount entry, including
   on one comma-decimal region, for:
   - en-US: New York, Phoenix and Honolulu;
@@ -1037,7 +1054,7 @@ review cycles.
 | Phase | Work | Days | Depends on | Visible to UK users? | During V2 design? |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Market model: resolver, `create`/`join` arguments, `completeSetup` fix, zone validation, read-only count | 3–4 | D2, D4, D5 | No | Yes |
-| 2 | Formatting: formatters, provider, 22 call sites, 5 amount fields, icons, copy, times, week start, push copy | 4–6 | 1 | Only the comma fix and zone names | Yes; wording goes through V2 review |
+| 2 | Formatting: formatters, provider, 22 call sites, 5 amount fields, icons, copy, times, week start, push copy | 4–6 | 1 | Only the comma fix, zone names, and dates for the few UK households stored outside London (§2) | Yes; wording goes through V2 review |
 | 3 | Months: `householdCalendar`, three session queries on the index, the Spending tab's month | 2–3 | 1 | No | Yes |
 | 4 | Receipts: GB refactor and U.S. adapter, `vision`, U.S. and Canada copy, fixtures | 3–4, plus receipt collection | 1, 2 | No | Yes |
 | 5 | Offline replay: currency stamping, server guard, notice | 2–3 | 1, 2, D6 | No | Yes |
