@@ -327,7 +327,7 @@ describe("amounts in a U.S. household", () => {
       sessionCount: totalPence > 0 ? 1 : 0,
     });
     const tree = render(
-      <SpendingChart data={[month(1, "Jan", 4500), month(2, "Feb", 0)]} />,
+      <SpendingChart data={[month(0, "Jan", 4500), month(1, "Feb", 0)]} />,
     );
     expect(texts(tree)).toContain("$45");
     expect(labels(tree)).toContain(

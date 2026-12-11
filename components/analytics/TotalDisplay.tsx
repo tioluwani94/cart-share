@@ -1,4 +1,5 @@
-import { formatMoney, formatMonthName } from "@/lib/formatters";
+import { formatMoney, formatMonthLabel } from "@/lib/formatters";
+import { getYearMonthInTimeZone, type YearMonth } from "@/lib/householdCalendar";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { cn } from "@/lib/cn";
 import { Text, View } from "react-native";
@@ -8,15 +9,23 @@ export function TotalDisplay({
   sessionCount,
   monthlyBudgetPence,
   remainingPence,
+  month,
 }: {
   amount: number;
   sessionCount: number;
   monthlyBudgetPence?: number;
   remainingPence?: number;
+  /** The month the amount is for; the household's current month if omitted. */
+  month?: YearMonth;
 }) {
   const market = useHouseholdMarket();
   const formatAmount = (minorUnits: number) => formatMoney(minorUnits, market);
-  const monthName = formatMonthName(Date.now());
+  const shownMonth =
+    month ?? getYearMonthInTimeZone(Date.now(), market.planningTimeZone);
+  const monthName = formatMonthLabel(shownMonth.year, shownMonth.month, {
+    locale: market.locale,
+    style: "long",
+  });
   const hasBudget =
     monthlyBudgetPence !== undefined && remainingPence !== undefined;
   const progress = hasBudget

@@ -4,11 +4,17 @@ import {
   calculateMonthlyRemaining,
   calculatePlannedTotal,
 } from "../lib/budget";
-import { formatMonthShort } from "../lib/formatters";
-import { getUkMonthRange, getUkYearMonth } from "../lib/ukCalendar";
+import { formatMonthLabel } from "../lib/formatters";
+import {
+  getMonthRangeInTimeZone,
+  getRecentMonthsInTimeZone,
+  getYearMonthInTimeZone,
+  type YearMonth,
+} from "../lib/householdCalendar";
+import { resolveHouseholdMarket } from "../lib/markets";
 import { recordCompletedShop } from "./restocks";
 import type { Doc, Id } from "./_generated/dataModel";
-import type { MutationCtx } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
 
 async function finishList(
@@ -472,8 +478,53 @@ export const getByDateRange = query({
 });
 
 /**
- * Get total spending for a household in a given month.
- * Returns the sum of all session amounts in pence.
+ * The month a query reports on: the one the app sent, or, for builds that
+ * send none, the household's current month by the server's clock.
+ */
+function requestedOrCurrentMonth(
+  args: { year?: number; month?: number },
+  timeZone: string,
+): { month: YearMonth; fromServerClock: boolean } {
+  if (args.year === undefined && args.month === undefined) {
+    return {
+      month: getYearMonthInTimeZone(Date.now(), timeZone),
+      fromServerClock: true,
+    };
+  }
+  if (args.year === undefined || args.month === undefined) {
+    throw new Error("Send the year and month together");
+  }
+  return { month: { year: args.year, month: args.month }, fromServerClock: false };
+}
+
+/**
+ * The household's trips from `start` until `endExclusive`, by the date index.
+ * For a month from the server's clock, it reads on to the newest trip: Convex
+ * re-runs a query when what it read changes, not when time passes, so a trip
+ * in a new month must still re-run the query and move it on.
+ */
+async function tripsBetween(
+  ctx: QueryCtx,
+  householdId: Id<"households">,
+  start: number,
+  endExclusive: number,
+  readOn: boolean,
+): Promise<Doc<"shoppingSessions">[]> {
+  const trips = await ctx.db
+    .query("shoppingSessions")
+    .withIndex("by_household_and_date", (q) => {
+      const fromStart = q
+        .eq("householdId", householdId)
+        .gte("sessionDate", start);
+      return readOn ? fromStart : fromStart.lt("sessionDate", endExclusive);
+    })
+    .collect();
+  return trips.filter((trip) => trip.sessionDate < endExclusive);
+}
+
+/**
+ * Total spending for a household in one month of its own calendar.
+ * Amounts are minor units of the household currency.
  */
 export const getMonthlyTotal = query({
   args: {
@@ -508,52 +559,53 @@ export const getMonthlyTotal = query({
       throw new Error("You are not a member of this household");
     }
 
-    // Budget months follow Europe/London calendar boundaries, including BST.
-    const { start: startDate, endExclusive } = getUkMonthRange(
+    // Months start at midnight in the household's zone, clock changes included.
+    const household = await ctx.db.get(args.householdId);
+    const { planningTimeZone } = resolveHouseholdMarket(household);
+    const { start, endExclusive } = getMonthRangeInTimeZone(
       args.year,
       args.month,
+      planningTimeZone,
     );
 
-    // Get all sessions for the household in the date range
-    const allSessions = await ctx.db
-      .query("shoppingSessions")
-      .withIndex("by_household", (q) => q.eq("householdId", args.householdId))
-      .collect();
+    const monthSessions = await tripsBetween(
+      ctx,
+      args.householdId,
+      start,
+      endExclusive,
+      false,
+    );
 
-    // Filter by date range and sum amounts
-    const totalPence = allSessions
-      .filter(
-        (session) =>
-          session.sessionDate >= startDate && session.sessionDate < endExclusive
-      )
-      .reduce((sum, session) => sum + (session.totalAmount ?? 0), 0);
-
-    const household = await ctx.db.get(args.householdId);
+    const totalPence = monthSessions.reduce(
+      (sum, session) => sum + (session.totalAmount ?? 0),
+      0,
+    );
     const monthlyBudgetPence = household?.monthlyBudgetPence;
 
     return {
       totalPence,
+      // Deprecated: major units, kept for builds that still read it.
       totalPounds: totalPence / 100,
       monthlyBudgetPence,
       remainingPence:
         monthlyBudgetPence === undefined
           ? undefined
           : calculateMonthlyRemaining(monthlyBudgetPence, totalPence),
-      sessionCount: allSessions.filter(
-        (session) =>
-          session.sessionDate >= startDate && session.sessionDate < endExclusive
-      ).length,
+      sessionCount: monthSessions.length,
     };
   },
 });
 
 /**
- * Get the count of shopping sessions for a household in the current month.
- * Used for displaying fun stats like "You've shopped X times this month!"
+ * The number of trips in one month of the household's calendar: the month
+ * sent, or the household's current month for builds that send none.
  */
 export const getMonthlySessionCount = query({
   args: {
     householdId: v.id("households"),
+    // Optional so older builds can still call without them. 0 = January.
+    year: v.optional(v.number()),
+    month: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     // Validate authentication
@@ -582,35 +634,41 @@ export const getMonthlySessionCount = query({
       throw new Error("You are not a member of this household");
     }
 
-    const currentMonth = getUkYearMonth(Date.now());
-    const { start: startDate, endExclusive } = getUkMonthRange(
-      currentMonth.year,
-      currentMonth.month,
+    const household = await ctx.db.get(args.householdId);
+    const { planningTimeZone } = resolveHouseholdMarket(household);
+    const { month: shown, fromServerClock } = requestedOrCurrentMonth(
+      args,
+      planningTimeZone,
+    );
+    const { start, endExclusive } = getMonthRangeInTimeZone(
+      shown.year,
+      shown.month,
+      planningTimeZone,
     );
 
-    // Get all sessions for the household
-    const allSessions = await ctx.db
-      .query("shoppingSessions")
-      .withIndex("by_household", (q) => q.eq("householdId", args.householdId))
-      .collect();
+    const monthSessions = await tripsBetween(
+      ctx,
+      args.householdId,
+      start,
+      endExclusive,
+      fromServerClock,
+    );
 
-    // Count sessions in current month
-    const count = allSessions.filter(
-      (session) =>
-        session.sessionDate >= startDate && session.sessionDate < endExclusive
-    ).length;
-
-    return { count };
+    return { count: monthSessions.length };
   },
 });
 
 /**
- * Get spending totals for the last 6 months.
- * Returns an array of { month, year, totalPence, label } for chart display.
+ * Spending for the six months ending with the month sent, or with the
+ * household's current month for builds that send none. Oldest first, each
+ * month in the household's own calendar.
  */
 export const getMonthlySpendingHistory = query({
   args: {
     householdId: v.id("households"),
+    // Optional so older builds can still call without them. 0 = January.
+    year: v.optional(v.number()),
+    month: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     // Validate authentication
@@ -639,52 +697,41 @@ export const getMonthlySpendingHistory = query({
       throw new Error("You are not a member of this household");
     }
 
-    // Get all sessions for the household
-    const allSessions = await ctx.db
-      .query("shoppingSessions")
-      .withIndex("by_household", (q) => q.eq("householdId", args.householdId))
-      .collect();
+    const household = await ctx.db.get(args.householdId);
+    const { locale, planningTimeZone } = resolveHouseholdMarket(household);
+    const { month: latest, fromServerClock } = requestedOrCurrentMonth(
+      args,
+      planningTimeZone,
+    );
+    const months = getRecentMonthsInTimeZone(latest, 6, planningTimeZone);
 
-    // Generate last 6 months
-    const currentMonth = getUkYearMonth(Date.now());
-    const months: {
-      month: number;
-      year: number;
-      startDate: number;
-      endExclusive: number;
-      label: string;
-    }[] = [];
+    // One read for the six months, then each trip goes in its month.
+    const sessions = await tripsBetween(
+      ctx,
+      args.householdId,
+      months[0].start,
+      months[months.length - 1].endExclusive,
+      fromServerClock,
+    );
 
-    for (let i = 5; i >= 0; i--) {
-      const normalized = new Date(
-        Date.UTC(currentMonth.year, currentMonth.month - i, 1),
-      );
-      const year = normalized.getUTCFullYear();
-      const month = normalized.getUTCMonth();
-      const { start: startDate, endExclusive } = getUkMonthRange(year, month);
-      const label = formatMonthShort(Date.UTC(year, month, 15));
-
-      months.push({ month, year, startDate, endExclusive, label });
-    }
-
-    // Calculate totals for each month
-    const monthlyData = months.map(({ month, year, startDate, endExclusive, label }) => {
-      const monthSessions = allSessions.filter(
+    const monthlyData = months.map(({ month, year, start, endExclusive }) => {
+      const monthSessions = sessions.filter(
         (session) =>
-          session.sessionDate >= startDate &&
-          session.sessionDate < endExclusive,
+          session.sessionDate >= start && session.sessionDate < endExclusive,
       );
 
       const totalPence = monthSessions.reduce(
         (sum, session) => sum + (session.totalAmount ?? 0),
-        0
+        0,
       );
 
       return {
         month,
         year,
-        label,
+        // Builds before phase 3 show this; newer ones name months themselves.
+        label: formatMonthLabel(year, month, { locale, style: "short" }),
         totalPence,
+        // Deprecated: major units, kept for builds that still read it.
         totalPounds: totalPence / 100,
         sessionCount: monthSessions.length,
       };

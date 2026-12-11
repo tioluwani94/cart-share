@@ -17,6 +17,7 @@ import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { keyboardDismissScrollProps } from "@/lib/keyboard";
 import { themeColors } from "@/lib/theme";
+import { useHouseholdMonth } from "@/lib/useHouseholdMonth";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useUser } from "@clerk/expo";
 import { useQuery } from "convex/react";
@@ -67,20 +68,19 @@ export default function AnalyticsScreen() {
     useState<SessionWithReceiptUrl | null>(null);
   const [receiptViewerVisible, setReceiptViewerVisible] = useState(false);
   const household = useQuery(api.households.getCurrentHousehold);
-  const now = new Date();
-  const monthlyData = useQuery(
-    api.sessions.getMonthlyTotal,
-    household?._id
-      ? {
-          householdId: household._id,
-          year: now.getFullYear(),
-          month: now.getMonth(),
-        }
-      : "skip",
-  );
+  // The household's own month, so both partners see the same one.
+  const currentMonth = useHouseholdMonth();
+  const monthArgs = household?._id
+    ? {
+        householdId: household._id,
+        year: currentMonth.year,
+        month: currentMonth.month,
+      }
+    : "skip";
+  const monthlyData = useQuery(api.sessions.getMonthlyTotal, monthArgs);
   const spendingHistory = useQuery(
     api.sessions.getMonthlySpendingHistory,
-    household?._id ? { householdId: household._id } : "skip",
+    monthArgs,
   );
   const sessions = useQuery(
     api.sessions.getByHousehold,
@@ -156,6 +156,7 @@ export default function AnalyticsScreen() {
                 sessionCount={monthlyData.sessionCount}
                 monthlyBudgetPence={monthlyData.monthlyBudgetPence}
                 remainingPence={monthlyData.remainingPence}
+                month={currentMonth}
               />
               {spendingHistory && spendingHistory.length >= 2 && (
                 <View className="mt-5">

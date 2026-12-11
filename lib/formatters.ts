@@ -297,6 +297,21 @@ export function formatMonthName(
   }).format(timestamp);
 }
 
+/**
+ * A month's name in a locale, e.g. "Feb" or "February". `month` is 0-based,
+ * as the session queries return it; mid-month UTC keeps any zone out of it.
+ */
+export function formatMonthLabel(
+  year: number,
+  month: number,
+  options: { locale: string; style: "short" | "long" },
+): string {
+  return new Intl.DateTimeFormat(options.locale, {
+    month: options.style,
+    timeZone: "UTC",
+  }).format(Date.UTC(year, month, 15));
+}
+
 export function formatMonthShort(
   timestamp: number,
   options?: DateFormattingOptions,
