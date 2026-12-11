@@ -1,0 +1,7 @@
+# Project settings for pnpm. Since pnpm 11, .npmrc holds only auth and
+# registry settings, so keep pnpm settings here.
+
+# Flat, npm-style node_modules. React Native tooling and the Jest
+# transformIgnorePatterns in jest.config.js depend on it; with pnpm's
+# default isolated layout every test suite fails to load.
+nodeLinker: hoisted
