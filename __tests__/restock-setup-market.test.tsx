@@ -142,12 +142,21 @@ jest.mock("lucide-react-native", () => {
   };
 });
 
-let renderer: ReactTestRenderer;
+// Each test drives its own renderer. A test that times out keeps running,
+// and with one shared renderer it pressed buttons on the next test's screen.
+const mountedRenderers: ReactTestRenderer[] = [];
 
-async function finishSetup() {
+async function renderScreen() {
+  let renderer!: ReactTestRenderer;
   await act(async () => {
     renderer = TestRenderer.create(<RestockSetupScreen />);
   });
+  mountedRenderers.push(renderer);
+  return renderer;
+}
+
+async function finishSetup() {
+  const renderer = await renderScreen();
   for (let step = 0; step < 3; step += 1) {
     const next = renderer.root.findByProps({
       accessibilityLabel: "Continue setup",
@@ -172,7 +181,9 @@ describe("RestockSetupScreen market", () => {
   });
 
   afterEach(() => {
-    act(() => renderer?.unmount());
+    act(() => {
+      for (const renderer of mountedRenderers.splice(0)) renderer.unmount();
+    });
   });
 
   it("uses a U.S. household's zone when the iPhone reports none", async () => {
@@ -201,9 +212,7 @@ describe("RestockSetupScreen market", () => {
   it("tracks activation with the household's market", async () => {
     mockCalendars = [{ timeZone: "America/Phoenix" }];
 
-    await act(async () => {
-      renderer = TestRenderer.create(<RestockSetupScreen />);
-    });
+    await renderScreen();
 
     expect(mockAnalytics.track).toHaveBeenCalledWith(
       "activation started",
