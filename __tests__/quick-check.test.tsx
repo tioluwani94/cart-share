@@ -335,4 +335,12 @@ describe("native Quick check", () => {
     });
     expect(tree.root.findAllByProps({ testID: "card" })).toHaveLength(0);
   });
+  it("shows a choice that wasn't saved in alert red that's legible on the Plan background", () => {
+    mount({ ...props(), error: "That change wasn't saved. Please try again." });
+    const [alert] = tree.root.findAllByProps({ accessibilityRole: "alert" });
+    expect(alert.props.children).toBe("That change wasn't saved. Please try again.");
+    // Coral measures 4.4:1 on the Plan tab's #FAFAFA; red-700 is over 6:1.
+    expect(alert.props.className).toContain("text-red-700");
+    expect(alert.props.className).not.toContain("text-coral");
+  });
 });

@@ -5,7 +5,7 @@ import { MARKETS } from "@/lib/markets";
 import { useHouseholdMarket } from "@/lib/useHouseholdMarket";
 import { themeColors } from "@/lib/theme";
 import * as Haptics from "expo-haptics";
-import { ChevronRight, Receipt } from "lucide-react-native";
+import { ChevronRight, ReceiptText } from "lucide-react-native";
 import { useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 
@@ -99,7 +99,7 @@ export function SessionHistoryCard({
         </View>
       ) : (
         <View className="h-12 w-12 items-center justify-center rounded-xl bg-coral-soft">
-          <Receipt size={22} color={themeColors.coral} strokeWidth={2} />
+          <ReceiptText size={22} color={themeColors.coral} strokeWidth={2} />
         </View>
       )}
 

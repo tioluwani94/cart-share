@@ -17,8 +17,12 @@ interface MonthOverMonthComparisonProps {
   spendingHistory: MonthlyData[];
 }
 
-function calculatePercentageChange(current: number, previous: number): number {
-  if (previous === 0) return current > 0 ? 100 : 0;
+/** None against a month with no spending, where any spend would read as "+100%". */
+function calculatePercentageChange(
+  current: number,
+  previous: number,
+): number | null {
+  if (previous === 0) return null;
   return Math.round(((current - previous) / previous) * 100);
 }
 
@@ -55,7 +59,7 @@ export function MonthOverMonthComparison({
             : `${amount} ${isDown ? "less" : "more"}`}
         </Text>
       </View>
-      {difference !== 0 && (
+      {difference !== 0 && percentageChange !== null && (
         <Text className="text-sm font-semibold text-ink-secondary">
           {isDown ? "−" : "+"}
           {Math.abs(percentageChange)}%

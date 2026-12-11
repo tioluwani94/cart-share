@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui";
-import { Receipt } from "lucide-react-native";
+import { ReceiptText } from "lucide-react-native";
 import { Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { RECEIPT_STATE_ENTER } from "./receiptStateMotion";
@@ -20,7 +20,7 @@ export const UploadError = ({
   return (
     <Animated.View entering={RECEIPT_STATE_ENTER} className="w-full items-center">
       <View className="mb-5 h-16 w-16 items-center justify-center rounded-2xl bg-coral-soft">
-        <Receipt size={30} color="#D14D4D" strokeWidth={2} />
+        <ReceiptText size={30} color="#D14D4D" strokeWidth={2} />
       </View>
 
       <Text className="text-center text-3xl font-heading tracking-tight text-ink">

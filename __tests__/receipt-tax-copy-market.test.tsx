@@ -236,6 +236,16 @@ describe("receipt and plan wording where tax is added at the register", () => {
     }
   });
 
+  it("asks a household to check the total they paid after typing it too", () => {
+    const typed = React.cloneElement(scanSuccess("normal"), { totalSource: "manual" });
+    for (const market of [UNITED_STATES, CANADA]) {
+      const shown = texts(render(typed, market));
+      expect(shown).toContain("Check the total you paid");
+      expect(shown).toContain("Including tax");
+      expect(shown).not.toContain("Your shop total");
+    }
+  });
+
   it("mentions tax when a shop is finished", () => {
     for (const market of [UNITED_STATES, CANADA]) {
       const shown = texts(render(finishShopSheet, market));

@@ -328,7 +328,7 @@ export function QuickCheckSection({
       {error && (
         <Text
           accessibilityRole="alert"
-          className="mt-3 text-center text-sm leading-5 text-coral"
+          className="mt-3 text-center text-sm leading-5 text-red-700"
         >
           {error}
         </Text>

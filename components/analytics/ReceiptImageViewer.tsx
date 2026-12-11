@@ -11,7 +11,7 @@ import {
   X,
   ZoomIn,
   ZoomOut,
-  Receipt as ReceiptIcon,
+  ReceiptText as ReceiptIcon,
 } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { formatDateWithWeekday, formatMoney } from "@/lib/formatters";

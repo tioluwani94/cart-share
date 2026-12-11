@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import { Camera, Check, Receipt } from "lucide-react-native";
+import { Camera, Check, ReceiptText } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import {
   GlassBottomSheet,
@@ -159,7 +159,7 @@ export const FinishShopSheet = forwardRef<
               {isFinishing ? (
                 <ActivityIndicator color={themeColors.secondaryInk} />
               ) : (
-                <Receipt size={22} color={themeColors.secondaryInk} />
+                <ReceiptText size={22} color={themeColors.secondaryInk} />
               )}
             </View>
             <View className="ml-3 flex-1">
@@ -183,7 +183,7 @@ export const FinishShopSheet = forwardRef<
           </Text>
         )}
         {finishError && (
-          <Text className="mt-3 text-sm text-red-600">{finishError}</Text>
+          <Text className="mt-3 text-sm text-red-700">{finishError}</Text>
         )}
       </GlassBottomSheetScrollView>
     </GlassBottomSheet>

@@ -3,7 +3,10 @@ import { OcrError } from "@/components/receipt-confirm/OcrError";
 import { ProcessingReceipt } from "@/components/receipt-confirm/ProcessingReceipt";
 import { SavingSession } from "@/components/receipt-confirm/SavingSession";
 import { ScanningOverlay } from "@/components/receipt-confirm/ScanningOverlay";
-import { ScanSuccess } from "@/components/receipt-confirm/ScanSuccess";
+import {
+  ScanSuccess,
+  type ReceiptTotalSource,
+} from "@/components/receipt-confirm/ScanSuccess";
 import { UploadError } from "@/components/receipt-confirm/UploadError";
 import { UploadingReceipt } from "@/components/receipt-confirm/UploadingReceipt";
 import {
@@ -80,6 +83,7 @@ export default function ReceiptConfirmScreen() {
     useState<Id<"receiptUploads"> | null>(null);
   const [extractedTotal, setExtractedTotal] = useState<number | null>(null); // Minor units of the household currency
   const [totalCheck, setTotalCheck] = useState<ReceiptTotalCheck>("normal");
+  const [totalSource, setTotalSource] = useState<ReceiptTotalSource>("receipt");
   const [entryNotice, setEntryNotice] = useState<string | undefined>();
   const [manualAmount, setManualAmount] = useState("");
   const [paidBy, setPaidBy] = useState<"joint" | Id<"users">>("joint");
@@ -131,6 +135,7 @@ export default function ReceiptConfirmScreen() {
           // Success! Found the total
           setExtractedTotal(result.extractedTotal);
           setTotalCheck(result.check ?? "normal");
+          setTotalSource("receipt");
           setScreenState("success");
 
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -357,6 +362,7 @@ export default function ReceiptConfirmScreen() {
 
     setExtractedTotal(totalPence);
     setTotalCheck("normal");
+    setTotalSource("manual");
     setScreenState("success");
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -454,6 +460,7 @@ export default function ReceiptConfirmScreen() {
             photoUri={photoUri}
             extractedTotal={extractedTotal}
             check={totalCheck}
+            totalSource={totalSource}
             handleConfirm={handleConfirm}
             handleNotQuite={handleNotQuite}
             paidBy={paidBy}

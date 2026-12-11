@@ -61,12 +61,13 @@ jest.mock("expo-haptics", () => ({
 jest.mock("lucide-react-native", () => {
   const React = require("react");
   const { View } = require("react-native");
-  const Icon = () => <View />;
+  // Named so a test can tell the receipt icons apart.
+  const icon = (name) => () => <View testID={`icon-${name}`} />;
   return {
-    X: Icon,
-    ZoomIn: Icon,
-    ZoomOut: Icon,
-    Receipt: Icon,
+    X: icon("X"),
+    ZoomIn: icon("ZoomIn"),
+    ZoomOut: icon("ZoomOut"),
+    ReceiptText: icon("ReceiptText"),
   };
 });
 
@@ -120,5 +121,26 @@ describe("ReceiptImageViewer", () => {
     });
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a receipt without a currency sign for a trip with no photo", () => {
+    let renderer;
+
+    act(() => {
+      renderer = TestRenderer.create(
+        <ReceiptImageViewer visible imageUrl={null} onClose={jest.fn()} />,
+      );
+    });
+
+    expect(
+      renderer.root.findByProps({ children: "No receipt image" }),
+    ).toBeDefined();
+    // lucide's Receipt draws a dollar sign; ReceiptText draws lines of text.
+    expect(
+      renderer.root.findAllByProps({ testID: "icon-Receipt" }),
+    ).toHaveLength(0);
+    expect(
+      renderer.root.findByProps({ testID: "icon-ReceiptText" }),
+    ).toBeDefined();
   });
 });

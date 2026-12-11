@@ -211,7 +211,7 @@ export function NextShopScheduleSheet({
         {(!isOnline || error) && (
           <Text
             accessibilityRole="alert"
-            className="mt-3 text-sm leading-5 text-coral"
+            className="mt-3 text-sm leading-5 text-red-700"
           >
             {!isOnline ? "Reconnect to save your shopping plan." : error}
           </Text>

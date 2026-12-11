@@ -472,7 +472,7 @@ function ActiveShop({
             </Text>
           )}
           {handoffStatus === "error" && (
-            <Text className="mt-3 text-sm text-red-600">
+            <Text className="mt-3 text-sm text-red-700">
               We couldn't prepare the handoff. Please try again.
             </Text>
           )}

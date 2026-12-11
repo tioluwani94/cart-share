@@ -170,6 +170,14 @@ describe("Next shop editor", () => {
     });
     expect(onSave).not.toHaveBeenCalled();
   });
+  it("shows the offline notice in alert red that's legible on the sheet", () => {
+    mount(false);
+    const [alert] = tree.root.findAllByProps({ accessibilityRole: "alert" });
+    expect(alert.props.children).toBe("Reconnect to save your shopping plan.");
+    // Coral measures 4.4:1 on the sheet's #FAFAFA, and less on its glass; red-700 is over 5:1 on both.
+    expect(alert.props.className).toContain("text-red-700");
+    expect(alert.props.className).not.toContain("text-coral");
+  });
   it("opens Shop from the card and keeps the sibling edit action separate", () => {
     const edit = jest.fn();
     const open = jest.fn();

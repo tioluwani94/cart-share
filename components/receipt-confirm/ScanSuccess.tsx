@@ -11,6 +11,9 @@ import { Image, Pressable, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { RECEIPT_STATE_ENTER } from "./receiptStateMotion";
 
+/** Whether the total was read from the receipt photo or typed by hand. */
+export type ReceiptTotalSource = "receipt" | "manual";
+
 interface ScanSuccessProps {
   /** URI of the receipt photo to display */
   photoUri?: string;
@@ -18,6 +21,8 @@ interface ScanSuccessProps {
   extractedTotal: number | null;
   /** "careful" when the total was read from a card payment line */
   check?: ReceiptTotalCheck;
+  /** "manual" when the person typed the total; defaults to "receipt" */
+  totalSource?: ReceiptTotalSource;
   /** Handler for confirming the extracted total */
   handleConfirm: () => void;
   /** Handler for editing the extracted total */
@@ -38,6 +43,7 @@ export const ScanSuccess = (props: ScanSuccessProps) => {
     photoUri,
     extractedTotal,
     check,
+    totalSource = "receipt",
     handleConfirm,
     handleNotQuite,
     onPaidByChange,
@@ -59,7 +65,11 @@ export const ScanSuccess = (props: ScanSuccessProps) => {
       </View>
 
       <Text className="text-center text-3xl font-heading tracking-tight text-ink">
-        {taxAddedAtRegister ? "Check the total you paid" : "Receipt total found"}
+        {taxAddedAtRegister
+          ? "Check the total you paid"
+          : totalSource === "manual"
+            ? "Your shop total"
+            : "Receipt total found"}
       </Text>
 
       {taxAddedAtRegister ? (
