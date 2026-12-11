@@ -140,19 +140,31 @@ jest.mock("@/components/receipt-confirm/OcrError", () => {
     jest.requireActual<typeof import("react-native")>("react-native");
   return { OcrError: () => <View testID="ocr-error" /> };
 });
-for (const name of [
-  "ProcessingReceipt",
-  "SavingSession",
-  "ScanningOverlay",
-  "UploadError",
-  "UploadingReceipt",
-]) {
-  jest.mock(`@/components/receipt-confirm/${name}`, () => {
-    const { View } =
-      jest.requireActual<typeof import("react-native")>("react-native");
-    return new Proxy({}, { get: () => () => <View /> });
-  });
-}
+jest.mock("@/components/receipt-confirm/ProcessingReceipt", () => {
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return { ProcessingReceipt: () => <View /> };
+});
+jest.mock("@/components/receipt-confirm/SavingSession", () => {
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return { SavingSession: () => <View /> };
+});
+jest.mock("@/components/receipt-confirm/ScanningOverlay", () => {
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return { ScanningOverlay: () => <View /> };
+});
+jest.mock("@/components/receipt-confirm/UploadError", () => {
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return { UploadError: () => <View /> };
+});
+jest.mock("@/components/receipt-confirm/UploadingReceipt", () => {
+  const { View } =
+    jest.requireActual<typeof import("react-native")>("react-native");
+  return { UploadingReceipt: () => <View /> };
+});
 
 const originalFetch = global.fetch;
 let renderer: ReactTestRenderer | undefined;
