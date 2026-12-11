@@ -1147,6 +1147,55 @@ a test above.
    step 5).
 5. **Setup overwrites a household's market** with GB (§8.2 `completeSetup`).
 
+### 8.9 Phase 7 verification (11 December 2026)
+
+Every case listed in §8.1–§8.4 has a test, except the real-receipt suite:
+it is in place, but its anonymised receipts are still to be collected (the
+five to-dos). Phase 7 added the last two groups:
+
+- the ten §4.1 reminder rows, each also checked against the saved local time
+  (`lib/notificationSchedule.test.ts`);
+- the shop schedule's Sunday-first grid, the skipped New York, Sydney and
+  Lord Howe times, and New York's repeated 01:30 (`lib/shopSchedule.test.ts`).
+
+When the code was briefly broken to add a day as 24 hours, or to accept a
+skipped time, every row that crosses a clock change failed.
+
+Some cases live in other files than §8.1–§8.4 name:
+
+| Section | Where |
+| --- | --- |
+| §8.1 formatters | `lib/formattersMarket.test.ts`; amount entry also in `__tests__/amount-entry-market.test.tsx` |
+| §8.1 receipts | `convex/receiptTotal.test.ts`, `convex/receiptTotalMarkets.test.ts`; real receipts are to-dos in `__tests__/real-receipts.test.ts` |
+| §8.2 households | `convex/households.test.ts` (`create`, `join`, the count); `convex/completeSetupMarket.test.ts` |
+| §8.2 months | `convex/sessionMonths.test.ts` |
+| §8.2 reminders and push copy | `convex/notificationPreferencesMarket.test.ts`, `convex/pushCopyMarket.test.ts` |
+| §8.2 money and receipts | `convex/moneyCurrency.test.ts`, `convex/visionMarkets.test.ts` |
+| §8.4 | `__tests__/currency-copy-market.test.tsx`, `receipt-tax-copy-market`, `settings-market`, `next-shop-schedule-market`, `spending-month-market` |
+
+`backfillMarketDefaults` was not built, because D5 did not change.
+
+**Gates:** `pnpm typecheck`, Convex `tsc` and `pnpm lint` (0 errors, 17
+warnings, as on `main`) pass; `pnpm test`: 144 suites, 980 passed, 5 to-do.
+
+**Manual checks before phase 6.** No build can create a U.S. household yet:
+only GB is enabled, and the U.S. is enabled for internal testing in build N+1
+(§7 step 4), which waits for phase 6. Reminders and trips finished online
+take their time from the server, so changing the iPhone's clock doesn't move
+them across a clock change or a month end. The Spending tab's month follows
+the iPhone's clock.
+
+- **On a UK household now:** §8.5's 24-hour and Number Format checks, the
+  en-GB row of the matrix with one comma-decimal region, refusal of a shop
+  time in the UK's skipped hour (01:00–02:00 on 28 March 2027), the Spending
+  tab rollover, and §8.6 step 6.
+- **On the real dates:** reminders and totals across a clock change (next:
+  14 March 2027 in the U.S., 28 March 2027 in the UK), and §8.5's month ends.
+- **With a U.S. household:** §8.5's U.S. rows, §8.6 steps 1–5 and §8.7's real
+  U.S. receipts. §8.6 steps 2 and 4 also need phase 6's zone and currency
+  settings. The Canadian, Australian, New Zealand and Irish rows wait for
+  those markets.
+
 ## 9. Risks
 
 | # | Risk | Impact | Mitigation |
