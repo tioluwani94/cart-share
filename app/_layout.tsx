@@ -11,6 +11,7 @@ import { AuthenticatedUserBoundary } from "@/lib/AuthenticatedUserBoundary";
 import { HouseholdMarketProvider } from "@/lib/HouseholdMarketProvider";
 import { AccountDeletionCleanupBoundary } from "@/lib/AccountDeletionCleanupBoundary";
 import { clerkTokenCache } from "@/lib/clerkTokenCache";
+import { installKeyboardEventGuard } from "@/lib/keyboardEventGuard";
 import { usePushRegistration } from "@/lib/usePushRegistration";
 import {
   getNotificationHandlingDecision,
@@ -55,6 +56,11 @@ import { ActivityIndicator, Keyboard, Platform, StyleSheet, View } from "react-n
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useReducedMotion } from "react-native-reanimated";
 import "../global.css";
+
+// Before any sheet or form subscribes: ignore the empty keyboard frames iOS
+// sends while the app is in the background, which would otherwise move a
+// raised sheet under the Dynamic Island.
+installKeyboardEventGuard();
 
 // Prevent the splash screen from auto-hiding
 SplashScreen.preventAutoHideAsync().catch((error) => {

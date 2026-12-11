@@ -1,4 +1,10 @@
 import React from "react";
+import {
+  DeviceEventEmitter,
+  ScrollView,
+  TextInput,
+  type KeyboardEvent,
+} from "react-native";
 import TestRenderer, { act, type ReactTestRenderer } from "react-test-renderer";
 
 import ReceiptConfirmScreen from "@/app/receipt-confirm";
@@ -372,5 +378,66 @@ describe("ReceiptConfirmScreen manual completion", () => {
       receipt_present: false,
       total_present: true,
     });
+  });
+});
+
+describe("ReceiptConfirmScreen keyboard", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it("scrolls the total and the actions after it above the keyboard, clear of the header", async () => {
+    let renderer!: ReactTestRenderer;
+    await act(async () => {
+      renderer = TestRenderer.create(<ReceiptConfirmScreen />);
+    });
+
+    // With the keyboard open: a 518 pt viewport over 900 pt of content, the
+    // total field 420 pt down, under the screen's 103 pt floating header.
+    type Measure = (
+      callback: (
+        x: number,
+        y: number,
+        width: number,
+        height: number,
+        pageX: number,
+        pageY: number,
+      ) => void,
+    ) => void;
+    const scrollTo = jest.fn();
+    const measureViewport: Measure = (callback) =>
+      callback(0, 0, 402, 518, 0, 0);
+    const measureContent: Measure = (callback) =>
+      callback(0, 0, 354, 900, 24, 0);
+    const root = renderer.root as unknown as {
+      findByType: (type: unknown) => { instance: object };
+    };
+    Object.assign(root.findByType(ScrollView).instance, {
+      measure: measureViewport,
+      getInnerViewRef: () => ({ measure: measureContent }),
+      scrollTo,
+    });
+    jest.spyOn(TextInput.State, "currentlyFocusedInput").mockReturnValue({
+      measureLayout: (
+        _relativeTo: unknown,
+        onSuccess: (
+          left: number,
+          top: number,
+          width: number,
+          height: number,
+        ) => void,
+      ) => onSuccess(0, 420, 354, 72),
+    } as unknown as ReturnType<typeof TextInput.State.currentlyFocusedInput>);
+    const keyboardShown: KeyboardEvent = {
+      duration: 250,
+      easing: "keyboard",
+      endCoordinates: { screenX: 0, screenY: 518, width: 402, height: 356 },
+      startCoordinates: { screenX: 0, screenY: 874, width: 402, height: 0 },
+      isEventFromThisApp: true,
+    };
+
+    await act(async () => {
+      DeviceEventEmitter.emit("keyboardDidShow", keyboardShown);
+    });
+
+    expect(scrollTo).toHaveBeenCalledWith({ x: 0, y: 293, animated: true });
   });
 });

@@ -14,6 +14,7 @@ import { cssInterop } from "nativewind";
 import React, {
   forwardRef,
   useCallback,
+  useContext,
   useEffect,
   useImperativeHandle,
   useMemo,
@@ -25,14 +26,20 @@ import {
   type GestureResponderEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  useWindowDimensions,
   View,
 } from "react-native";
 import Animated, { ReduceMotion } from "react-native-reanimated";
-import { getGlassSheetMaterial } from "@/lib/bottomSheet";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
+import {
+  getGlassSheetMaterial,
+  resolvePercentSnapPoints,
+} from "@/lib/bottomSheet";
 import {
   dismissKeyboard,
   dismissKeyboardForOutsideTouch,
 } from "@/lib/keyboard";
+import { revealFocusedInput } from "@/lib/keyboardReveal";
 import { GlassSurfaceProvider } from "./GlassSurfaceContext";
 import {
   SheetInputFocusProvider,
@@ -81,12 +88,30 @@ export const GlassBottomSheet = forwardRef<
     keyboardBlurBehavior = "restore",
     enableBlurKeyboardOnGesture = true,
     android_keyboardInputMode = "adjustResize",
+    snapPoints,
+    topInset,
     children,
     ...props
   },
   ref,
 ) {
   const reduceTransparency = useReduceTransparency();
+  const safeAreaInsets = useContext(SafeAreaInsetsContext);
+  const { height: windowHeight } = useWindowDimensions();
+  // On iOS a sheet raised by the keyboard stops below the status bar and
+  // Dynamic Island. Percentage heights are measured against the whole
+  // window, so the inset leaves each sheet's resting height unchanged.
+  // Android resizes the window for the keyboard instead, so it keeps the
+  // sheet's own sizing.
+  const sheetTopInset =
+    topInset ?? (Platform.OS === "ios" ? (safeAreaInsets?.top ?? 0) : 0);
+  const sheetSnapPoints = useMemo(
+    () =>
+      sheetTopInset > 0
+        ? resolvePercentSnapPoints(snapPoints, windowHeight)
+        : snapPoints,
+    [sheetTopInset, snapPoints, windowHeight],
+  );
   const usesSolidDarkSurface = surfaceVariant === "solid-dark";
   const material = useMemo(
     () => getGlassSheetMaterial({ reduceTransparency }),
@@ -179,6 +204,8 @@ export const GlassBottomSheet = forwardRef<
     <BottomSheetModal
       ref={ref}
       {...props}
+      snapPoints={sheetSnapPoints}
+      topInset={sheetTopInset}
       animationConfigs={animationConfigs}
       backdropComponent={renderBackdrop}
       backgroundComponent={renderBackground}
@@ -215,8 +242,6 @@ type GlassBottomSheetScrollViewRef = React.ElementRef<
   typeof BottomSheetScrollView
 >;
 
-const FOCUSED_INPUT_KEYBOARD_GAP = 24;
-
 export const GlassBottomSheetScrollView = forwardRef<
   GlassBottomSheetScrollViewRef,
   GlassBottomSheetScrollViewProps
@@ -239,31 +264,26 @@ export const GlassBottomSheetScrollView = forwardRef<
     () => scrollViewRef.current as GlassBottomSheetScrollViewRef,
   );
 
-  const revealFocusedInput = useCallback(() => {
-    const focusedInputTarget = focusedInputTargetRef.current;
-    if (focusedInputTarget === null) return;
-
-    scrollViewRef.current
-      ?.getScrollResponder()
-      ?.scrollResponderScrollNativeHandleToKeyboard(
-        focusedInputTarget,
-        FOCUSED_INPUT_KEYBOARD_GAP,
-        true,
-      );
+  // Reveal only for this sheet's own fields: the keyboard may belong to a
+  // field on the screen behind it.
+  const revealSheetInput = useCallback(() => {
+    if (focusedInputTargetRef.current === null) return;
+    void revealFocusedInput(scrollViewRef.current);
   }, []);
 
   const requestInputFocus = useCallback(
     (nativeTarget: number) => {
       focusedInputTargetRef.current = nativeTarget;
-      revealFocusedInput();
+      // Otherwise the reveal waits until the keyboard has opened.
+      if (Keyboard.isVisible()) revealSheetInput();
     },
-    [revealFocusedInput],
+    [revealSheetInput],
   );
 
   useEffect(() => {
     const keyboardShown = Keyboard.addListener(
       "keyboardDidShow",
-      revealFocusedInput,
+      revealSheetInput,
     );
     const keyboardHidden = Keyboard.addListener("keyboardDidHide", () => {
       focusedInputTargetRef.current = null;
@@ -273,7 +293,7 @@ export const GlassBottomSheetScrollView = forwardRef<
       keyboardShown.remove();
       keyboardHidden.remove();
     };
-  }, [revealFocusedInput]);
+  }, [revealSheetInput]);
 
   return (
     <BottomSheetScrollView
@@ -283,11 +303,13 @@ export const GlassBottomSheetScrollView = forwardRef<
       keyboardShouldPersistTaps={keyboardShouldPersistTaps}
       onScrollBeginDrag={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
         dismissKeyboard();
-        onScrollBeginDrag?.(event);
+        if (typeof onScrollBeginDrag === "function") onScrollBeginDrag(event);
       }}
       onStartShouldSetResponderCapture={(event: GestureResponderEvent) => {
         dismissKeyboardForOutsideTouch(event);
-        return onStartShouldSetResponderCapture?.(event) ?? false;
+        return typeof onStartShouldSetResponderCapture === "function"
+          ? onStartShouldSetResponderCapture(event)
+          : false;
       }}
     >
       <SheetInputFocusProvider value={requestInputFocus}>
