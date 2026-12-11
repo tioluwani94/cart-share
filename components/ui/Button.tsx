@@ -20,6 +20,7 @@ import {
   getButtonMaterial,
   type ButtonVariant,
 } from "@/lib/buttonMaterial";
+import { useIsInEntranceFade } from "./EntranceFade";
 import { useIsOnGlassSurface } from "./GlassSurfaceContext";
 import { useReduceTransparency } from "./useReduceTransparency";
 
@@ -59,11 +60,16 @@ export function Button({
   textClassName,
   accessibilityLabel,
   accessibilityHint,
-  forceSolid = false,
+  forceSolid: forceSolidProp = false,
 }: ButtonProps) {
   const reduceMotion = useReducedMotion();
   const reduceTransparency = useReduceTransparency();
   const onGlassSurface = useIsOnGlassSurface();
+  const inEntranceFade = useIsInEntranceFade();
+  // Content fading in starts at opacity 0, and iOS 26 can leave glass created
+  // there blank until the app is backgrounded, hiding a white label. Actions
+  // inside an EntranceFade keep their opaque fill.
+  const forceSolid = forceSolidProp || inEntranceFade;
   const nativeGlassAvailable =
     Platform.OS === "ios" &&
     !reduceTransparency &&
@@ -86,7 +92,8 @@ export function Button({
         // iOS 26 can leave a glass layer blank when it is created inside an
         // entering fade, as Enter total's disabled Continue was on a cold
         // open, until the app is backgrounded. An action that cannot be used
-        // keeps its opaque fill; glass mounts once the action is available.
+        // keeps its opaque fill; glass mounts once the action is available,
+        // unless it is inside an EntranceFade.
         forceSolid: forceSolid || (isDisabled && nativeGlassAvailable),
       }),
     [
