@@ -151,7 +151,8 @@
       "expo-notifications",
       "expo-localization",
       "expo-asset",
-      "expo-font"
+      "expo-font",
+      "./plugins/withPodDeploymentTarget"
     ],
     "experiments": {
       "typedRoutes": true
