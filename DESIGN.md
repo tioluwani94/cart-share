@@ -188,7 +188,7 @@ The interface is flat by default. Hierarchy comes from spacing, typography, sepa
 - **Material boundaries:** Never blur a button on top of another glass surface. Inside a glass sheet, tonal and outline actions switch automatically to solid Coral Whisper or Clear Surface fallbacks.
 - **Pressed / Focus:** Respond on touch-down with a critically damped scale to 0.97 and a brief tonal overlay; keep visible platform focus treatment for keyboard and assistive input.
 - **Accessibility:** Respect Reduce Motion and Reduce Transparency independently. Reduced transparency uses opaque semantic fills without changing the button hierarchy.
-- **Disabled / Loading:** Preserve label readability, prevent repeat submission, and retain the control's dimensions.
+- **Disabled / Loading:** Preserve label readability, prevent repeat submission, and retain the control's dimensions. On iOS 26, an action that cannot be used shows its opaque fallback fill under the shared light overlay instead of `GlassView`: glass created inside an entering fade can stay blank until the app is backgrounded. Native glass returns when the action becomes available.
 
 ### Chips
 

@@ -69,6 +69,7 @@ export function Button({
     !reduceTransparency &&
     isLiquidGlassAvailable() &&
     isGlassEffectAPIAvailable();
+  const isDisabled = disabled || loading;
   const scale = useSharedValue(1);
   const pressOverlayOpacity = useSharedValue(0);
   const layout = useMemo(
@@ -82,9 +83,20 @@ export function Button({
         reduceTransparency: reduceTransparency || Platform.OS !== "ios",
         onGlassSurface,
         nativeGlassAvailable,
-        forceSolid,
+        // iOS 26 can leave a glass layer blank when it is created inside an
+        // entering fade, as Enter total's disabled Continue was on a cold
+        // open, until the app is backgrounded. An action that cannot be used
+        // keeps its opaque fill; glass mounts once the action is available.
+        forceSolid: forceSolid || (isDisabled && nativeGlassAvailable),
       }),
-    [forceSolid, nativeGlassAvailable, onGlassSurface, reduceTransparency, variant],
+    [
+      forceSolid,
+      isDisabled,
+      nativeGlassAvailable,
+      onGlassSurface,
+      reduceTransparency,
+      variant,
+    ],
   );
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -128,8 +140,6 @@ export function Button({
     );
   };
 
-  const isDisabled = disabled || loading;
-
   return (
     <AnimatedPressable
       onPress={onPress}
@@ -151,7 +161,6 @@ export function Button({
     >
       {material.nativeGlass ? (
         <GlassView
-          key={isDisabled ? "disabled-glass" : "interactive-glass"}
           pointerEvents="none"
           glassEffectStyle={material.nativeGlass.effect}
           tintColor={material.nativeGlass.tintColor}
