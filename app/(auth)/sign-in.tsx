@@ -1,6 +1,5 @@
 import { useSignIn } from "@clerk/expo";
 import { useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import { Keyboard, Text, View } from "react-native";
 import artwork from "@/assets/onboarding/household/create-household.png";
@@ -190,122 +189,119 @@ export default function EmailSignInScreen() {
 
   const copy = COPY[step];
   return (
-    <>
-      <StatusBar style="dark" />
-      <OnboardingFormScreen
-        artworkSource={artwork}
-        title={copy.title}
-        description={copy.description}
-        onBack={() => {
-          Keyboard.dismiss();
-          router.back();
-        }}
-        backAccessibilityHint="Returns to Apple and Google sign-in"
-        footer={
-          <Button
-            size="lg"
-            forceSolid
-            loading={disabled || step === "complete"}
-            disabled={disabled || !canSubmit}
-            onPress={submit}
-          >
-            {copy.action}
+    <OnboardingFormScreen
+      artworkSource={artwork}
+      title={copy.title}
+      description={copy.description}
+      onBack={() => {
+        Keyboard.dismiss();
+        router.back();
+      }}
+      backAccessibilityHint="Returns to Apple and Google sign-in"
+      footer={
+        <Button
+          size="lg"
+          forceSolid
+          loading={disabled || step === "complete"}
+          disabled={disabled || !canSubmit}
+          onPress={submit}
+        >
+          {copy.action}
+        </Button>
+      }
+    >
+      {showEmail && (
+        <Input
+          label="Email address"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          textContentType="emailAddress"
+          editable={!disabled}
+        />
+      )}
+      {showPassword && (
+        <Input
+          label={step === "new-password" ? "New password" : "Password"}
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          passwordToggle
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete={
+            step === "new-password" ? "new-password" : "current-password"
+          }
+          textContentType={
+            step === "new-password" ? "newPassword" : "password"
+          }
+          editable={!disabled}
+          onSubmitEditing={submit}
+        />
+      )}
+      {showCode && (
+        <Input
+          label="Verification code"
+          value={code}
+          onChangeText={setCode}
+          keyboardType="number-pad"
+          maxLength={6}
+          textContentType="oneTimeCode"
+          autoComplete="one-time-code"
+          editable={!disabled}
+          onSubmitEditing={submit}
+        />
+      )}
+      {error && (
+        <Text
+          className="mb-4 text-base leading-6 text-coral"
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+        >
+          {error}
+        </Text>
+      )}
+      {step === "password" && (
+        <Button
+          variant="ghost"
+          disabled={disabled}
+          onPress={() => {
+            Keyboard.dismiss();
+            setError(null);
+            setPassword("");
+            setStep("reset-email");
+          }}
+        >
+          Forgot password?
+        </Button>
+      )}
+      {(step === "email-code" || step === "reset-code") && (
+        <Button
+          variant="ghost"
+          disabled={disabled || resendAfter > 0}
+          onPress={() =>
+            void run(async () => {
+              if (step === "reset-code") await sendResetCode();
+              else {
+                await requireClerkSuccess(signIn.mfa.sendEmailCode());
+                if (alive.current) setResendAfter(30);
+              }
+            })
+          }
+        >
+          {resendAfter > 0 ? `Resend code in ${resendAfter}s` : "Resend code"}
+        </Button>
+      )}
+      {step !== "password" && step !== "complete" && (
+        <View className="mt-2">
+          <Button variant="ghost" disabled={disabled} onPress={startOver}>
+            Back to sign in
           </Button>
-        }
-      >
-        {showEmail && (
-          <Input
-            label="Email address"
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="email"
-            textContentType="emailAddress"
-            editable={!disabled}
-          />
-        )}
-        {showPassword && (
-          <Input
-            label={step === "new-password" ? "New password" : "Password"}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            passwordToggle
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete={
-              step === "new-password" ? "new-password" : "current-password"
-            }
-            textContentType={
-              step === "new-password" ? "newPassword" : "password"
-            }
-            editable={!disabled}
-            onSubmitEditing={submit}
-          />
-        )}
-        {showCode && (
-          <Input
-            label="Verification code"
-            value={code}
-            onChangeText={setCode}
-            keyboardType="number-pad"
-            maxLength={6}
-            textContentType="oneTimeCode"
-            autoComplete="one-time-code"
-            editable={!disabled}
-            onSubmitEditing={submit}
-          />
-        )}
-        {error && (
-          <Text
-            className="mb-4 text-base leading-6 text-coral"
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-          >
-            {error}
-          </Text>
-        )}
-        {step === "password" && (
-          <Button
-            variant="ghost"
-            disabled={disabled}
-            onPress={() => {
-              Keyboard.dismiss();
-              setError(null);
-              setPassword("");
-              setStep("reset-email");
-            }}
-          >
-            Forgot password?
-          </Button>
-        )}
-        {(step === "email-code" || step === "reset-code") && (
-          <Button
-            variant="ghost"
-            disabled={disabled || resendAfter > 0}
-            onPress={() =>
-              void run(async () => {
-                if (step === "reset-code") await sendResetCode();
-                else {
-                  await requireClerkSuccess(signIn.mfa.sendEmailCode());
-                  if (alive.current) setResendAfter(30);
-                }
-              })
-            }
-          >
-            {resendAfter > 0 ? `Resend code in ${resendAfter}s` : "Resend code"}
-          </Button>
-        )}
-        {step !== "password" && step !== "complete" && (
-          <View className="mt-2">
-            <Button variant="ghost" disabled={disabled} onPress={startOver}>
-              Back to sign in
-            </Button>
-          </View>
-        )}
-      </OnboardingFormScreen>
-    </>
+        </View>
+      )}
+    </OnboardingFormScreen>
   );
 }
