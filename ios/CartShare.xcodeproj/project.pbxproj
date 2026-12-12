@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		26E8FB8FBF4449DDBE74F054 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABD34424C784468BABBBA27A /* SceneDelegate.swift */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
 		55F57FF3C434E23793CF0F69 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B16AF6D9534E76B8BD6449CA /* ExpoModulesProvider.swift */; };
 		926E7FF9CC988FFE86009F1A /* libPods-CartShare.a in Frameworks */ = {isa = PBXBuildFile; fileRef = DAA26D3A0F25D710BAA29D88 /* libPods-CartShare.a */; };
@@ -24,6 +25,7 @@
 		6ABA0F9819CEEFF789403EA1 /* Pods-CartShare.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CartShare.debug.xcconfig"; path = "Target Support Files/Pods-CartShare/Pods-CartShare.debug.xcconfig"; sourceTree = "<group>"; };
 		787DE7313C813C6D26909AF6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = CartShare/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = CartShare/SplashScreen.storyboard; sourceTree = "<group>"; };
+		ABD34424C784468BABBBA27A /* SceneDelegate.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = CartShare/SceneDelegate.swift; sourceTree = "<group>"; };
 		B16AF6D9534E76B8BD6449CA /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-CartShare/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
 		DAA26D3A0F25D710BAA29D88 /* libPods-CartShare.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-CartShare.a"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -54,6 +56,7 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
 				787DE7313C813C6D26909AF6 /* PrivacyInfo.xcprivacy */,
+				ABD34424C784468BABBBA27A /* SceneDelegate.swift */,
 			);
 			name = CartShare;
 			sourceTree = "<group>";
@@ -352,6 +355,7 @@
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
 				55F57FF3C434E23793CF0F69 /* ExpoModulesProvider.swift in Sources */,
+				26E8FB8FBF4449DDBE74F054 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

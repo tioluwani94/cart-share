@@ -9,6 +9,8 @@ public class AppDelegate: ExpoAppDelegate {
   var reactNativeDelegate: ExpoReactNativeFactoryDelegate?
   var reactNativeFactory: RCTReactNativeFactory?
 
+  private var launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+
   public override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
@@ -21,15 +23,40 @@ public class AppDelegate: ExpoAppDelegate {
     reactNativeFactory = factory
     bindReactNativeFactory(factory)
 
-#if os(iOS) || os(tvOS)
-    window = UIWindow(frame: UIScreen.main.bounds)
-    factory.startReactNative(
+    // The iOS 27 SDK requires the UIKit scene life cycle. SceneDelegate creates
+    // the window when the app's scene connects and calls startReactNative(in:launchOptions:).
+    self.launchOptions = launchOptions
+    return true
+  }
+
+  /// Shows React Native in the connecting scene's window, starting it the first time.
+  ///
+  /// After starting it, this runs the launch callbacks of Expo's app delegate subscribers,
+  /// which need React Native started and a window, as when this delegate created the
+  /// window at launch: expo-dev-launcher does. `sceneLaunchOptions` carries a link that
+  /// launched the app, which now reaches the scene instead of the launch options.
+  func startReactNative(
+    in window: UIWindow,
+    launchOptions sceneLaunchOptions: [UIApplication.LaunchOptionsKey: Any]
+  ) {
+    if let runningWindow = self.window {
+      // The system disconnected the first scene and connected a new one: move the app into it.
+      let rootViewController = runningWindow.rootViewController
+      runningWindow.rootViewController = nil
+      window.rootViewController = rootViewController
+      self.window = window
+      window.makeKeyAndVisible()
+      return
+    }
+
+    self.window = window
+    let allLaunchOptions = (self.launchOptions ?? [:]).merging(sceneLaunchOptions) { $1 }
+    let launchOptions = allLaunchOptions.isEmpty ? nil : allLaunchOptions
+    reactNativeFactory?.startReactNative(
       withModuleName: "main",
       in: window,
       launchOptions: launchOptions)
-#endif
-
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    _ = super.application(UIApplication.shared, didFinishLaunchingWithOptions: launchOptions)
   }
 
   // Linking API

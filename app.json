@@ -152,7 +152,8 @@
       "expo-localization",
       "expo-asset",
       "expo-font",
-      "./plugins/withPodDeploymentTarget"
+      "./plugins/withPodDeploymentTarget",
+      "./plugins/withSceneLifecycle"
     ],
     "experiments": {
       "typedRoutes": true
