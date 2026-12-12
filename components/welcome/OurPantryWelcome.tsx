@@ -1,5 +1,4 @@
 import { Image } from "expo-image";
-import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -637,8 +636,9 @@ export function OurPantryWelcome({
   ];
 
   return (
+    // The welcome route's layout, app/(auth)/_layout.tsx, gives this coral
+    // screen light status bar text.
     <View style={{ flex: 1, backgroundColor: "#D95758" }}>
-      <StatusBar animated={false} style="light" />
       <ReferenceCanvas>
         <View
           testID={

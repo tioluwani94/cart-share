@@ -1,7 +1,7 @@
 import { themeColors } from "@/lib/theme";
 import { PAGE_HEADER_ROW_HEIGHT } from "@/lib/navigationGeometry";
 import { ProgressiveBlurEdge } from "@/components/navigation/ProgressiveBlurEdge";
-import { StatusBar } from "expo-status-bar";
+import { ScreenStatusBar } from "@/components/navigation/ScreenStatusBar";
 import { ChevronLeft, X } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -45,7 +45,7 @@ export function PageHeader({
       pointerEvents="box-none"
       style={[styles.header, { height: headerHeight }]}
     >
-      <StatusBar style={appearance === "overlay" ? "light" : "dark"} />
+      <ScreenStatusBar style={appearance === "overlay" ? "light" : "dark"} />
       <ProgressiveBlurEdge
         fadeEdge="bottom"
         falloff={64}

@@ -25,7 +25,6 @@ jest.mock("@clerk/expo", () => ({
   useSignIn: () => ({ signIn: mockSignIn, fetchStatus: "idle" }),
 }));
 jest.mock("expo-router", () => ({ useRouter: () => ({ back: mockBack }) }));
-jest.mock("expo-status-bar", () => ({ StatusBar: () => null }));
 jest.mock("@/components/onboarding/OnboardingFormScreen", () => {
   const React = require("react");
   return {

@@ -50,7 +50,6 @@ import {
 } from "expo-router";
 import { Asset } from "expo-asset";
 import * as SplashScreen from "expo-splash-screen";
-import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Keyboard, Platform, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -304,6 +303,9 @@ function InitialLayout() {
                 headerShown: false,
                 animation: reduceMotion ? "fade" : "default",
                 gestureEnabled: true,
+                // Dark status bar text on every screen that doesn't set a
+                // style of its own, the tabs among them.
+                statusBarStyle: "dark",
               }}
             >
               <Stack.Screen name="(tabs)" options={{ animation: "none" }} />
@@ -399,7 +401,6 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <StatusBar style="dark" />
       <AccountDeletionCleanupBoundary>
         <ClerkProvider
           publishableKey={publishableKey}

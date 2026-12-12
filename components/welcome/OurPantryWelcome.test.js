@@ -30,11 +30,6 @@ jest.mock("expo-image", () => {
   return { Image: View };
 });
 
-jest.mock("expo-status-bar", () => {
-  const { View } = jest.requireActual("react-native");
-  return { StatusBar: View };
-});
-
 jest.mock("react-native-reanimated", () => {
   const React = jest.requireActual("react");
   const { View } = jest.requireActual("react-native");

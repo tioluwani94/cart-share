@@ -4,10 +4,12 @@ import { Text, View } from "react-native";
 
 import { PageHeader } from "./PageHeader";
 
-jest.mock("expo-status-bar", () => {
+jest.mock("@/components/navigation/ScreenStatusBar", () => {
   const { View } = require("react-native");
   return {
-    StatusBar: (props) => <View testID="page-header-status-bar" {...props} />,
+    ScreenStatusBar: (props) => (
+      <View testID="page-header-status-bar" {...props} />
+    ),
   };
 });
 
