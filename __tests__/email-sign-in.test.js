@@ -2,7 +2,11 @@ import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
 import EmailSignInScreen from "@/app/(auth)/sign-in";
 
-const mockBack = jest.fn();
+const mockRouter = {
+  back: jest.fn(),
+  canGoBack: jest.fn(),
+  replace: jest.fn(),
+};
 const mockSignIn = {
   status: "needs_identifier",
   supportedSecondFactors: [],
@@ -24,7 +28,7 @@ const mockSignIn = {
 jest.mock("@clerk/expo", () => ({
   useSignIn: () => ({ signIn: mockSignIn, fetchStatus: "idle" }),
 }));
-jest.mock("expo-router", () => ({ useRouter: () => ({ back: mockBack }) }));
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 jest.mock("expo-status-bar", () => ({ StatusBar: () => null }));
 jest.mock("@/components/onboarding/OnboardingFormScreen", () => {
   const React = require("react");
@@ -55,6 +59,9 @@ async function press(label) {
   await act(async () => {
     await action(label).props.onPress();
   });
+}
+async function pressBack() {
+  await act(async () => renderer.root.findByType("Form").props.onBack());
 }
 
 beforeEach(async () => {
@@ -195,4 +202,21 @@ it("shows Device Trust verification instead of bypassing it", async () => {
   await change("Verification code", "123456");
   await press("Verify and sign in");
   expect(mockSignIn.finalize).toHaveBeenCalledTimes(1);
+});
+
+it("goes back to the screen that opened sign-in", async () => {
+  mockRouter.canGoBack.mockReturnValue(true);
+  await pressBack();
+  expect(mockRouter.back).toHaveBeenCalledTimes(1);
+  expect(mockRouter.replace).not.toHaveBeenCalled();
+});
+
+it("leaves for the welcome screen when a cold deep link opened sign-in", async () => {
+  // A cold ourpantry://sign-in link leaves sign-in alone in the auth stack,
+  // where going back does nothing.
+  mockRouter.canGoBack.mockReturnValue(false);
+  await pressBack();
+  expect(mockRouter.replace).toHaveBeenCalledTimes(1);
+  expect(mockRouter.replace).toHaveBeenCalledWith("/(auth)/welcome");
+  expect(mockRouter.back).not.toHaveBeenCalled();
 });
