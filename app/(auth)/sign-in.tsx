@@ -198,7 +198,9 @@ export default function EmailSignInScreen() {
         description={copy.description}
         onBack={() => {
           Keyboard.dismiss();
-          router.back();
+          // A cold ourpantry://sign-in link leaves no screen to go back to.
+          if (router.canGoBack()) router.back();
+          else router.replace("/(auth)/welcome");
         }}
         backAccessibilityHint="Returns to Apple and Google sign-in"
         footer={
